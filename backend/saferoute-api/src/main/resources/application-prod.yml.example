@@ -1,0 +1,35 @@
+# Plantilla del perfil prod. Copiar a application-prod.yml y reemplazar cada marcador.
+# Solo contiene el delta respecto de application.yml. El archivo real no se versiona;
+# los secretos de qa, uat y prod se toman de OpenBao.
+spring:
+  datasource:
+    url: <jdbc-url-de-postgresql>
+    username: <usuario-de-base-de-datos>
+    password: <contraseña-de-base-de-datos>
+  mail:
+    host: <host-smtp>
+    port: <puerto-smtp>
+    username: <usuario-smtp>
+    password: <contraseña-smtp>
+
+saferoute:
+  push:
+    provider: fcm
+    firebase-credentials-path: <ruta-a-la-cuenta-de-servicio-de-firebase>
+  geocoding:
+    base-url: <url-de-photon>
+  security:
+    # Archivo JWK (JSON) con la clave privada EC P-256 que firma los access tokens (ES256).
+    jwt-signing-key-path: <ruta-al-archivo-jwk-es256>
+    google-client-id: <client-id-oauth-de-google>
+  mail:
+    from: <remitente-de-correo>
+    verification-link-base: <url-base-de-verificacion-de-correo>
+    password-reset-link-base: <url-base-de-restablecimiento-de-contraseña>
+
+# Actuator en un puerto interno no publicado por el proxy: /actuator/prometheus no queda expuesto.
+management:
+  server:
+    port: 9091
+
+  # saferoute.rate-limit.auth-per-minute: 20 por IP y endpoint de credenciales (valor por defecto).

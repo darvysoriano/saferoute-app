@@ -1,0 +1,289 @@
+plugins {
+    alias(libs.plugins.android.application)
+    id 'jacoco'
+    alias(libs.plugins.hilt)
+    alias(libs.plugins.aboutlibraries)
+}
+
+// google-services.json no se versiona (SDD §15.3); el plugin se aplica solo si el archivo existe.
+if (file('google-services.json').exists() || fileTree('src').matching { include '**/google-services.json' }.files) {
+    apply plugin: libs.plugins.google.services.get().pluginId
+}
+
+// ------------------------------------------------------------------ versionado (DEPLOYMENT_GUIDE §2)
+// SemVer en gradle.properties (saferoute.versionName). versionCode = mayor·10000 + menor·100 + parche,
+// así cada versión publicada es mayor que la anterior. Se puede forzar con -Psaferoute.versionCode=…
+def appVersionName = (project.findProperty('saferoute.versionName') ?: '0.0.0').toString()
+def versionParts = appVersionName.tokenize('-')[0].tokenize('.').collect { it as int }
+if (versionParts.size() != 3 || versionParts[1] > 99 || versionParts[2] > 99) {
+    throw new GradleException("saferoute.versionName debe ser MAYOR.MENOR.PARCHE (menor y parche ≤ 99): ${appVersionName}")
+}
+def appVersionCode = (project.findProperty('saferoute.versionCode') ?: (versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2])) as int
+
+// ------------------------------------------------------------------ firma (DEPLOYMENT_GUIDE §3)
+// La llave de subida nunca entra al repositorio. Se lee de un keystore.properties fuera de git
+// (-Psaferoute.keystoreProperties=<ruta> o android/keystore.properties) o de variables de entorno
+// en la CI. Sin llave, el release se genera sin firmar.
+def keystoreFile = file(project.findProperty('saferoute.keystoreProperties') ?: rootProject.file('keystore.properties'))
+def signing = new Properties()
+if (keystoreFile.exists()) {
+    keystoreFile.withInputStream { signing.load(it) }
+}
+def signingValue = { String key, String env -> signing.getProperty(key) ?: System.getenv(env) }
+def releaseStoreFile = signingValue('storeFile', 'SAFEROUTE_UPLOAD_STORE_FILE')
+def isReleaseSigned = releaseStoreFile != null && file(releaseStoreFile).exists()
+
+// ------------------------------------------------------------------ URL por ambiente
+// Las de qa, uat y prod se pasan como propiedades (-Psaferoute.prod.apiBaseUrl=https://…/api/v1/).
+// Un release de esos ambientes falla si la URL falta o no es HTTPS (ver verifyReleaseUrls).
+def environmentUrl = { String flavor, String key ->
+    (project.findProperty("saferoute.${flavor}.${key}") ?: "<${key}-de-${flavor}>").toString()
+}
+
+android {
+    namespace 'mx.saferoute.app'
+    // 37: okhttp-android 5.5 y AboutLibraries 15.3 lo exigen (checkAarMetadata); targetSdk sigue en 36.
+    compileSdk 37
+
+    defaultConfig {
+        applicationId 'mx.saferoute.app'
+        minSdk 29
+        targetSdk 36
+        versionCode appVersionCode
+        versionName appVersionName
+        // Ejecuta las pruebas instrumentadas con HiltTestApplication (src/androidTest).
+        testInstrumentationRunner 'mx.saferoute.app.HiltTestRunner'
+        // RF-002: client ID de servidor (OAuth web) de Google. No se versiona: se pasa con
+        // -Psaferoute.googleServerClientId=… o en ~/.gradle/gradle.properties; vacío oculta el botón.
+        buildConfigField 'String', 'GOOGLE_SERVER_CLIENT_ID', "\"${project.findProperty('saferoute.googleServerClientId') ?: ''}\""
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        coreLibraryDesugaringEnabled true
+    }
+
+    signingConfigs {
+        release {
+            if (isReleaseSigned) {
+                storeFile file(releaseStoreFile)
+                storePassword signingValue('storePassword', 'SAFEROUTE_UPLOAD_STORE_PASSWORD')
+                keyAlias signingValue('keyAlias', 'SAFEROUTE_UPLOAD_KEY_ALIAS')
+                keyPassword signingValue('keyPassword', 'SAFEROUTE_UPLOAD_KEY_PASSWORD')
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
+    buildFeatures {
+        viewBinding true
+        buildConfig true
+    }
+
+    // Un sabor por ambiente (SDD §2.4); la variante localDebug apunta al backend local (SDD §15.3).
+    flavorDimensions = ['environment']
+    productFlavors {
+        local {
+            dimension 'environment'
+            applicationIdSuffix '.local'
+            buildConfigField 'String', 'API_BASE_URL', '"http://10.0.2.2:8080/api/v1/"'
+            buildConfigField 'String', 'TILES_BASE_URL', '"http://10.0.2.2:3000/"'
+        }
+        qa {
+            dimension 'environment'
+            applicationIdSuffix '.qa'
+            buildConfigField 'String', 'API_BASE_URL', "\"${environmentUrl('qa', 'apiBaseUrl')}\""
+            buildConfigField 'String', 'TILES_BASE_URL', "\"${environmentUrl('qa', 'tilesBaseUrl')}\""
+        }
+        uat {
+            dimension 'environment'
+            applicationIdSuffix '.uat'
+            buildConfigField 'String', 'API_BASE_URL', "\"${environmentUrl('uat', 'apiBaseUrl')}\""
+            buildConfigField 'String', 'TILES_BASE_URL', "\"${environmentUrl('uat', 'tilesBaseUrl')}\""
+        }
+        prod {
+            dimension 'environment'
+            buildConfigField 'String', 'API_BASE_URL', "\"${environmentUrl('prod', 'apiBaseUrl')}\""
+            buildConfigField 'String', 'TILES_BASE_URL', "\"${environmentUrl('prod', 'tilesBaseUrl')}\""
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Cobertura de las pruebas JVM (incluidas las de Robolectric): ETS §5.14, mínimo 80 %.
+            enableUnitTestCoverage true
+        }
+        release {
+            // R8 en modo completo: reduce, optimiza y ofusca; el mapping.txt de cada versión se
+            // guarda para leer los reportes de fallos (DEPLOYMENT_GUIDE §5).
+            minifyEnabled true
+            shrinkResources true
+            debuggable false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (isReleaseSigned) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            // Robolectric con API 36 usa jdk.internal.access.SharedSecrets para los FileDescriptor;
+            // el JDK 17+ no lo exporta (error «Failed to interact with raw FileDescriptor internals»).
+            jvmArgs '--add-opens=java.base/java.io=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.access=ALL-UNNAMED'
+        }
+        animationsDisabled = true
+    }
+
+    // Servidor simulado y módulo de Hilt compartidos por Robolectric y Espresso.
+    sourceSets {
+        test.java.srcDirs += 'src/sharedTest/java'
+        androidTest.java.srcDirs += 'src/sharedTest/java'
+    }
+
+    // Matriz de versiones (DEPLOYMENT_GUIDE §6): -ProbolectricSdk=34|35|36 ejecuta todas las pruebas
+    // de Robolectric con ese nivel de API (Android 14, 15 y 16) en lugar del predeterminado.
+    def robolectricSdk = project.findProperty('robolectricSdk')
+    if (robolectricSdk) {
+        def generated = layout.buildDirectory.dir("generated/robolectric-sdk-${robolectricSdk}").get().asFile
+        generated.mkdirs()
+        new File(generated, 'robolectric.properties').text = "sdk=${robolectricSdk}\n"
+        sourceSets.test.resources.srcDirs += generated
+    }
+}
+
+// Un release de qa, uat o prod no se genera con URL de ejemplo ni con HTTP.
+def verifyReleaseUrls = tasks.register('verifyReleaseUrls') {
+    group = 'verification'
+    description = 'Comprueba que las URL de qa, uat y prod sean HTTPS reales antes de un release.'
+    def requested = gradle.startParameter.taskNames.join(' ').toLowerCase()
+    doLast {
+        ['qa', 'uat', 'prod'].findAll { requested.contains("${it}release") }.each { flavor ->
+            ['apiBaseUrl', 'tilesBaseUrl'].each { key ->
+                def url = environmentUrl(flavor, key)
+                if (!url.startsWith('https://')) {
+                    throw new GradleException("Falta -Psaferoute.${flavor}.${key}=https://… para el release de ${flavor} (valor actual: ${url}).")
+                }
+            }
+        }
+    }
+}
+tasks.matching { it.name ==~ /(assemble|bundle)(Qa|Uat|Prod)Release/ }.configureEach { dependsOn verifyReleaseUrls }
+
+dependencies {
+    coreLibraryDesugaring libs.desugar.jdk.libs
+
+    implementation libs.androidx.appcompat
+    implementation libs.androidx.fragment
+    implementation libs.androidx.lifecycle.viewmodel
+    implementation libs.androidx.lifecycle.livedata
+    implementation libs.androidx.navigation.fragment
+    implementation libs.androidx.navigation.ui
+    implementation libs.material
+
+    implementation libs.hilt.android
+    annotationProcessor libs.hilt.compiler
+    implementation libs.androidx.hilt.work
+    annotationProcessor libs.androidx.hilt.compiler
+
+    implementation libs.androidx.room.runtime
+    annotationProcessor libs.androidx.room.compiler
+    implementation libs.androidx.work.runtime
+
+    implementation libs.retrofit
+    implementation libs.retrofit.moshi
+    implementation libs.okhttp
+    implementation libs.moshi
+
+    implementation libs.play.services.location
+    implementation platform(libs.firebase.bom)
+    implementation libs.firebase.messaging
+    implementation libs.androidx.credentials
+    implementation libs.androidx.credentials.play.services
+    implementation libs.googleid
+
+    implementation libs.zxing.embedded
+    implementation libs.tink.android
+    implementation libs.aboutlibraries.core
+    compileOnly libs.jspecify
+
+    testImplementation libs.junit4
+    testImplementation libs.mockito.core
+    testImplementation libs.robolectric
+    testImplementation libs.androidx.test.junit
+    testImplementation libs.androidx.test.core
+    testImplementation libs.androidx.arch.core.testing
+    testImplementation libs.hilt.android.testing
+    testAnnotationProcessor libs.hilt.compiler
+    testImplementation libs.okhttp.mockwebserver
+    testImplementation libs.androidx.work.testing
+    testImplementation libs.androidx.room.runtime
+    testCompileOnly libs.jspecify
+    androidTestImplementation libs.androidx.test.junit
+    androidTestImplementation libs.espresso.core
+    androidTestImplementation libs.espresso.contrib
+    androidTestImplementation libs.androidx.test.runner
+    androidTestImplementation libs.androidx.test.rules
+    androidTestImplementation libs.hilt.android.testing
+    androidTestImplementation libs.androidx.work.testing
+    androidTestAnnotationProcessor libs.hilt.compiler
+    androidTestImplementation libs.androidx.room.runtime
+    androidTestCompileOnly libs.jspecify
+}
+
+// ---------------------------------------------------------------------------------------------
+// Cobertura (JaCoCo) de las pruebas JVM de localDebug sobre todo el código de la app, salvo el
+// generado por Hilt, Room, view binding y AGP. `jacocoCoverageVerification` falla bajo 80 %.
+// ---------------------------------------------------------------------------------------------
+def coverageExcludes = [
+        '**/R.class', '**/R$*.class', '**/BuildConfig.*', '**/Manifest*.*',
+        '**/databinding/**', '**/*_Factory*.*', '**/*_MembersInjector*.*', '**/*_HiltModules*.*',
+        '**/Hilt_*.*', '**/*_Provide*Factory*.*', '**/*_GeneratedInjector*.*', '**/Dagger*.*',
+        '**/hilt_aggregated_deps/**', '**/dagger/hilt/internal/**', '**/*_ComponentTreeDeps*.*',
+        '**/*_Impl*.*', '**/*_AssistedFactory*.*', '**/*_HiltComponents*.*', '**/*_Application*.*',
+        '**/package-info.*', '**/HiltTestActivity*.*'
+]
+// Clases ya transformadas por Hilt (ASM): son las que corren en las pruebas; las de javac no
+// coinciden con los datos de ejecución en las clases @AndroidEntryPoint.
+def coverageClasses = fileTree(dir: layout.buildDirectory.dir('intermediates/classes/localDebug/transformLocalDebugClassesWithAsm/dirs'), excludes: coverageExcludes)
+def coverageData = fileTree(dir: layout.buildDirectory.get().asFile, includes: ['outputs/unit_test_code_coverage/localDebugUnitTest/*.exec', 'jacoco/testLocalDebugUnitTest.exec'])
+
+tasks.register('jacocoCoverageReport', JacocoReport) {
+    group = 'verification'
+    description = 'Informe HTML y XML de cobertura de las pruebas JVM (localDebug).'
+    dependsOn 'testLocalDebugUnitTest'
+    classDirectories.setFrom(coverageClasses)
+    sourceDirectories.setFrom(files('src/main/java'))
+    executionData.setFrom(coverageData)
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = true
+    }
+}
+
+tasks.register('jacocoCoverageVerification', JacocoCoverageVerification) {
+    group = 'verification'
+    description = 'Falla si la cobertura de instrucciones baja del 80 %.'
+    dependsOn 'jacocoCoverageReport'
+    classDirectories.setFrom(coverageClasses)
+    executionData.setFrom(coverageData)
+    violationRules {
+        rule {
+            limit {
+                counter = 'INSTRUCTION'
+                minimum = 0.80
+            }
+        }
+    }
+}
+
+tasks.withType(Test).configureEach {
+    jacoco {
+        includeNoLocationClasses = true
+        excludes = ['jdk.internal.*']
+    }
+}

@@ -1,0 +1,2559 @@
+openapi: 3.1.0
+info:
+  description: API del tutor y del dispositivo del menor. Errores en application/problem+json
+    con code y correlationId (catálogo en SDD §4.9). Fechas ISO 8601 en UTC; horas
+    de horarios HH:mm locales de la zona del destino.
+  license:
+    name: Propietario
+  title: SafeRoute API
+  version: 1.0.0
+servers:
+- description: Dominio pendiente (PT-06)
+  url: https://api.saferoute.example
+- description: Local desde el emulador
+  url: http://10.0.2.2:8080
+security:
+- bearerAuth: []
+tags:
+- description: "Registro, inicio de sesión y recuperación de la cuenta"
+  name: auth
+- description: Historial de eventos de los últimos 30 días (RF-052)
+  name: history
+- description: Endpoints del dispositivo del menor (alcance device)
+  name: device
+- description: Bandeja de avisos y tokens FCM del tutor (RF-038 a RF-042)
+  name: notifications
+- description: Geocercas con horarios de vigilancia (RF-020 a RF-028)
+  name: destinations
+- description: "Grupo familiar, invitaciones y revocación (RF-010 a RF-013)"
+  name: family-groups
+- description: Aviso de privacidad y consentimiento
+  name: privacy
+- description: Aceptación de invitaciones (RF-011)
+  name: invitations
+- description: "Panel del grupo y estadísticas (RF-043, RF-055)"
+  name: dashboard
+- description: "Perfil de los menores, código de vinculación y desvinculación (RF-014,\
+    \ RF-015, RF-019)"
+  name: children
+- description: "Perfil, consentimientos y preferencias del tutor"
+  name: me
+paths:
+  /api/v1/auth/email/resend:
+    post:
+      description: "Requiere sesión. Errores: AUT-005."
+      operationId: resendEmailVerification
+      responses:
+        "202":
+          description: Accepted
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Send a new verification email
+      tags:
+      - auth
+  /api/v1/auth/email/verify:
+    post:
+      description: "RF-003. Errores: AUT-006 (token inválido, usado o vencido)."
+      operationId: verifyEmail
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OneTimeToken"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      security: []
+      summary: Verify the guardian's email with the token sent by mail
+      tags:
+      - auth
+  /api/v1/auth/google:
+    post:
+      description: "Una cuenta nueva exige acceptedPrivacyNoticeVersion (RF-002).\
+        \ Errores: AUT-001, PRV-001."
+      operationId: loginWithGoogle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Google"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      security: []
+      summary: Sign in or register with a Google ID token
+      tags:
+      - auth
+  /api/v1/auth/login:
+    post:
+      description: "Errores: VAL-001, AUT-001, AUT-005 (demasiados intentos)."
+      operationId: loginGuardian
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Login"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      security: []
+      summary: Authenticate a guardian
+      tags:
+      - auth
+  /api/v1/auth/logout:
+    post:
+      description: "Idempotente: un token desconocido también responde 204."
+      operationId: logout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Refresh"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      security: []
+      summary: Revoke the refresh token
+      tags:
+      - auth
+  /api/v1/auth/password/forgot:
+    post:
+      description: "Siempre 202, exista o no el correo, para no revelar cuentas (RF-004)."
+      operationId: forgotPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotPassword"
+        required: true
+      responses:
+        "202":
+          description: Accepted
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      security: []
+      summary: Request a password reset link
+      tags:
+      - auth
+  /api/v1/auth/password/reset:
+    post:
+      description: "Revoca todas las sesiones (RF-004). Errores: VAL-001, AUT-006."
+      operationId: resetPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPassword"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      security: []
+      summary: Set a new password with the token sent by mail
+      tags:
+      - auth
+  /api/v1/auth/refresh:
+    post:
+      description: "Cada token sirve una vez; reutilizarlo revoca la sesión (AUT-003).\
+        \ Errores: AUT-001, AUT-003."
+      operationId: refreshTokens
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Refresh"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AuthTokens"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      security: []
+      summary: Rotate the refresh token
+      tags:
+      - auth
+  /api/v1/auth/register:
+    post:
+      description: "Crea el grupo familiar (RF-010) y envía la verificación del correo\
+        \ (RF-003). Errores: VAL-001, AUT-004, PRV-001 (versión del aviso distinta\
+        \ de la vigente)."
+      operationId: registerGuardian
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Register"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      security: []
+      summary: Register a guardian with email and password
+      tags:
+      - auth
+  /api/v1/children/{childId}:
+    delete:
+      description: "Solo el tutor principal; responde 204 (RF-014, RF-063). Errores:\
+        \ CHD-001, FAM-003, FAM-004."
+      operationId: removeChild
+      parameters:
+      - in: path
+        name: childId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Remove a child and schedule the erasure of their data
+      tags:
+      - children
+    get:
+      description: "Errores: CHD-001, FAM-004."
+      operationId: getChild
+      parameters:
+      - in: path
+        name: childId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ChildResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Get a child profile
+      tags:
+      - children
+    patch:
+      description: "Un campo ausente conserva su valor; clearBirthYear borra el añ\
+        o. Errores: VAL-001, CHD-001, FAM-004."
+      operationId: updateChild
+      parameters:
+      - in: path
+        name: childId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateChildRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ChildResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Partially update a child profile
+      tags:
+      - children
+  /api/v1/children/{childId}/device:
+    delete:
+      description: "Responde 204 aunque no haya dispositivo (RF-019). Errores: CHD-001,\
+        \ FAM-004."
+      operationId: unpairDevice
+      parameters:
+      - in: path
+        name: childId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Unpair the child's device
+      tags:
+      - children
+  /api/v1/children/{childId}/events:
+    get:
+      description: "Filtros opcionales: type (repetible), destinationId, from y to\
+        \ (ISO 8601, fin exclusivo). sort=desc (por defecto, del más reciente al má\
+        s antiguo) o asc. Paginación con cursor y limit (1 a 100). Solo hay 30 dí\
+        as: un from anterior se recorta e isRangeTruncated lo indica. Errores: VAL-001,\
+        \ FAM-001, FAM-004, CHD-001."
+      operationId: listChildEvents
+      parameters:
+      - in: path
+        name: childId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: destinationId
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          format: uuid
+      - in: query
+        name: type
+        required: false
+        schema:
+          type:
+          - array
+          - "null"
+          items:
+            type: string
+      - in: query
+        name: from
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          format: date-time
+      - in: query
+        name: to
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          format: date-time
+      - in: query
+        name: sort
+        required: false
+        schema:
+          type: string
+          default: desc
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/HistoryResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: List one child's event history
+      tags:
+      - history
+  /api/v1/children/{childId}/pairing-codes:
+    post:
+      description: "Válido 15 minutos, de un solo uso; invalida el anterior (RF-015).\
+        \ Cache-Control: no-store. Errores: CHD-001, FAM-004."
+      operationId: issuePairingCode
+      parameters:
+      - in: path
+        name: childId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PairingCodeResponse"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Issue a 6-digit pairing code with its QR image
+      tags:
+      - children
+  /api/v1/destinations/{destinationId}:
+    delete:
+      description: "Responde 204. Errores: DST-001, FAM-004."
+      operationId: removeDestination
+      parameters:
+      - in: path
+        name: destinationId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Remove a destination (logical delete)
+      tags:
+      - destinations
+    get:
+      description: "Errores: DST-001, FAM-004."
+      operationId: getDestination
+      parameters:
+      - in: path
+        name: destinationId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DestinationResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Get a destination
+      tags:
+      - destinations
+    put:
+      description: "Los horarios anteriores se desactivan. Errores: VAL-001, DST-001,\
+        \ FAM-004, DST-002, DST-003."
+      operationId: replaceDestination
+      parameters:
+      - in: path
+        name: destinationId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DestinationRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DestinationResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: "Replace a destination, its children and schedules"
+      tags:
+      - destinations
+  /api/v1/destinations/{destinationId}/status:
+    patch:
+      description: "Reanudar vuelve a contar para el límite. Errores: VAL-001, DST-001,\
+        \ FAM-004, DST-002."
+      operationId: changeDestinationStatus
+      parameters:
+      - in: path
+        name: destinationId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DestinationStatusRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DestinationResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Pause or resume a destination
+      tags:
+      - destinations
+  /api/v1/device/events:
+    post:
+      description: "Hasta 100 eventos. Responde 202 con accepted, duplicates (eventId\
+        \ ya recibido, RF-037) y rejected (con su código, sin reintento). GEOFENCE_DWELL\
+        \ registra la llegada (RF-030) o el reingreso (RF-033); GEOFENCE_EXIT, la\
+        \ salida (RF-032). Errores: VAL-001 (estructura del lote), DEV-002 (dispositivo\
+        \ desvinculado)."
+      operationId: sendDeviceEvents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceEventsRequest"
+        required: true
+      responses:
+        "202":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DeviceEventsResponse"
+          description: Accepted
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Report a batch of geofence and device events
+      tags:
+      - device
+  /api/v1/device/geofences:
+    get:
+      description: "Destinos vigilables asignados al menor (RF-027). Errores: DEV-002\
+        \ (dispositivo desvinculado)."
+      operationId: getDeviceGeofences
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DeviceGeofencesResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Get the child's active geofences and configuration version
+      tags:
+      - device
+  /api/v1/device/heartbeat:
+    post:
+      description: "Confirma la versión de geocercas aplicada (RF-027) y devuelve\
+        \ la vigente. Errores: VAL-001, DEV-002."
+      operationId: sendHeartbeat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HeartbeatRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/HeartbeatResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: "Report permissions, battery and the applied configuration version"
+      tags:
+      - device
+  /api/v1/device/locations:
+    post:
+      description: "Responde a la verificación cada 20 minutos (RF-044) o a la confirmació\
+        n de salida: la lectura se evalúa en cada sesión abierta del menor. Una respuesta\
+        \ tardía se guarda para el historial. Errores: VAL-001, DEV-002."
+      operationId: sendDeviceLocation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceLocationRequest"
+        required: true
+      responses:
+        "202":
+          description: Accepted
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: "Report a location reading, usually in reply to a LOCATION_REQUEST\
+        \ push"
+      tags:
+      - device
+  /api/v1/device/pair:
+    post:
+      description: "Pública: el código es la credencial (RF-015, RF-016). Errores:\
+        \ VAL-001, DEV-001, DEV-003, DEV-004."
+      operationId: pairDevice
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PairDeviceRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DevicePairingResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      security: []
+      summary: Redeem a pairing code and obtain device credentials
+      tags:
+      - device
+  /api/v1/device/push-token/{token}:
+    put:
+      description: "Necesario para LOCATION_REQUEST (RF-044). Errores: NTF-001, DEV-002."
+      operationId: updateDevicePushToken
+      parameters:
+      - in: path
+        name: token
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Register the child's phone FCM token
+      tags:
+      - device
+  /api/v1/device/token/refresh:
+    post:
+      description: "Pública: el token de refresco es la credencial. Reutilizar uno\
+        \ ya rotado revoca la familia (AUT-003). Errores: VAL-001, AUT-001, AUT-003."
+      operationId: refreshDeviceTokens
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Refresh"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AuthTokens"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      security: []
+      summary: Rotate the device refresh token and obtain a new access token
+      tags:
+      - device
+  /api/v1/family-groups:
+    get:
+      description: "Grupos en los que el tutor está activo, con su rol (RF-013)."
+      operationId: listFamilyGroups
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FamilyGroupSummaryResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: List the guardian's family groups
+      tags:
+      - family-groups
+  /api/v1/family-groups/{familyGroupId}:
+    get:
+      description: "Errores: FAM-001, FAM-004."
+      operationId: getFamilyGroup
+      parameters:
+      - in: path
+        name: familyGroupId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/FamilyGroupDetailResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Get a family group with its guardians and children
+      tags:
+      - family-groups
+    patch:
+      description: "Solo el tutor principal. Errores: VAL-001, FAM-001, FAM-003, FAM-004."
+      operationId: renameFamilyGroup
+      parameters:
+      - in: path
+        name: familyGroupId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenameFamilyGroupRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/FamilyGroupDetailResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Rename a family group
+      tags:
+      - family-groups
+  /api/v1/family-groups/{familyGroupId}/children:
+    get:
+      description: "Errores: FAM-001, FAM-004."
+      operationId: listChildren
+      parameters:
+      - in: path
+        name: familyGroupId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChildResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: List the family group's children
+      tags:
+      - children
+    post:
+      description: "Responde 201 con Location (RF-014). Errores: VAL-001, FAM-001,\
+        \ FAM-004, AUT-002 (correo sin verificar), PRV-001 (falta consentimiento child_location)."
+      operationId: createChild
+      parameters:
+      - in: path
+        name: familyGroupId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChildRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ChildResponse"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Create a child profile
+      tags:
+      - children
+  /api/v1/family-groups/{familyGroupId}/dashboard:
+    get:
+      description: "timeZone: zona IANA del teléfono del tutor para definir \"hoy\"\
+        \ (UTC por defecto). Errores: VAL-001, FAM-001, FAM-004."
+      operationId: getDashboard
+      parameters:
+      - in: path
+        name: familyGroupId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: timeZone
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DashboardResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Get each child's status and today's event counts
+      tags:
+      - dashboard
+  /api/v1/family-groups/{familyGroupId}/destinations:
+    get:
+      description: "Destinos no eliminados del grupo. Errores: FAM-001, FAM-004."
+      operationId: listDestinations
+      parameters:
+      - in: path
+        name: familyGroupId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DestinationResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: List the family group's destinations with their sync status
+      tags:
+      - destinations
+    post:
+      description: "Responde 201 con Location. Errores: VAL-001 (datos, menor ajeno\
+        \ o zona no IANA), FAM-001, FAM-004, DST-002 (menor con 10 destinos activos),\
+        \ DST-003 (hora esperada fuera de la ventana)."
+      operationId: createDestination
+      parameters:
+      - in: path
+        name: familyGroupId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DestinationRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DestinationResponse"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Create a destination (circular geofence) with schedules
+      tags:
+      - destinations
+  /api/v1/family-groups/{familyGroupId}/events:
+    get:
+      description: "Filtros opcionales: type (repetible), destinationId, from y to\
+        \ (ISO 8601, fin exclusivo). sort=desc (por defecto, del más reciente al má\
+        s antiguo) o asc. Paginación con cursor y limit (1 a 100). Solo hay 30 dí\
+        as: un from anterior se recorta e isRangeTruncated lo indica. Errores: VAL-001,\
+        \ FAM-001, FAM-004, CHD-001."
+      operationId: listGroupEvents
+      parameters:
+      - in: path
+        name: familyGroupId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: childId
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          format: uuid
+      - in: query
+        name: destinationId
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          format: uuid
+      - description: "ARRIVAL, LATE_ARRIVAL, DEPARTURE, RETURN, NO_ARRIVAL…"
+        in: query
+        name: type
+        required: false
+        schema:
+          type:
+          - array
+          - "null"
+          items:
+            type: string
+      - in: query
+        name: from
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          format: date-time
+      - in: query
+        name: to
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          format: date-time
+      - in: query
+        name: sort
+        required: false
+        schema:
+          type: string
+          default: desc
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/HistoryResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: "List the family group's event history, optionally for one child"
+      tags:
+      - history
+  /api/v1/family-groups/{familyGroupId}/invitations:
+    post:
+      description: "Solo el tutor principal; el token solo se devuelve aquí (RF-011).\
+        \ Errores: VAL-001, FAM-001, FAM-003, FAM-004."
+      operationId: createInvitation
+      parameters:
+      - in: path
+        name: familyGroupId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInvitationRequest"
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/InvitationResponse"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Invite a guardian with a link valid for 7 days
+      tags:
+      - family-groups
+  /api/v1/family-groups/{familyGroupId}/members/{guardianId}:
+    delete:
+      description: "Responde 204 (RF-012). Errores: FAM-001, FAM-003, FAM-004, FAM-005."
+      operationId: revokeMember
+      parameters:
+      - in: path
+        name: familyGroupId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: guardianId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Revoke a secondary guardian
+      tags:
+      - family-groups
+  /api/v1/family-groups/{familyGroupId}/statistics:
+    get:
+      description: "period: day (por defecto), week (semana ISO, lunes) o month. Todos\
+        \ los periodos aparecen aunque no tengan eventos. Filtros opcionales childId\
+        \ y destinationId. Errores: VAL-001, FAM-001, FAM-004, CHD-001."
+      operationId: getStatistics
+      parameters:
+      - in: path
+        name: familyGroupId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: period
+        required: false
+        schema:
+          type: string
+          default: day
+      - in: query
+        name: timeZone
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+      - in: query
+        name: childId
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          format: uuid
+      - in: query
+        name: destinationId
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/StatisticsResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: "Get event counts per day, week or month for the last 30 days"
+      tags:
+      - dashboard
+  /api/v1/invitations/{token}/accept:
+    post:
+      description: "Errores: FAM-002 (vencida, usada o desconocida)."
+      operationId: acceptInvitation
+      parameters:
+      - in: path
+        name: token
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/FamilyGroupSummaryResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Accept an invitation and join the family group
+      tags:
+      - invitations
+  /api/v1/me:
+    delete:
+      description: "Exige iniciar sesión con credenciales en los últimos 5 minutos\
+        \ (RF-006). Los datos se borran en ≤ 30 días (RF-063). Errores: AUT-007."
+      operationId: deleteAccount
+      responses:
+        "202":
+          description: Accepted
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Request account deletion
+      tags:
+      - me
+    get:
+      operationId: getProfile
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProfileResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Get the guardian's profile and consents
+      tags:
+      - me
+    patch:
+      description: "Errores: VAL-001."
+      operationId: updateProfile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfile"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProfileResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Update display name or phone number
+      tags:
+      - me
+  /api/v1/me/consents:
+    post:
+      description: "scopes: terms, child_location (RF-060). Una versión distinta de\
+        \ la vigente responde PRV-001 (RF-061). Errores: VAL-001, PRV-001."
+      operationId: grantConsents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Consents"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProfileResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Accept the current privacy notice for the given scopes
+      tags:
+      - me
+  /api/v1/me/notification-preferences:
+    get:
+      description: "Una preferencia global por tipo y las propias de cada destino\
+        \ (RF-053, RF-054)."
+      operationId: getNotificationPreferences
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PreferencesResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Get the effective notification preferences
+      tags:
+      - me
+    put:
+      description: "Cada elemento crea o reemplaza la preferencia de (destino, tipo).\
+        \ Errores: VAL-001, DST-001 (destino ajeno)."
+      operationId: updateNotificationPreferences
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Preferences"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PreferencesResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: "Enable, disable or prioritize notification types"
+      tags:
+      - me
+  /api/v1/me/notifications:
+    get:
+      description: "De la más reciente a la más antigua, con cursor. Incluye los avisos\
+        \ desactivados (status skipped): la bandeja es la fuente de verdad. Errores:\
+        \ VAL-001."
+      operationId: listNotifications
+      parameters:
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/InboxResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: List the guardian's notification inbox
+      tags:
+      - notifications
+  /api/v1/me/notifications/{notificationId}/read:
+    post:
+      description: "Responde 204. Errores: NTF-002 (inexistente o de otro tutor)."
+      operationId: markNotificationRead
+      parameters:
+      - in: path
+        name: notificationId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Mark a notification as read
+      tags:
+      - notifications
+  /api/v1/me/push-tokens/{token}:
+    delete:
+      description: "Al cerrar sesión. Responde 204. Errores: NTF-001."
+      operationId: unregisterPushToken
+      parameters:
+      - in: path
+        name: token
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Remove the FCM token of this phone
+      tags:
+      - notifications
+    put:
+      description: "Al iniciar sesión, al arrancar y en onNewToken (SDD §10.5). Idempotente;\
+        \ un token de otro tutor pasa a este. Responde 204. Errores: NTF-001."
+      operationId: registerPushToken
+      parameters:
+      - in: path
+        name: token
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      summary: Register or refresh the FCM token of this phone
+      tags:
+      - notifications
+  /api/v1/privacy/notice:
+    get:
+      description: "Errores: INF-001 si no hay ningún aviso publicado."
+      operationId: getPrivacyNotice
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PrivacyNoticeResponse"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Error con su código del catálogo
+      security: []
+      summary: Get the current privacy notice
+      tags:
+      - privacy
+components:
+  schemas:
+    AuthResponse:
+      type: object
+      properties:
+        familyGroupId:
+          type: string
+          format: uuid
+        guardian:
+          $ref: "#/components/schemas/Guardian"
+        isNewAccount:
+          type: boolean
+        tokens:
+          $ref: "#/components/schemas/AuthTokens"
+    AuthTokens:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        accessTokenExpiresAt:
+          type: string
+          format: date-time
+        refreshToken:
+          type: string
+        refreshTokenExpiresAt:
+          type: string
+          format: date-time
+        tokenType:
+          type: string
+    Bucket:
+      type: object
+      properties:
+        counts:
+          $ref: "#/components/schemas/EventCounts"
+        periodStart:
+          type: string
+          format: date
+    ChildResponse:
+      type: object
+      properties:
+        birthYear:
+          type: integer
+          format: int32
+        childId:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        familyGroupId:
+          type: string
+          format: uuid
+        photoUrl:
+          type: string
+    Consent:
+      type: object
+      properties:
+        grantedAt:
+          type: string
+          format: date-time
+        privacyNoticeVersion:
+          type: string
+        scope:
+          type: string
+    Consents:
+      type: object
+      properties:
+        privacyNoticeVersion:
+          type: string
+          minLength: 1
+        scopes:
+          type: array
+          items:
+            type: string
+          minItems: 1
+      required:
+      - privacyNoticeVersion
+      - scopes
+    CreateChildRequest:
+      type: object
+      properties:
+        birthYear:
+          type: integer
+          format: int32
+          maximum: 2100
+          minimum: 2000
+        displayName:
+          type: string
+          maxLength: 50
+          minLength: 0
+      required:
+      - displayName
+    CreateInvitationRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+    DashboardChild:
+      type: object
+      properties:
+        childId:
+          type: string
+          format: uuid
+        currentDestinationId:
+          type: string
+          format: uuid
+        device:
+          $ref: "#/components/schemas/DashboardDevice"
+        displayName:
+          type: string
+        nextDestinationId:
+          type: string
+          format: uuid
+        nextWindowStartsAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+    DashboardDevice:
+      type: object
+      properties:
+        batteryLevel:
+          type: integer
+          format: int32
+        isBatteryOptimizationExempt:
+          type: boolean
+        isPreciseLocation:
+          type: boolean
+        lastSeenAt:
+          type: string
+          format: date-time
+        locationPermission:
+          type: string
+        pairingStatus:
+          type: string
+    DashboardResponse:
+      type: object
+      properties:
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/DashboardChild"
+        date:
+          type: string
+          format: date
+        timeZone:
+          type: string
+        today:
+          $ref: "#/components/schemas/EventCounts"
+    DestinationRequest:
+      type: object
+      properties:
+        address:
+          type: string
+          maxLength: 500
+          minLength: 0
+        childIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+        icon:
+          type: string
+          minLength: 1
+          pattern: school|home|sports|music|family|other
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        name:
+          type: string
+          maxLength: 50
+          minLength: 0
+        radiusMeters:
+          type: integer
+          format: int32
+          maximum: 1000
+          minimum: 100
+        schedules:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleRequest"
+          minItems: 1
+        timeZoneId:
+          type: string
+          maxLength: 50
+          minLength: 0
+      required:
+      - childIds
+      - icon
+      - latitude
+      - longitude
+      - name
+      - schedules
+      - timeZoneId
+    DestinationResponse:
+      type: object
+      properties:
+        address:
+          type: string
+        childIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        configVersion:
+          type: integer
+          format: int32
+        createdAt:
+          type: string
+          format: date-time
+        destinationId:
+          type: string
+          format: uuid
+        familyGroupId:
+          type: string
+          format: uuid
+        icon:
+          type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        name:
+          type: string
+        radiusMeters:
+          type: integer
+          format: int32
+        schedules:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleResponse"
+        status:
+          type: string
+        syncStatus:
+          type: array
+          items:
+            $ref: "#/components/schemas/SyncStatus"
+        timeZoneId:
+          type: string
+    DestinationStatusRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          minLength: 1
+          pattern: active|paused
+      required:
+      - status
+    DeviceEventsRequest:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/Event"
+          maxItems: 100
+          minItems: 0
+      required:
+      - events
+    DeviceEventsResponse:
+      type: object
+      properties:
+        accepted:
+          type: array
+          items:
+            type: string
+            format: uuid
+        duplicates:
+          type: array
+          items:
+            type: string
+            format: uuid
+        rejected:
+          type: array
+          items:
+            $ref: "#/components/schemas/Rejected"
+    DeviceGeofencesResponse:
+      type: object
+      properties:
+        configVersion:
+          type: integer
+          format: int32
+        geofences:
+          type: array
+          items:
+            $ref: "#/components/schemas/Geofence"
+    DeviceLocationRequest:
+      type: object
+      properties:
+        accuracyMeters:
+          type: number
+          format: double
+          minimum: 0
+        capturedAt:
+          type: string
+          format: date-time
+        isMock:
+          type: boolean
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        locationRequestId:
+          type: string
+          format: uuid
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+      required:
+      - accuracyMeters
+      - capturedAt
+      - latitude
+      - longitude
+    DevicePairingChild:
+      type: object
+      properties:
+        childId:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+    DevicePairingResponse:
+      type: object
+      properties:
+        child:
+          $ref: "#/components/schemas/DevicePairingChild"
+        deviceId:
+          type: string
+          format: uuid
+        geofenceConfigVersion:
+          type: integer
+          format: int32
+        tokens:
+          $ref: "#/components/schemas/DeviceTokens"
+    DeviceTokens:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        accessTokenExpiresAt:
+          type: string
+          format: date-time
+        refreshToken:
+          type: string
+        tokenType:
+          type: string
+    Event:
+      type: object
+      properties:
+        batteryLevel:
+          type: integer
+          format: int32
+        destinationId:
+          type: string
+          format: uuid
+        eventId:
+          type: string
+          format: uuid
+        location:
+          $ref: "#/components/schemas/Location"
+        occurredAt:
+          type: string
+          format: date-time
+        type:
+          type: string
+      required:
+      - eventId
+    EventCounts:
+      type: object
+      properties:
+        arrivals:
+          type: integer
+          format: int64
+        departures:
+          type: integer
+          format: int64
+        deviceAlerts:
+          type: integer
+          format: int64
+        lateArrivals:
+          type: integer
+          format: int64
+        noArrivals:
+          type: integer
+          format: int64
+        reEntries:
+          type: integer
+          format: int64
+        total:
+          type: integer
+          format: int64
+    FamilyGroupDetailResponse:
+      type: object
+      properties:
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChildResponse"
+        familyGroupId:
+          type: string
+          format: uuid
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/Member"
+        name:
+          type: string
+        ownerGuardianId:
+          type: string
+          format: uuid
+    FamilyGroupSummaryResponse:
+      type: object
+      properties:
+        familyGroupId:
+          type: string
+          format: uuid
+        memberCount:
+          type: integer
+          format: int32
+        name:
+          type: string
+        ownerGuardianId:
+          type: string
+          format: uuid
+        role:
+          type: string
+    ForgotPassword:
+      type: object
+      properties:
+        email:
+          type: string
+          minLength: 1
+      required:
+      - email
+    Geofence:
+      type: object
+      properties:
+        address:
+          type: string
+        destinationId:
+          type: string
+          format: uuid
+        icon:
+          type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        name:
+          type: string
+        radiusMeters:
+          type: integer
+          format: int32
+        schedules:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleResponse"
+        timeZoneId:
+          type: string
+    Google:
+      type: object
+      properties:
+        acceptedPrivacyNoticeVersion:
+          type: string
+        idToken:
+          type: string
+          minLength: 1
+      required:
+      - idToken
+    Guardian:
+      type: object
+      properties:
+        displayName:
+          type: string
+        email:
+          type: string
+        guardianId:
+          type: string
+          format: uuid
+        isEmailVerified:
+          type: boolean
+    HeartbeatRequest:
+      type: object
+      properties:
+        appliedConfigVersion:
+          type: integer
+          format: int32
+          minimum: 0
+        batteryLevel:
+          type: integer
+          format: int32
+          maximum: 100
+          minimum: 0
+        isBatteryOptimizationExempt:
+          type: boolean
+        isPreciseLocation:
+          type: boolean
+        locationPermission:
+          type: string
+          minLength: 1
+          pattern: always|while_in_use|denied
+      required:
+      - appliedConfigVersion
+      - isBatteryOptimizationExempt
+      - isPreciseLocation
+      - locationPermission
+    HeartbeatResponse:
+      type: object
+      properties:
+        configVersion:
+          type: integer
+          format: int32
+    HistoryItem:
+      type: object
+      properties:
+        actorGuardianId:
+          type: string
+          format: uuid
+        childId:
+          type: string
+          format: uuid
+        destinationId:
+          type: string
+          format: uuid
+        detectedBy:
+          type: string
+        hasLocation:
+          type: boolean
+        isLocationUnverified:
+          type: boolean
+        occurredAt:
+          type: string
+          format: date-time
+        safetyEventId:
+          type: string
+          format: uuid
+        type:
+          type: string
+    HistoryResponse:
+      type: object
+      properties:
+        availableFrom:
+          type: string
+          format: date-time
+        isRangeTruncated:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/HistoryItem"
+        nextCursor:
+          type: string
+    InboxEntry:
+      type: object
+      properties:
+        childId:
+          type: string
+          format: uuid
+        destinationId:
+          type: string
+          format: uuid
+        isLocationUnverified:
+          type: boolean
+        notificationId:
+          type: string
+          format: uuid
+        occurredAt:
+          type: string
+          format: date-time
+        priority:
+          type: string
+        readAt:
+          type: string
+          format: date-time
+        safetyEventId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        type:
+          type: string
+    InboxResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/InboxEntry"
+        nextCursor:
+          type: string
+    InvitationResponse:
+      type: object
+      properties:
+        expiresAt:
+          type: string
+          format: date-time
+        familyGroupId:
+          type: string
+          format: uuid
+        invitationId:
+          type: string
+          format: uuid
+        inviteUrl:
+          type: string
+        token:
+          type: string
+    Location:
+      type: object
+      properties:
+        accuracyMeters:
+          type: number
+          format: double
+        isMock:
+          type: boolean
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+    Login:
+      type: object
+      properties:
+        email:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+      required:
+      - email
+      - password
+    Member:
+      type: object
+      properties:
+        displayName:
+          type: string
+        guardianId:
+          type: string
+          format: uuid
+        joinedAt:
+          type: string
+          format: date-time
+        role:
+          type: string
+    OneTimeToken:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+      required:
+      - token
+    PairDeviceRequest:
+      type: object
+      properties:
+        device:
+          $ref: "#/components/schemas/PairingDeviceInfo"
+        pairingCode:
+          type: string
+          minLength: 1
+      required:
+      - device
+      - pairingCode
+    PairingCodeResponse:
+      type: object
+      properties:
+        expiresAt:
+          type: string
+          format: date-time
+        pairingCode:
+          type: string
+        qrContent:
+          type: string
+        qrImage:
+          type: string
+    PairingDeviceInfo:
+      type: object
+      properties:
+        appVersion:
+          type: string
+          maxLength: 50
+          minLength: 0
+        hasGooglePlayServices:
+          type: boolean
+        manufacturer:
+          type: string
+          maxLength: 50
+          minLength: 0
+        model:
+          type: string
+          maxLength: 50
+          minLength: 0
+        osVersion:
+          type: string
+          maxLength: 50
+          minLength: 0
+        pushToken:
+          type: string
+          maxLength: 500
+          minLength: 0
+      required:
+      - appVersion
+      - hasGooglePlayServices
+      - manufacturer
+      - model
+      - osVersion
+    Preference:
+      type: object
+      properties:
+        destinationId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+          minLength: 1
+        isEnabled:
+          type: boolean
+        isPriority:
+          type: boolean
+      required:
+      - eventType
+    PreferenceItem:
+      type: object
+      properties:
+        destinationId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+        isDefault:
+          type: boolean
+        isEnabled:
+          type: boolean
+        isPriority:
+          type: boolean
+    Preferences:
+      type: object
+      properties:
+        preferences:
+          type: array
+          items:
+            $ref: "#/components/schemas/Preference"
+          maxItems: 200
+          minItems: 0
+      required:
+      - preferences
+    PreferencesResponse:
+      type: object
+      properties:
+        preferences:
+          type: array
+          items:
+            $ref: "#/components/schemas/PreferenceItem"
+    PrivacyNoticeResponse:
+      type: object
+      properties:
+        publishedAt:
+          type: string
+          format: date-time
+        url:
+          type: string
+        version:
+          type: string
+    Problem:
+      type: object
+      description: Error en formato RFC 9457
+      properties:
+        code:
+          type: string
+          example: DST-002
+          pattern: "^[A-Z]{3}-\\d{3}$"
+        correlationId:
+          type: string
+        detail:
+          type: string
+          description: Solo en errores de validación
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                example: radiusMeters
+              message:
+                type: string
+                example: Entre 100 y 1000 metros
+            required:
+            - field
+            - message
+        status:
+          type: integer
+          format: int32
+          example: 422
+        title:
+          type: string
+          example: Active destination limit reached
+        type:
+          type: string
+          format: uri
+          example: https://api.saferoute.example/errors/DST-002
+      required:
+      - code
+      - correlationId
+      - status
+      - title
+      - type
+    ProfileResponse:
+      type: object
+      properties:
+        consents:
+          type: array
+          items:
+            $ref: "#/components/schemas/Consent"
+        currentPrivacyNoticeVersion:
+          type: string
+        displayName:
+          type: string
+        email:
+          type: string
+        guardianId:
+          type: string
+          format: uuid
+        isEmailVerified:
+          type: boolean
+        pendingConsents:
+          type: array
+          items:
+            type: string
+        phoneNumber:
+          type: string
+    Refresh:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          minLength: 1
+      required:
+      - refreshToken
+    Register:
+      type: object
+      properties:
+        acceptedPrivacyNoticeVersion:
+          type: string
+          minLength: 1
+        displayName:
+          type: string
+          maxLength: 50
+          minLength: 0
+        email:
+          type: string
+          format: email
+          maxLength: 500
+          minLength: 0
+        password:
+          type: string
+          maxLength: 128
+          minLength: 8
+        phoneNumber:
+          type: string
+          pattern: "^\\+[1-9]\\d{7,14}$"
+      required:
+      - acceptedPrivacyNoticeVersion
+      - displayName
+      - email
+      - password
+    Rejected:
+      type: object
+      properties:
+        code:
+          type: string
+        eventId:
+          type: string
+          format: uuid
+    RenameFamilyGroupRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 50
+          minLength: 0
+      required:
+      - name
+    ResetPassword:
+      type: object
+      properties:
+        newPassword:
+          type: string
+          maxLength: 128
+          minLength: 8
+        token:
+          type: string
+          minLength: 1
+      required:
+      - newPassword
+      - token
+    ScheduleRequest:
+      type: object
+      properties:
+        daysOfWeek:
+          type: array
+          items:
+            type: string
+            enum:
+            - MONDAY
+            - TUESDAY
+            - WEDNESDAY
+            - THURSDAY
+            - FRIDAY
+            - SATURDAY
+            - SUNDAY
+          uniqueItems: true
+        expectedArrivalTime:
+          type: string
+          pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
+        recurrenceType:
+          type: string
+          minLength: 1
+          pattern: once|weekly
+        specificDate:
+          type: string
+          format: date
+        toleranceMinutes:
+          type: integer
+          format: int32
+          maximum: 60
+          minimum: 5
+        windowEndTime:
+          type: string
+          pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
+        windowStartTime:
+          type: string
+          pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
+      required:
+      - recurrenceType
+      - windowEndTime
+      - windowStartTime
+    ScheduleResponse:
+      type: object
+      properties:
+        daysOfWeek:
+          type: array
+          items:
+            type: string
+            enum:
+            - MONDAY
+            - TUESDAY
+            - WEDNESDAY
+            - THURSDAY
+            - FRIDAY
+            - SATURDAY
+            - SUNDAY
+        expectedArrivalTime:
+          type: string
+        nextWindowEndsAt:
+          type: string
+          format: date-time
+        nextWindowStartsAt:
+          type: string
+          format: date-time
+        recurrenceType:
+          type: string
+        scheduleId:
+          type: string
+          format: uuid
+        specificDate:
+          type: string
+          format: date
+        toleranceMinutes:
+          type: integer
+          format: int32
+        windowEndTime:
+          type: string
+        windowStartTime:
+          type: string
+    StatisticsResponse:
+      type: object
+      properties:
+        availableFrom:
+          type: string
+          format: date-time
+        buckets:
+          type: array
+          items:
+            $ref: "#/components/schemas/Bucket"
+        period:
+          type: string
+        timeZone:
+          type: string
+    SyncStatus:
+      type: object
+      properties:
+        childId:
+          type: string
+          format: uuid
+        status:
+          type: string
+    UpdateChildRequest:
+      type: object
+      properties:
+        birthYear:
+          type: integer
+          format: int32
+          maximum: 2100
+          minimum: 2000
+        clearBirthYear:
+          type: boolean
+        displayName:
+          type: string
+          maxLength: 50
+          minLength: 1
+    UpdateProfile:
+      type: object
+      properties:
+        displayName:
+          type: string
+          maxLength: 50
+          minLength: 0
+        phoneNumber:
+          type: string
+  securitySchemes:
+    bearerAuth:
+      bearerFormat: JWT
+      scheme: bearer
+      type: http

@@ -1,0 +1,47 @@
+# Plantilla del perfil dev. Copiar a application-dev.yml y reemplazar cada marcador.
+# Solo contiene el delta respecto de application.yml. El archivo real no se versiona;
+# los secretos de qa, uat y prod se toman de OpenBao.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/saferoute
+    username: saferoute
+    password: <contraseña-de-base-de-datos>
+  mail:
+    host: localhost
+    port: 1025
+  flyway:
+    # db/dev publica un aviso de privacidad de prueba para poder registrar cuentas en local.
+    locations: classpath:db/migration,classpath:db/dev
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  structured:
+    format:
+      console: ""
+  level:
+    mx.saferoute: DEBUG
+
+saferoute:
+  push:
+    provider: log
+    firebase-credentials-path: <ruta-a-la-cuenta-de-servicio-de-firebase>
+  geocoding:
+    base-url: <url-de-photon>
+  security:
+    # Archivo JWK (JSON) con la clave privada EC P-256 que firma los access tokens (ES256).
+    jwt-signing-key-path: <ruta-al-archivo-jwk-es256>
+    google-client-id: <client-id-oauth-de-google>
+  mail:
+    from: SafeRoute <no-reply@saferoute.local>
+    verification-link-base: saferoute://auth/verify-email?token=
+    password-reset-link-base: saferoute://auth/reset-password?token=

@@ -83,3 +83,686 @@ Genera un documento técnico formal, estructurado en Markdown profesional, que c
 
 
     Valida los doucmentos ya documentados que son el PRD-SafeRoute.md y SDD-SafeRoute.md que todo la documentación este relacionada con lo ya documentado y validado.
+
+
+
+## Prompt 8
+### Generación del documento de trazabilidad
+Lee completamente:
+
+docs/prd/PRD-SafeRoute.md
+docs/sdd/SDD-SafeRoute.md
+docs/sdd/ETS-SafeRoute.md
+
+Genera:
+
+docs/analysis/TRAZABILIDAD.md
+
+Incluye:
+
+- RF → Caso de Uso
+- RF → Entidades
+- RF → Endpoints
+- RF → Android
+- RF → Tests
+
+No generar código.
+
+## Prompt 9
+### Realiza las correcciones de hallazgos en la documentación.
+aplica las as correcciones de los hallazgos, empezando por los casos de prueba que faltan para los requerimientos Must.
+
+## Prompt 10
+### Preparar el repositorio con toda la estructura de datos
+
+Actúa como Arquitecto Senior.
+
+Lee completamente:
+
+docs/prd/PRD-SafeRoute.md
+docs/sdd/SDD-SafeRoute.md
+docs/sdd/ETS-SafeRoute.md
+
+Genera una estructura de proyecto completa para SafeRoute siguiendo exactamente la arquitectura definida.
+
+Crear:
+
+backend/
+android/
+infrastructure/
+docs/
+
+backend:
+- saferoute-domain
+- saferoute-application
+- saferoute-infrastructure
+- saferoute-api
+- saferoute-worker
+
+android:
+- app
+- core
+- shared
+- feature
+
+Genera únicamente carpetas y archivos base.
+
+No implementar lógica.
+
+Crear TREE.md mostrando la estructura.
+
+## Prompt 11
+### Realizar la base para el backend bootstrap
+
+Implementa el bootstrap de backend.
+
+Tecnologías:
+
+Java 25
+Spring Boot 4
+PostgreSQL
+Flyway
+
+Generar:
+
+pom.xml
+
+application.yml
+
+profiles:
+
+dev
+qa
+uat
+prod
+
+Dockerfile
+
+docker-compose.yml
+
+HealthCheck
+
+Spring Actuator
+
+No generar negocio.
+
+## Promtp 12
+### Crear toda la estructura de BD.
+Actua como un DBA y realiza el analisis para generar la BD correspondiente a la documentación del proyecto considerando lo siguiente: Genera todas las migraciones Flyway.
+
+Entidades:
+
+Guardian
+FamilyGroup
+Child
+Device
+Destination
+DestinationSchedule
+WatchSession
+SafetyEvent
+Notification
+
+Usar:
+
+UUIDv7
+
+Índices
+
+Foreign Keys
+
+Constraints
+
+Generar:
+
+V1__initial_schema.sql
+
+V2__indexes.sql
+
+V3__constraints.sql
+
+V4__audit.sql
+
+## Prompt 13
+###  implementación de domio. Nace el sistema
+
+Implementa el modelo de dominio completo.
+
+Generar:
+
+Entities
+ValueObjects
+Aggregates
+DomainEvents
+DomainServices
+
+Aplicar:
+
+DDD
+SOLID
+Clean Architecture
+
+No generar REST Controllers.
+
+## Prompt 14
+### Generar estructura de autenticación (del req RF001 al RF006)
+
+Lee completamente para la validación de los RF existentes en la documentación:
+
+docs/prd/PRD-SafeRoute.md
+docs/sdd/SDD-SafeRoute.md
+docs/sdd/ETS-SafeRoute.md
+
+Implementa AccountService.
+
+RF001
+RF002
+RF003
+RF004
+RF005
+RF006
+
+Generar:
+
+JWT
+
+Argon2
+
+Google Login
+
+Password Reset
+
+Email Verification
+
+Tests completos.
+
+## Prompt 15
+### Implementar el grupo familiar (del req RF010 al RF014)
+
+Implementa FamilyService.
+
+RF010
+RF011
+RF012
+RF013
+RF014
+
+Generar:
+
+REST API
+
+DTOs
+
+Repositories
+
+Tests
+
+## Prompt 16
+### Generar el perfil del menor (del req RF014 al RF019)
+
+Implementa ChildService.
+
+Alta menor
+
+Editar menor
+
+Eliminar menor
+
+Crear código vinculación
+
+Generar QR
+
+Control dispositivo único
+
+## Prompt 17
+## Generar los destinos  (del req RF020 al RF028)
+
+Implementa DestinationService.
+
+CRUD destinos
+
+Ventanas vigilancia
+
+Recurrencias
+
+Timezones
+
+Límite 10 destinos
+
+Sincronización destino-dispositivo
+
+Generar OpenAPI.
+
+## Prompt 18
+## Generar los eventos  (del req RF030 al RF038)
+
+Implementa SafetyEventService.
+
+Arrival
+
+Departure
+
+ReEntry
+
+NoArrival
+
+Utilizar:
+
+WatchSessionStateMachine
+
+Generar pruebas completas.
+
+## Prompt 19
+### Generar las sesiones de vigilancia (RF029)
+
+Actúa como Arquitecto Senior Java y experto en DDD.
+
+Lee completamente:
+
+docs/prd/PRD-SafeRoute.md
+docs/sdd/SDD-SafeRoute.md
+docs/sdd/ETS-SafeRoute.md
+
+Objetivo:
+
+Implementar RF029.
+
+Crear WatchSessionService.
+
+Generar:
+
+WatchSession
+WatchSessionStateMachine
+
+Estados:
+
+SCHEDULED
+ACTIVE
+ARRIVED
+MISSED
+COMPLETED
+CANCELLED
+
+Implementar transiciones válidas.
+
+Crear:
+
+WatchSessionRepository
+WatchSessionApplicationService
+
+Persistir:
+
+inicio
+fin
+estado
+destino
+menor
+
+Generar:
+
+DTOs
+Mappers
+REST API
+Validaciones
+
+Aplicar:
+
+DDD
+SOLID
+Clean Architecture
+
+Generar:
+
+Unit Tests
+Integration Tests
+
+Cobertura mínima: 80%
+
+No avanzar a RF030+.
+
+
+## Prompt 20
+### Implementar notificaciones y alertas (RF039-RF042)
+
+Actúa como Arquitecto Senior Android + Backend.
+
+Lee toda la documentación.
+
+Implementa completamente RF039-RF042.
+
+Objetivo:
+
+Transformar eventos de SafetyEventService en alertas.
+
+Implementar:
+
+NotificationService
+
+Tipos:
+
+ArrivalNotification
+DepartureNotification
+ReEntryNotification
+NoArrivalNotification
+BatteryLowNotification
+ConnectivityLostNotification
+
+Backend:
+
+NotificationAggregate
+NotificationRepository
+NotificationController
+
+Android:
+
+FirebaseMessagingService
+
+Configurar:
+
+Firebase Cloud Messaging
+
+Implementar:
+
+token registration
+token refresh
+topic subscriptions
+retry mechanism
+
+Crear notification channels:
+
+CRITICAL
+WARNING
+INFO
+
+Generar OpenAPI.
+
+Generar:
+
+Unit Tests
+Integration Tests
+Contract Tests
+
+Cobertura mínima: 80%
+
+NOTAS: Tuve corrección de mi prompt por parte de la IA referente a los RF ya que valido con la documentación y me dio su recomendación para atención de este, al intentar realizar pruebas y no tener implementado android estudio, me dio opciones para generar estas validaciones para cubrir la cobertura de 80%.
+
+## Prompt 21
+### Dashboard e historial (RF043-RF045)
+
+Actúa como Senior Full Stack Engineer.
+
+Valida que RF son los que trabajan sobre el dashboard e historial ( RF043-RF045) e implementalos
+
+Crear:
+
+DashboardService
+HistoryService
+
+Generar:
+
+DashboardController
+HistoryController
+
+Funcionalidades:
+
+Consultar historial
+
+Filtros:
+
+fecha
+menor
+evento
+destino
+
+Dashboard:
+
+Eventos hoy
+Llegadas
+Salidas
+NoArrival
+ReEntry
+
+Estadísticas:
+
+Por día
+Por semana
+Por mes
+
+Backend:
+
+Queries optimizadas
+Paginación
+Ordenamiento
+
+Android:
+
+DashboardActivity
+HistoryActivity
+
+Persistencia:
+
+Room
+API REST
+
+Generar:
+
+DTOs
+Mappers
+OpenAPI
+
+Tests completos.
+
+## Prompt 22
+### Validación de conexión con android estudio para pruebas
+
+Valida si puedes conectarte con android estudio y realizar pruebas de la aplicación. si es posible realizamos una prueba para revisar las apps que se han generado.
+
+NOta: Realizo la validación para poder probar la app, ya que al leer las recomendaciones por parte de claude, mencionaba la falta de android studio para realizar las pruebas al 100% por lo que lo intanstale e intento realizar pruebas de lo que hemos construido.
+
+## Prompt 23
+
+Actua como Senior Full Stack Engineer Android expert
+Lee completamente:
+
+docs/prd/PRD-SafeRoute.md
+docs/sdd/SDD-SafeRoute.md
+docs/sdd/ETS-SafeRoute.md
+
+ y relaiza un analisis completo del app, valida que req faltan y realiza el desarrollo necesario para completar los requerimientos documentados, para realizar una prueba en android studio mino al 80% de cobertura
+
+
+## Prompt 22
+### Testing End-to-End
+
+
+Actúa como QA Lead.
+
+Genera validación completa SafeRoute.
+
+Casos:
+
+RF001-RF046
+
+Validar:
+
+Registro
+Login
+Recuperación contraseña
+Grupo familiar
+Menor
+Dispositivos
+Destinos
+Watch Sessions
+Eventos
+Notificaciones
+Dashboard
+Configuraciones
+
+Generar:
+
+Test Plan
+
+Test Strategy
+
+Matriz trazabilidad.
+
+Implementar:
+
+JUnit
+Mockito
+Testcontainers
+RestAssured
+Espresso
+
+Generar:
+
+Reporte E2E completo.
+
+## Prompt 24
+### Hardening y estabilización
+
+Actúa como Principal Engineer.
+
+Objetivo: Preparar SafeRoute para producción. Valida los Tres requerimientos Must no están implementados (RF-017, RF-018 y RF-044)  y aplicalos.
+Analizar: 
+Memory Leaks
+
+ANR
+
+Deadlocks
+
+N+1 Queries
+
+Conexiones a BD
+
+Concurrencia
+
+Optimizar:
+
+GPS
+
+Red
+
+Batería
+
+Aplicar:
+
+Caching
+
+Retry Pattern
+
+Circuit Breaker
+
+Rate Limiting
+
+Auditar:
+
+OWASP Top 10
+
+JWT Security
+
+Role Security
+
+Responsabilidad:
+
+entregar hallazgos
+implementar correcciones
+
+Generar reporte técnico.
+
+## Prompt 25
+### Completar aplicación Android
+
+Actúa como Android Lead Engineer.
+
+Objetivo:
+
+Conectar todos los servicios backend.
+
+Implementar aplicación Android completa.
+
+Generar:
+
+Login
+Registro
+Dashboard
+Destinos
+Menores
+Eventos
+Historial
+Configuración
+
+Implementar:
+
+Retrofit
+Room
+WorkManager
+Firebase
+
+Patrón:
+
+MVVM
+
+Navigation Component
+
+Material Design 3
+
+Generar:
+
+Pantallas
+ViewModels
+Repositories
+Mappers
+Adapters
+
+Aplicación compilable.
+
+Resolver errores de compilación.
+
+# Prompt 26
+### Generación Release APK y AAB
+
+Actúa como Android Release Manager.
+
+Objetivo:
+
+Generar versión final instalable.
+
+Configurar:
+
+release build
+
+versionado
+
+signing config
+
+keystore
+
+Proguard
+
+R8
+
+Generar:
+
+APK Release
+
+Android App Bundle (AAB)
+
+Verificar:
+
+Android 14
+Android 15
+Android 16
+Android 17
+
+Eliminar:
+
+logs innecesarios
+debug code
+
+Generar:
+
+CHANGELOG.md
+RELEASE_NOTES.md
+DEPLOYMENT_GUIDE.md
+
+Resultado: Proyecto listo para distribución.

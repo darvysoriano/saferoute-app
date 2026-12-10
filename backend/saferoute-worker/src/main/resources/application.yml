@@ -1,0 +1,72 @@
+# Configuración base de saferoute-worker: solo valores comunes a todos los ambientes, con defaults cerrados.
+# Cada perfil (dev, qa, uat, prod) agrega su delta en application-<perfil>.yml, que no se versiona:
+# ver las plantillas application-<perfil>.yml.example. El perfil se elige con SPRING_PROFILES_ACTIVE.
+spring:
+  application:
+    name: saferoute-worker
+  threads:
+    virtual:
+      enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  datasource:
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 5000  # milisegundos
+      max-lifetime: 1800000  # 30 min, menor que el timeout de conexiones inactivas del proxy
+      leak-detection-threshold: 20000  # conexión retenida más de 20 s: registra la traza (fuga)
+      data-source-properties:
+        # Límites por sentencia, espera de bloqueos y transacciones abiertas sin actividad.
+        options: "-c statement_timeout=30000 -c lock_timeout=10000 -c idle_in_transaction_session_timeout=60000"
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: false
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+
+logging:
+  structured:
+    format:
+      console: logstash
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+management:
+  # Solo salud, información y métricas. El proxy inverso bloquea /actuator/* hacia internet (Caddyfile).
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+      group:
+        readiness:
+          include: readinessState,db
+  info:
+    build:
+      enabled: true
+
+saferoute:
+  # Ejecutor de db-scheduler (SDD §4.7): lock-and-fetch, sondeo cada segundo y 20 hilos por instancia.
+  # Lo configura SchedulerConfiguration; el starter de db-scheduler no funciona con Spring Boot 4.
+  scheduler:
+    threads: 20
+    polling-interval: 1s
+  push:
+    provider: fcm

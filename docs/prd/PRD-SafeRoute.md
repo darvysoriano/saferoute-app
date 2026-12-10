@@ -4,9 +4,9 @@
 |---|---|
 | Producto | SafeRoute (aplicación móvil) |
 | Documento | Product Requirements Document |
-| Versión | 0.4 |
+| Versión | 0.5 |
 | Estado | Borrador para revisión |
-| Fecha | 2026-11-09 |
+| Fecha | 2026-11-11 |
 | Responsable | Darvy |
 
 ### Historial de cambios
@@ -17,6 +17,7 @@
 | 0.2 | 2026-10-20 | Restricción de arquitectura: Java y componentes gratuitos sin costo de licencia. El MVP se limita a Android (iOS pasa a fuera de alcance); se retira el inicio de sesión con Apple; se agregan RF-044 (verificación periódica), los requerimientos de licenciamiento y ejecución local (§8.8) y los riesgos R-13 a R-15. |
 | 0.3 | 2026-10-22 | Alineación con la ETS: F-13 y RF-045 (estado en tiempo real en la app del tutor), RF-046 (historial de ubicaciones puntuales), RNF-PER-06 (latencia WebSocket), RNF-FIA-07 (tolerancia a pérdida de red) y CA-13. |
 | 0.4 | 2026-11-09 | Casos de uso CU-10 a CU-19 para los requerimientos que no tenían caso de uso (hallazgo H-01 de la matriz de trazabilidad). |
+| 0.5 | 2026-11-11 | RF-055 (resumen y estadísticas del grupo en la pantalla de inicio), CU-20 y CA-14. Las estadísticas se limitan a la retención de 30 días. |
 
 ---
 
@@ -233,6 +234,7 @@ El sistema alerta a los tutores cuando:
 - Lista cronológica de eventos por menor: llegadas, salidas, reingresos, no llegadas, alertas de dispositivo y consultas de ubicación.
 - Filtros por menor, destino, tipo de evento y rango de fechas.
 - Retención de 30 días.
+- Resumen del grupo en la pantalla de inicio: eventos del día (llegadas, salidas, no llegadas y regresos), estado de cada menor y estadísticas por día, semana o mes calculadas solo con los 30 días conservados.
 
 ### F-11 Preferencias de notificación — P1
 
@@ -642,6 +644,27 @@ El sistema alerta a los tutores cuando:
 - 1a. Un tutor secundario lo intenta: el sistema indica que solo el tutor principal puede exportar.
 - 3a. El enlace caducó: el tutor solicita una exportación nueva.
 
+### CU-20 Consultar el resumen del grupo
+
+| Campo | Detalle |
+|---|---|
+| Actor principal | Tutor |
+| Requerimientos | RF-043, RF-055 |
+| Precondiciones | El tutor pertenece a un grupo familiar. |
+| Postcondiciones | El tutor conoce la actividad del día y la tendencia del último mes. |
+
+**Flujo principal**
+
+1. El tutor abre la app; la pantalla de inicio muestra los eventos de hoy en su zona horaria: llegadas, salidas, no llegadas y regresos.
+2. La app muestra una tarjeta por menor con su estado (en el destino, en camino, no ha llegado, salió, sin conexión o sin vigilancia), su próxima ventana y el estado de su dispositivo.
+3. El tutor elige ver las estadísticas por día, semana o mes.
+4. El tutor toca la tarjeta de un menor y la app abre su historial (CU-16).
+
+**Flujos alternos**
+
+- 1a. Sin conexión: la app muestra el último resumen guardado con su antigüedad.
+- 3a. Un periodo empieza antes de la retención de 30 días: la app lo marca como parcial e indica desde qué fecha hay datos.
+
 ---
 
 ## 7. Requerimientos funcionales
@@ -722,6 +745,7 @@ El sistema alerta a los tutores cuando:
 | RF-052 | El sistema debe mostrar un historial cronológico de eventos por menor con filtros por menor, destino, tipo y fechas. | P0 | F-10 |
 | RF-053 | El tutor debe poder activar o desactivar cada tipo de aviso por destino. | P1 | F-11 |
 | RF-054 | Las alertas de salida, no llegada y permisos revocados deben enviarse con prioridad alta y, donde el sistema operativo lo permita y el tutor lo autorice, como alertas críticas. | P1 | F-11 |
+| RF-055 | La pantalla de inicio debe mostrar el resumen del grupo: eventos del día en la zona horaria del tutor (llegadas, salidas, no llegadas y regresos), el estado actual de cada menor y estadísticas por día, semana o mes de los últimos 30 días, indicando desde qué fecha hay datos. | P1 | F-10 |
 
 ### 7.7 Privacidad
 
@@ -904,6 +928,12 @@ Los criterios usan el formato *Dado / Cuando / Entonces*.
 - **Dado** un tutor con la app abierta, **cuando** se registra una llegada de su menor, **entonces** la pantalla de inicio la muestra en ≤ 2 s (p95) sin recargar.
 - **Dado** un tutor que perdió la conexión durante 2 minutos, **cuando** la recupera, **entonces** ve los eventos ocurridos en ese lapso sin duplicados.
 - **Dado** un menor con llegadas, salidas y ciclos de verificación en la última semana, **cuando** el tutor consulta su historial de ubicaciones, **entonces** solo aparecen los puntos de eventos y de consultas, y ninguno con más de 30 días.
+
+### CA-14 Resumen y estadísticas del grupo (RF-055)
+
+- **Dado** un tutor en Ciudad de México con una no llegada registrada a las 21:00 del día anterior (03:00 UTC de hoy), **cuando** abre la pantalla de inicio, **entonces** esa no llegada no cuenta en los eventos de hoy.
+- **Dado** un grupo con eventos en los últimos 30 días, **cuando** el tutor elige estadísticas por mes, **entonces** ve el mes actual y la parte del anterior dentro de la retención, marcada como parcial, y ningún evento con más de 30 días.
+- **Dado** un tutor sin conexión, **cuando** abre la pantalla de inicio, **entonces** ve el último resumen guardado y la hora en que se obtuvo.
 
 ---
 

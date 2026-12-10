@@ -1,0 +1,13 @@
+# Recolección de métricas de Micrometer (SDD §4.11).
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: saferoute-api
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["api:8080"]
+  - job_name: saferoute-worker
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["worker:8080"]

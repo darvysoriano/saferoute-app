@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.1.2</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>mx.saferoute</groupId>
+  <artifactId>saferoute-backend</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>SafeRoute backend</name>
+  <description>Backend de SafeRoute: Clean Architecture con API y Worker (SDD §4).</description>
+
+  <modules>
+    <module>saferoute-domain</module>
+    <module>saferoute-application</module>
+    <module>saferoute-infrastructure</module>
+    <module>saferoute-api</module>
+    <module>saferoute-worker</module>
+    <module>saferoute-architecture-tests</module>
+  </modules>
+
+  <properties>
+    <java.version>25</java.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <db-scheduler.version>17.0.0</db-scheduler.version>
+    <firebase-admin.version>9.11.0</firebase-admin.version>
+    <bucket4j.version>8.22.0</bucket4j.version>
+    <resilience4j.version>2.4.0</resilience4j.version>
+    <springdoc.version>3.2.0</springdoc.version>
+    <java-uuid-generator.version>5.2.0</java-uuid-generator.version>
+    <nimbus-jose-jwt.version>10.9.1</nimbus-jose-jwt.version>
+    <zxing.version>3.5.4</zxing.version>
+    <archunit.version>1.5.1</archunit.version>
+    <jspecify.version>1.0.1</jspecify.version>
+    <bouncycastle.version>1.86</bouncycastle.version>
+    <spotless-maven-plugin.version>3.11.0</spotless-maven-plugin.version>
+    <cyclonedx-maven-plugin.version>2.9.3</cyclonedx-maven-plugin.version>
+    <dependency-check-maven.version>13.0.0</dependency-check-maven.version>
+    <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency><groupId>mx.saferoute</groupId><artifactId>saferoute-domain</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>mx.saferoute</groupId><artifactId>saferoute-application</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>mx.saferoute</groupId><artifactId>saferoute-infrastructure</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>mx.saferoute</groupId><artifactId>saferoute-api</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>mx.saferoute</groupId><artifactId>saferoute-worker</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>com.github.kagkarlsson</groupId><artifactId>db-scheduler</artifactId><version>${db-scheduler.version}</version></dependency>
+      <dependency><groupId>com.google.firebase</groupId><artifactId>firebase-admin</artifactId><version>${firebase-admin.version}</version></dependency>
+      <dependency><groupId>com.bucket4j</groupId><artifactId>bucket4j_jdk17-core</artifactId><version>${bucket4j.version}</version></dependency>
+      <dependency><groupId>com.bucket4j</groupId><artifactId>bucket4j_jdk17-postgresql</artifactId><version>${bucket4j.version}</version></dependency>
+      <dependency><groupId>io.github.resilience4j</groupId><artifactId>resilience4j-spring-boot4</artifactId><version>${resilience4j.version}</version></dependency>
+      <dependency><groupId>org.springdoc</groupId><artifactId>springdoc-openapi-starter-webmvc-ui</artifactId><version>${springdoc.version}</version></dependency>
+      <dependency><groupId>com.fasterxml.uuid</groupId><artifactId>java-uuid-generator</artifactId><version>${java-uuid-generator.version}</version></dependency>
+      <dependency><groupId>com.nimbusds</groupId><artifactId>nimbus-jose-jwt</artifactId><version>${nimbus-jose-jwt.version}</version></dependency>
+      <dependency><groupId>com.google.zxing</groupId><artifactId>core</artifactId><version>${zxing.version}</version></dependency>
+      <dependency><groupId>com.tngtech.archunit</groupId><artifactId>archunit-junit5</artifactId><version>${archunit.version}</version></dependency>
+      <dependency><groupId>org.jspecify</groupId><artifactId>jspecify</artifactId><version>${jspecify.version}</version></dependency>
+      <dependency><groupId>org.bouncycastle</groupId><artifactId>bcprov-jdk18on</artifactId><version>${bouncycastle.version}</version></dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <configuration>
+            <parameters>true</parameters>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.owasp</groupId>
+          <artifactId>dependency-check-maven</artifactId>
+          <version>${dependency-check-maven.version}</version>
+          <configuration>
+            <failBuildOnCVSS>7</failBuildOnCVSS>
+          </configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+
+    <plugins>
+      <!-- Formato Google Java Style (SDD §16.4): el build falla si el código no cumple. -->
+      <plugin>
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <version>${spotless-maven-plugin.version}</version>
+        <configuration>
+          <java>
+            <googleJavaFormat/>
+          </java>
+        </configuration>
+        <executions>
+          <execution><goals><goal>check</goal></goals></execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>${jacoco-maven-plugin.version}</version>
+        <executions>
+          <execution><id>prepare-agent</id><goals><goal>prepare-agent</goal></goals></execution>
+          <execution><id>report</id><phase>verify</phase><goals><goal>report</goal></goals></execution>
+        </executions>
+      </plugin>
+      <!-- SBOM para la verificación de licencias (SDD §14.4). -->
+      <plugin>
+        <groupId>org.cyclonedx</groupId>
+        <artifactId>cyclonedx-maven-plugin</artifactId>
+        <version>${cyclonedx-maven-plugin.version}</version>
+        <executions>
+          <execution><phase>package</phase><goals><goal>makeAggregateBom</goal></goals></execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,0 +1,11 @@
+{
+  "description": "Vectores compartidos por GeofenceEvaluator (backend) y GeoMath (app) para verificar Haversine y la clasificación de lecturas (ETS §1.4.5).",
+  "constants": {
+    "earthMeanRadiusMeters": 6371008.8,
+    "maxAcceptedAccuracyMeters": 150.0,
+    "maxAccuracyMarginMeters": 50.0,
+    "departureHysteresisMeters": 50.0
+  },
+  "distanceVectors": [],
+  "classificationVectors": []
+}

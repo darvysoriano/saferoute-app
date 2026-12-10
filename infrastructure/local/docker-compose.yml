@@ -1,0 +1,101 @@
+# Ambiente local completo (SDD §15).
+# Arranque: docker compose -f infrastructure/local/docker-compose.yml up -d --build
+# Servicios opcionales: --profile geo (Photon) y --profile observability (Prometheus y Grafana).
+x-backend-env: &backend-env
+  SPRING_PROFILES_ACTIVE: dev
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/saferoute
+  SPRING_DATASOURCE_USERNAME: saferoute
+  SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?definir en infrastructure/local/.env}
+  SAFEROUTE_PUSH_PROVIDER: ${SAFEROUTE_PUSH_PROVIDER:-log}
+  MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS: always
+
+services:
+  postgres:
+    image: postgres:18.6
+    environment:
+      POSTGRES_DB: saferoute
+      POSTGRES_USER: saferoute
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definir en infrastructure/local/.env}
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saferoute -d saferoute"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+      args: { MODULE: saferoute-api }
+    image: saferoute-api:0.1.0-SNAPSHOT
+    environment:
+      <<: *backend-env
+      SAFEROUTE_GEOCODING_BASE_URL: http://photon:2322
+      SPRINGDOC_API_DOCS_ENABLED: "true"
+      SPRINGDOC_SWAGGER_UI_ENABLED: "true"
+      # Correos de verificación y recuperación: Mailpit los captura (UI en http://localhost:8025).
+      SPRING_MAIL_HOST: mailpit
+      SPRING_MAIL_PORT: "1025"
+      # db/dev publica un aviso de privacidad de prueba para poder registrar cuentas en local.
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/dev
+    ports: ["8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      mailpit: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 3s
+      start_period: 60s
+      retries: 5
+
+  # El Worker arranca cuando el API ya aplicó las migraciones (Flyway corre solo en el API).
+  worker:
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+      args: { MODULE: saferoute-worker }
+    image: saferoute-worker:0.1.0-SNAPSHOT
+    environment:
+      <<: *backend-env
+    ports: ["8081:8080"]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 3s
+      start_period: 60s
+      retries: 5
+
+  martin:
+    image: ghcr.io/maplibre/martin:1.16.1
+    command: ["/data/cdmx.pmtiles", "--font", "/fonts", "--sprite", "/sprites"]
+    volumes: ["./data/maps:/data", "./data/fonts:/fonts", "./data/sprites:/sprites"]
+    ports: ["3000:3000"]
+
+  photon:
+    build: ./photon
+    volumes: ["./data/photon:/photon/photon_data"]
+    ports: ["2322:2322"]
+    profiles: ["geo"]
+
+  mailpit:
+    image: axllent/mailpit:v1.33.1
+    ports: ["8025:8025", "1025:1025"]
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    volumes: ["../observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]
+    profiles: ["observability"]
+
+  grafana:
+    image: grafana/grafana-oss:13.0.2
+    ports: ["3001:3000"]
+    profiles: ["observability"]
+
+volumes:
+  pgdata:
