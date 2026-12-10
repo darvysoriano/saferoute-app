@@ -1,0 +1,28 @@
+# Compilación
+target/
+build/
+.gradle/
+*.class
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+.vscode/
+local.properties
+
+# Configuración por ambiente y secretos (solo se versionan las plantillas .example)
+backend/**/application-*.yml
+!backend/**/application-*.yml.example
+google-services.json
+infrastructure/local/.env
+infrastructure/local/secrets/*
+!infrastructure/local/secrets/.gitkeep
+infrastructure/local/data/*
+!infrastructure/local/data/.gitkeep
+
+# Firma de la app: llaves y contraseñas nunca se versionan (DEPLOYMENT_GUIDE §3).
+*.jks
+*.keystore
+keystore.properties

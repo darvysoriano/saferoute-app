@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Grafo de navegación de la actividad única (SDD §5.3). La pantalla raíz la decide MainViewModel
+  (sesión, consentimiento, grupo, modo menor) y MainActivity la abre limpiando la pila. Los ids de
+  las pestañas coinciden con menu/main_navigation para NavigationUI. Los deep links saferoute://
+  los resuelve MainActivity (DeepLinks) hacia estos destinos cuando el estado lo permite; no se
+  declaran aquí para que NavController no reinicie la tarea por su cuenta.
+-->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/startup">
+
+    <fragment
+        android:id="@+id/startup"
+        android:name="mx.saferoute.app.shared.ui.StartupFragment"
+        android:label="@string/app_name" />
+
+    <!-- Flujo de arranque y modo menor (pantallas raíz). -->
+    <fragment
+        android:id="@+id/auth"
+        android:name="mx.saferoute.app.feature.auth.ui.AuthFragment"
+        android:label="@string/auth_login_title" />
+
+    <fragment
+        android:id="@+id/consent"
+        android:name="mx.saferoute.app.feature.auth.ui.ConsentFragment"
+        android:label="@string/consent_title" />
+
+    <fragment
+        android:id="@+id/group_picker"
+        android:name="mx.saferoute.app.feature.family.ui.GroupPickerFragment"
+        android:label="@string/family_title" />
+
+    <fragment
+        android:id="@+id/child_pairing"
+        android:name="mx.saferoute.app.feature.childmode.ui.ChildPairingFragment"
+        android:label="@string/child_pairing_title">
+        <argument
+            android:name="code"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/child_home"
+        android:name="mx.saferoute.app.feature.childmode.ui.ChildHomeFragment"
+        android:label="@string/app_name" />
+
+    <!-- Pestañas del modo tutor. -->
+    <fragment
+        android:id="@+id/nav_dashboard"
+        android:name="mx.saferoute.app.feature.dashboard.ui.DashboardFragment"
+        android:label="@string/nav_dashboard" />
+
+    <fragment
+        android:id="@+id/nav_history"
+        android:name="mx.saferoute.app.feature.events.ui.HistoryFragment"
+        android:label="@string/nav_history">
+        <argument
+            android:name="childId"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_children"
+        android:name="mx.saferoute.app.feature.children.ui.ChildrenFragment"
+        android:label="@string/nav_children" />
+
+    <fragment
+        android:id="@+id/nav_destinations"
+        android:name="mx.saferoute.app.feature.destinations.ui.DestinationsFragment"
+        android:label="@string/nav_destinations" />
+
+    <fragment
+        android:id="@+id/nav_settings"
+        android:name="mx.saferoute.app.feature.settings.ui.SettingsFragment"
+        android:label="@string/nav_settings" />
+
+    <!-- Pantallas apiladas sobre las pestañas. -->
+    <fragment
+        android:id="@+id/destination_editor"
+        android:name="mx.saferoute.app.feature.destinations.ui.DestinationEditorFragment"
+        android:label="@string/nav_destinations">
+        <argument
+            android:name="destinationId"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/family"
+        android:name="mx.saferoute.app.feature.family.ui.FamilyFragment"
+        android:label="@string/family_title" />
+
+    <fragment
+        android:id="@+id/inbox"
+        android:name="mx.saferoute.app.feature.inbox.ui.InboxFragment"
+        android:label="@string/inbox_title">
+        <argument
+            android:name="safetyEventId"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+    </fragment>
+
+    <!-- Enlaces del correo (RF-003, RF-004): action = verify-email o reset-password. -->
+    <fragment
+        android:id="@+id/account_link"
+        android:name="mx.saferoute.app.feature.auth.ui.AccountLinkFragment"
+        android:label="@string/app_name">
+        <argument
+            android:name="action"
+            app:argType="string" />
+        <argument
+            android:name="token"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+    </fragment>
+</navigation>

@@ -6,12 +6,12 @@
 |---|---|
 | Producto | SafeRoute (aplicación móvil) |
 | Documento | Especificación Técnica del Sistema: requisitos, arquitectura, contratos, modelo de datos y plan de QA |
-| Versión | 1.1 |
+| Versión | 1.13 |
 | Estado | Borrador para revisión |
-| Fecha | 2026-11-09 |
+| Fecha | 2026-11-23 |
 | Responsable | Darvy |
-| Documentos base | [PRD-SafeRoute.md](../prd/PRD-SafeRoute.md) v0.4 · [SDD-SafeRoute.md](SDD-SafeRoute.md) v0.4 |
-| Documento relacionado | [TRAZABILIDAD.md](../analysis/TRAZABILIDAD.md) v1.1 |
+| Documentos base | [PRD-SafeRoute.md](../prd/PRD-SafeRoute.md) v0.5 · [SDD-SafeRoute.md](SDD-SafeRoute.md) v0.15 |
+| Documento relacionado | [TRAZABILIDAD.md](../analysis/TRAZABILIDAD.md) v1.9 |
 
 ### Historial de cambios
 
@@ -19,6 +19,20 @@
 |---|---|---|
 | 1.0 | 2026-10-22 | Versión inicial. |
 | 1.1 | 2026-11-09 | Corrección de los hallazgos de la matriz de trazabilidad: casos de prueba `QA-AUT`, `QA-FAM`, `QA-DST`, `QA-EVT`, `QA-NTF`, `QA-DEV`, `QA-HIS` y `QA-PRV` (§5.6 a §5.13; el plan de QA pasa a §5.14) (H-02); tabla `account_token` (H-03); retención de eventos a 30 días con agregado anónimo `safety_event_daily_stat` (H-06); se retira el origen `heartbeat` de `location_sample` (H-08); endpoint de reportes de fallos (§3.6, H-07); códigos `AUT-006` y `AUT-007`. |
+| 1.1.1 | 2026-11-09 | Ajuste editorial: JUnit Jupiter 6, la versión que gestiona Spring Boot 4.1 (antes "JUnit 5"). |
+| 1.1.2 | 2026-11-09 | Ajuste editorial: el perfil local se llama `dev` (SDD v0.5 §2.4). |
+| 1.13 | 2026-11-24 | App Android completa: pruebas nuevas `InboxViewModelTest`, `AccountLinkViewModelTest`, `GeofenceDataTest`, contratos HTTP de los endpoints nuevos (`RemotesHttpTest`, `ChildModeHttpTest`), deep links en `MainActivityTest` y `NavigationEspressoTest` en el emulador. Todos los endpoints del API tienen cliente en la app. |
+| 1.12 | 2026-11-23 | Preparación para producción: RF-017, RF-018 y RF-044 implementados con pruebas automatizadas (`VerificationServiceTest`, E2E-VER-01, E2E-CHD-02, E2E-OPS-01, `ChildModeAndroidTest`, `ChildModeHttpTest`, `ChildModeEspressoTest`); la regla de bloqueo de la §5.14.8 ya no aplica a ningún Must. Contratos nuevos `POST /device/token/refresh` y `PUT /device/push-token/{token}`; `429 AUT-005` en los endpoints de autenticación. Hallazgos y correcciones en [`REPORTE-TECNICO-PRODUCCION.md`](../analysis/REPORTE-TECNICO-PRODUCCION.md). |
+| 1.11 | 2026-11-23 | Validación QA de RF-001 a RF-046: plan, estrategia, matriz y reporte en `docs/qa/`; la §5.14 agrega las suites E2E del API (RestAssured sobre HTTP real con Testcontainers y Mockito) y de interfaz (Espresso con Hilt en el emulador). |
+| 1.10 | 2026-11-14 | Contratos de la §3.2 implementados (registro, inicio de sesión, renovación, cierre, verificación y recuperación) junto con `/me`, `/me/consents`, `/me/notification-preferences` y `/privacy/notice`; la §5.14 agrega la medición de cobertura de la app Android (JaCoCo, mínimo 80 %). |
+| 1.9 | 2026-11-11 | Historial, panel y estadísticas implementados (RF-043, RF-051 en su consulta, RF-052 y RF-055 nuevo del PRD v0.5): RF-055 en la §1.2, contrato en la §3.7 y casos QA-HIS-04 a QA-HIS-07; QA-HIS-02 incluye el orden ascendente. |
+| 1.8 | 2026-11-11 | Notificaciones implementadas (RF-038 a RF-042): QA-NTF-01 a QA-NTF-05 y QA-NTF-07 tienen pruebas; los canales pasan a `CRITICAL`, `WARNING` e `INFO` (SDD §10.2) y se actualizan RF-054, QA-EVT-03, QA-NTF-06 y QA-NTF-07. |
+| 1.7 | 2026-11-11 | Vigilancia implementada en el servidor (RF-030 a RF-037): QA-EVT-01, QA-EVT-02 (con dos hilos sobre PostgreSQL), QA-EVT-03 y QA-EVT-05 tienen pruebas; QA-EVT-04 se cubre con una lectura reciente, sin la solicitud de ubicación fresca por FCM. `POST /device/events` en [docs/api/openapi.yaml](../api/openapi.yaml). |
+| 1.6 | 2026-11-11 | Destinos implementados (RF-020 a RF-028, salvo la búsqueda de direcciones): §3.3 conserva su contrato y la respuesta agrega por horario `scheduleId`, `nextWindowStartsAt` y `nextWindowEndsAt`. El documento OpenAPI completo, generado desde el código, está en [docs/api/openapi.yaml](../api/openapi.yaml). |
+| 1.5 | 2026-11-09 | Vinculación implementada (RF-015, RF-016, RF-019 y la parte DEV-004 de RF-017): los casos QA-FAM-07, 08, 09, 11 y 13 tienen pruebas de servicio, integración y HTTP en la parte del servidor. En §3.2.3, `tokens` no lleva `refreshTokenExpiresAt` porque el token del dispositivo no vence. |
+| 1.4 | 2026-11-09 | Grupo familiar y menores implementados (RF-010 a RF-014): los casos QA-FAM-01 a QA-FAM-06 tienen pruebas automatizadas de servicio, de integración y HTTP; el fragmento de `PersistableEnum` de la §4.3 queda como referencia, porque la implementación no usa convertidores. |
+| 1.3 | 2026-11-09 | Cuenta y autenticación implementadas (RF-001 a RF-006): las entidades JPA se mapean al dominio a mano en cada repositorio y no con MapStruct (§4.3); los casos QA-AUT-01 a QA-AUT-12 tienen pruebas automatizadas etiquetadas con su RF. |
+| 1.2 | 2026-11-09 | Migraciones Flyway generadas (V0_1 a V4 y R__): §4.2 remite a ellas en lugar de duplicar el DDL; `device_event` con clave `(device_event_id, occurred_at)` y columna `effective_occurred_at`; registro `audit_log`; `DestinationEntity` desactiva los horarios reemplazados en lugar de borrarlos (§4.3). |
 
 ---
 
@@ -138,7 +152,7 @@ Cambios introducidos en la documentación base por esta especificación:
 | RF-040 | Permiso revocado | Alerta al revocar o reducir el permiso de ubicación. | Must | Alerta `PERMISSION_REVOKED` en < 15 min. |
 | RF-041 | Dispositivo sin respuesta | Alerta si no reporta en > 30 min durante una ventana activa. | Must | `DEVICE_OFFLINE` una vez por sesión; al volver, `DEVICE_RECONNECTED`. |
 | RF-042 | Batería baja | Alerta bajo 15 % en ventana activa, una vez por ventana. | Should | Una sola alerta `BATTERY_LOW` por sesión. |
-| RF-043 | Estado del dispositivo | La app del tutor muestra permisos, última conexión y batería. | Must | El detalle del menor muestra los tres datos con su antigüedad. |
+| RF-043 | Estado del dispositivo | La app del tutor muestra permisos, última conexión y batería. | Must | El detalle del menor muestra los tres datos con su antigüedad; la tarjeta del menor en Inicio indica si falta un permiso, la ubicación precisa, la exención de batería o si la batería está baja. |
 | RF-044 | Verificación cada 20 min | Comprobación periódica de la posición durante la ventana. | Must | Con la geocerca de salida deshabilitada, la salida se detecta en ≤ 23 min (CA-11). |
 | RF-045 | Estado en tiempo real | Con la app del tutor abierta, los cambios de estado y alertas llegan por WebSocket sin recargar. | Should | Con la app abierta, un `ARRIVAL` aparece en pantalla en ≤ 2 s (p95) desde su registro en el servidor. |
 | RF-046 | Historial de ubicaciones puntuales | El tutor consulta las ubicaciones asociadas a eventos y consultas de los últimos 30 días. | Should | `GET /locations/history/{childId}` devuelve solo puntos de origen `event` u `on_demand`; nunca lecturas de verificación ni puntos de más de 30 días. |
@@ -151,7 +165,8 @@ Cambios introducidos en la documentación base por esta especificación:
 | RF-051 | Registro de consultas | Cada consulta queda en el historial con el tutor que la hizo. | Should | Se crea un `LOCATION_QUERY` visible para los demás tutores. |
 | RF-052 | Historial de eventos | Lista cronológica con filtros por menor, destino, tipo y fechas. | Must | Los filtros devuelven solo coincidencias, en orden descendente. |
 | RF-053 | Preferencias | Activar o desactivar cada tipo de aviso por destino. | Should | Un tipo desactivado se registra como `skipped` y no se envía push. |
-| RF-054 | Alertas prioritarias | Salida, no llegada y permiso revocado como prioritarias. | Should | Llegan por el canal `priority_alerts`, que salta "No molestar" si el tutor lo autorizó. |
+| RF-054 | Alertas prioritarias | Salida, no llegada y permiso revocado como prioritarias. | Should | Llegan por el canal `CRITICAL`, que salta "No molestar" si el tutor lo autorizó. |
+| RF-055 | Resumen del grupo | Eventos de hoy, estado de cada menor y estadísticas por día, semana o mes en la pantalla Inicio. | Should | "Hoy" es el día en la zona del tutor; las estadísticas solo cuentan eventos de los últimos 30 días y la respuesta indica desde cuándo hay datos. |
 | RF-060 | Consentimiento | Registro con fecha y versión del aviso. | Must | Sin consentimiento vigente, el alta de menores responde `403` con `PRV-001`. |
 | RF-061 | Nuevo consentimiento | Se pide al cambiar la versión del aviso. | Must | Tras publicar una versión nueva, la app la solicita antes de continuar. |
 | RF-062 | Exportación | El principal exporta los datos del grupo en JSON. | Should | La exportación contiene todos los menores, destinos y eventos del grupo. |
@@ -414,7 +429,7 @@ public final class GeofenceEvaluator {
 }
 ```
 
-Pruebas unitarias (JUnit 5 + AssertJ), con el nombrado `<unidad>_<escenario>_<resultado>`:
+Pruebas unitarias (JUnit Jupiter 6 + AssertJ), con el nombrado `<unidad>_<escenario>_<resultado>`:
 
 ```java
 package mx.saferoute.domain.rule;
@@ -597,7 +612,7 @@ Todo el software es de código abierto o gratuito (SDD §14). Opciones de alojam
 
 | Ambiente | Alojamiento | Costo | Observaciones |
 |---|---|---|---|
-| Local (`development`) | Equipo del desarrollador: Docker Engine en WSL2 o Linux, o Podman (SDD §15) | Ninguno | Ejecución completa con un comando; emulador Android con Google Play. |
+| Local (`dev`) | Equipo del desarrollador: Docker Engine en WSL2 o Linux, o Podman (SDD §15) | Ninguno | Ejecución completa con un comando; emulador Android con Google Play. |
 | QA / UAT | Servidor Linux existente de la organización, o una VM de un nivel gratuito permanente de nube (p. ej., Oracle Cloud Always Free, instancias Ampere A1) | Ninguno | El nivel gratuito exige registrar una cuenta y puede reclamar instancias inactivas; válido para QA, no recomendado para producción. |
 | Producción | Servidores Linux propios (on-premise) o VPS | Solo infraestructura (hardware o VPS), sin licencias | Topología del SDD §3.3: Caddy, API ×2, Worker ×2, PostgreSQL primario + réplica, pgBackRest, Martin, Photon, Prometheus/Grafana/Loki. |
 | Notificaciones | Firebase Cloud Messaging, plan Spark | Gratuito, sin límite de mensajes | Proyecto separado por ambiente. |
@@ -1261,7 +1276,7 @@ Respuesta `200 OK`:
 }
 ```
 
-Tras la vinculación, el dispositivo descarga su configuración con `GET /api/v1/device/geofences` y renueva sus tokens con `POST /api/v1/auth/refresh`.
+Tras la vinculación, el dispositivo descarga su configuración con `GET /api/v1/device/geofences` y renueva sus tokens con `POST /api/v1/auth/refresh`. El objeto `tokens` del dispositivo no incluye `refreshTokenExpiresAt`: su token de refresco no vence mientras siga vinculado. La respuesta lleva `Cache-Control: no-store`.
 
 ### 3.3 `POST /api/v1/family-groups/{familyGroupId}/destinations` — creación de geocerca
 
@@ -1408,6 +1423,8 @@ Respuesta `201 Created`:
   "createdAt": "2026-10-22T16:58:12Z"
 }
 ```
+
+Además de los campos del esquema `Destination`, cada horario de la respuesta implementada lleva `scheduleId` y la próxima ventana en UTC (`nextWindowStartsAt`, `nextWindowEndsAt`), calculada con la zona del destino; ambas son nulas si el destino está pausado. `timeZoneId` solo acepta identificadores IANA (`America/Mexico_City`), no desfases fijos. El contrato completo y vigente de todos los endpoints está en [docs/api/openapi.yaml](../api/openapi.yaml), generado desde los controladores y verificado en cada build.
 
 Respuesta `422` (regla de negocio):
 
@@ -1820,6 +1837,22 @@ Recibe los informes que ACRA envía desde la app (RNF-FIA-05; SDD §13.2), en lu
 | Almacenamiento | Se registran en el log estructurado (Loki) con el `correlationId`; no se guardan en la base. |
 | Métrica | `saferoute.crash_reports` por versión de app, para calcular las sesiones sin fallos (RNF-FIA-05). |
 
+### 3.7 Historial, panel y estadísticas
+
+Contrato completo en [`docs/api/openapi.yaml`](../api/openapi.yaml) (operaciones `listGroupEvents`, `listChildEvents`, `getDashboard` y `getStatistics`); diseño en SDD §7.7.
+
+| Aspecto | Especificación |
+|---|---|
+| Rutas | `GET /api/v1/family-groups/{familyGroupId}/events`, `GET /api/v1/children/{childId}/events`, `GET /api/v1/family-groups/{familyGroupId}/dashboard`, `GET /api/v1/family-groups/{familyGroupId}/statistics` |
+| Autorización | Tutor activo del grupo (`FAM-001` si no existe, `FAM-004` si no es miembro); un `childId` de otro grupo responde `404` con `CHD-001`. |
+| Filtros del historial | `childId`, `destinationId`, `type` repetible (`ARRIVAL`, `LATE_ARRIVAL`, `DEPARTURE`, `RETURN`, `NO_ARRIVAL`, `PERMISSION_REVOKED`, `DEVICE_OFFLINE`, `DEVICE_RECONNECTED`, `BATTERY_LOW`, `LOCATION_QUERY`), `from` inclusivo y `to` exclusivo en ISO 8601. |
+| Orden y paginación | `sort=desc` (por defecto) o `asc`; `limit` de 1 a 100 (50 por defecto); `cursor` opaco devuelto en `nextCursor`, nulo en la última página. |
+| Retención | Un `from` anterior a 30 días se recorta y responde `isRangeTruncated: true`; `availableFrom` indica el inicio de la retención. |
+| Zona horaria | `timeZone` IANA (UTC por defecto) define "hoy" en el panel y los límites de día, semana ISO y mes de las estadísticas; un desfase como `-06:00` responde `VAL-001`. |
+| Estadísticas | `period=day\|week\|month` (`day` por defecto); todos los periodos desde `availableFrom` aparecen, con ceros si no hubo eventos. |
+| Datos personales | El historial no lleva nombres ni coordenadas; el panel solo el nombre visible del menor, que el tutor ya conoce (RNF-PRI-07). |
+| Errores | `400` con `VAL-001` por `sort`, `limit`, `type`, fechas, cursor, `period` o `timeZone` inválidos. |
+
 ---
 
 ## 4. Modelo de datos detallado
@@ -1835,369 +1868,34 @@ Recibe los informes que ACRA envía desde la app (RNF-FIA-05; SDD §13.2), en lu
 
 Convenciones (SDD §6.1): `snake_case` singular, `uuid` como clave, `created_at`, `updated_at`, `is_active` en toda tabla, restricciones con nombre. Los identificadores son **UUID v7 generados en la aplicación** (`java-uuid-generator`), con `uuidv7()` como valor por defecto de respaldo en la base.
 
-### 4.2 DDL (Flyway)
+### 4.2 Migraciones Flyway
 
-`V1__identity_and_family.sql`
+El DDL vigente vive en las migraciones del módulo de infraestructura y **no se duplica en este documento**: `backend/saferoute-infrastructure/src/main/resources/db/migration/`. Mantener dos copias del esquema garantiza que diverjan.
 
-```sql
-CREATE TABLE guardian (
-    guardian_id            uuid         NOT NULL DEFAULT uuidv7(),
-    email                  varchar(500) NOT NULL,
-    password_hash          varchar(500),
-    display_name           varchar(50)  NOT NULL,
-    phone_number           varchar(50),
-    photo_url              varchar(500),
-    is_email_verified      boolean      NOT NULL DEFAULT false,
-    deletion_requested_at  timestamptz,
-    created_at             timestamptz  NOT NULL DEFAULT now(),
-    updated_at             timestamptz  NOT NULL DEFAULT now(),
-    is_active              boolean      NOT NULL DEFAULT true,
-    CONSTRAINT pk_guardian PRIMARY KEY (guardian_id),
-    CONSTRAINT uq_guardian_email UNIQUE (email),
-    CONSTRAINT ck_guardian_email_lowercase CHECK (email = lower(email)),
-    CONSTRAINT ck_guardian_phone_number_e164 CHECK (phone_number IS NULL OR phone_number ~ '^\+[1-9][0-9]{7,14}$')
-);
+| Archivo | Contenido |
+|---|---|
+| `V0_1__scheduled_tasks.sql` | Tabla de la cola de tareas de db-scheduler, con el esquema que define la librería. |
+| `V1__initial_schema.sql` | 28 tablas con columnas, tipos, nulabilidad, valores por defecto, claves primarias y comentarios; particiones iniciales de `device_event` y `location_sample` (mes en curso y dos siguientes, límites en UTC). |
+| `V2__indexes.sql` | Un índice por cada clave foránea (PostgreSQL no los crea) e índices de las consultas principales, parciales cuando la consulta mira un subconjunto (pendientes, activos). |
+| `V3__constraints.sql` | Claves foráneas con su política de borrado, restricciones de unicidad (incluidas dos únicas parciales) y de verificación, todas con nombre explícito. |
+| `V4__audit.sql` | Mantenimiento de `updated_at` por disparador en todas las tablas y registro de auditoría `audit_log` de solo inserción. |
+| `R__cat_event_type.sql` | Catálogo de tipos de evento, identificado por `code`; repetible. |
 
--- Tokens de un solo uso enviados por correo (RF-003, RF-004). Solo se guarda el hash.
-CREATE TABLE account_token (
-    account_token_id  uuid         NOT NULL DEFAULT uuidv7(),
-    guardian_id       uuid         NOT NULL,
-    purpose           varchar(50)  NOT NULL,
-    token_hash        varchar(500) NOT NULL,
-    expires_at        timestamptz  NOT NULL,
-    used_at           timestamptz,
-    created_at        timestamptz  NOT NULL DEFAULT now(),
-    updated_at        timestamptz  NOT NULL DEFAULT now(),
-    is_active         boolean      NOT NULL DEFAULT true,
-    CONSTRAINT pk_account_token PRIMARY KEY (account_token_id),
-    CONSTRAINT fk_account_token_guardian_guardian_id
-        FOREIGN KEY (guardian_id) REFERENCES guardian (guardian_id) ON DELETE CASCADE,
-    CONSTRAINT uq_account_token_token_hash UNIQUE (token_hash),
-    -- Vigencia: 24 h para verificación de correo (CU-01 5a), 60 min para recuperación (RF-004).
-    CONSTRAINT ck_account_token_purpose CHECK (purpose IN ('email_verification', 'password_reset')),
-    CONSTRAINT ck_account_token_expires_after_creation CHECK (expires_at > created_at)
-);
+Resultado sobre PostgreSQL 18.6: 29 tablas, 6 particiones, 44 claves foráneas (todas con índice), 16 restricciones únicas más 2 índices únicos parciales, 58 restricciones de verificación, 54 índices y 28 disparadores. La prueba `FlywayMigrationsTest` aplica las migraciones en un contenedor y verifica las reglas principales.
 
-CREATE INDEX ix_account_token_guardian_id_purpose ON account_token (guardian_id, purpose) WHERE used_at IS NULL;
+Decisiones del modelo físico:
 
-CREATE TABLE family_group (
-    family_group_id    uuid        NOT NULL DEFAULT uuidv7(),
-    name               varchar(50) NOT NULL,
-    owner_guardian_id  uuid        NOT NULL,
-    created_at         timestamptz NOT NULL DEFAULT now(),
-    updated_at         timestamptz NOT NULL DEFAULT now(),
-    is_active          boolean     NOT NULL DEFAULT true,
-    CONSTRAINT pk_family_group PRIMARY KEY (family_group_id),
-    CONSTRAINT fk_family_group_guardian_owner_guardian_id
-        FOREIGN KEY (owner_guardian_id) REFERENCES guardian (guardian_id)
-);
-
-CREATE TABLE family_membership (
-    family_membership_id  uuid        NOT NULL DEFAULT uuidv7(),
-    family_group_id       uuid        NOT NULL,
-    guardian_id           uuid        NOT NULL,
-    role                  varchar(50) NOT NULL,
-    created_at            timestamptz NOT NULL DEFAULT now(),
-    updated_at            timestamptz NOT NULL DEFAULT now(),
-    is_active             boolean     NOT NULL DEFAULT true,
-    CONSTRAINT pk_family_membership PRIMARY KEY (family_membership_id),
-    CONSTRAINT fk_family_membership_family_group_family_group_id
-        FOREIGN KEY (family_group_id) REFERENCES family_group (family_group_id) ON DELETE CASCADE,
-    CONSTRAINT fk_family_membership_guardian_guardian_id
-        FOREIGN KEY (guardian_id) REFERENCES guardian (guardian_id) ON DELETE CASCADE,
-    CONSTRAINT uq_family_membership_family_group_id_guardian_id UNIQUE (family_group_id, guardian_id),
-    CONSTRAINT ck_family_membership_role CHECK (role IN ('owner', 'member'))
-);
-
-CREATE TABLE child (
-    child_id         uuid         NOT NULL DEFAULT uuidv7(),
-    family_group_id  uuid         NOT NULL,
-    display_name     varchar(50)  NOT NULL,
-    birth_year       smallint,
-    photo_url        varchar(500),
-    created_at       timestamptz  NOT NULL DEFAULT now(),
-    updated_at       timestamptz  NOT NULL DEFAULT now(),
-    is_active        boolean      NOT NULL DEFAULT true,
-    CONSTRAINT pk_child PRIMARY KEY (child_id),
-    CONSTRAINT fk_child_family_group_family_group_id
-        FOREIGN KEY (family_group_id) REFERENCES family_group (family_group_id) ON DELETE CASCADE,
-    CONSTRAINT ck_child_birth_year CHECK (birth_year IS NULL OR birth_year BETWEEN 2000 AND 2100)
-);
-
-CREATE INDEX ix_child_family_group_id ON child (family_group_id);
-
-CREATE TABLE device (
-    device_id                       uuid         NOT NULL DEFAULT uuidv7(),
-    child_id                        uuid         NOT NULL,
-    manufacturer                    varchar(50)  NOT NULL,
-    model                           varchar(50)  NOT NULL,
-    os_version                      varchar(50)  NOT NULL,
-    app_version                     varchar(50)  NOT NULL,
-    push_token                      varchar(500),
-    location_permission             varchar(50)  NOT NULL,
-    is_precise_location             boolean      NOT NULL DEFAULT false,
-    is_battery_optimization_exempt  boolean      NOT NULL DEFAULT false,
-    pairing_status                  varchar(50)  NOT NULL,
-    battery_level                   smallint,
-    applied_config_version          integer      NOT NULL DEFAULT 0,
-    last_seen_at                    timestamptz,
-    paired_at                       timestamptz  NOT NULL DEFAULT now(),
-    unpaired_at                     timestamptz,
-    created_at                      timestamptz  NOT NULL DEFAULT now(),
-    updated_at                      timestamptz  NOT NULL DEFAULT now(),
-    is_active                       boolean      NOT NULL DEFAULT true,
-    CONSTRAINT pk_device PRIMARY KEY (device_id),
-    CONSTRAINT fk_device_child_child_id
-        FOREIGN KEY (child_id) REFERENCES child (child_id) ON DELETE CASCADE,
-    CONSTRAINT ck_device_location_permission CHECK (location_permission IN ('always', 'while_in_use', 'denied')),
-    CONSTRAINT ck_device_pairing_status CHECK (pairing_status IN ('complete', 'incomplete')),
-    CONSTRAINT ck_device_battery_level CHECK (battery_level IS NULL OR battery_level BETWEEN 0 AND 100)
-);
-
--- RF-016: como máximo un dispositivo activo por menor.
-CREATE UNIQUE INDEX uq_device_child_id_active ON device (child_id) WHERE is_active;
-```
-
-`V2__destinations.sql`
-
-```sql
-CREATE TABLE destination (
-    destination_id   uuid          NOT NULL DEFAULT uuidv7(),
-    family_group_id  uuid          NOT NULL,
-    name             varchar(50)   NOT NULL,
-    icon             varchar(50)   NOT NULL,
-    address          varchar(500),
-    latitude         numeric(9,6)  NOT NULL,
-    longitude        numeric(9,6)  NOT NULL,
-    radius_meters    integer       NOT NULL DEFAULT 150,
-    time_zone_id     varchar(50)   NOT NULL,
-    status           varchar(50)   NOT NULL DEFAULT 'active',
-    config_version   integer       NOT NULL DEFAULT 1,
-    created_at       timestamptz   NOT NULL DEFAULT now(),
-    updated_at       timestamptz   NOT NULL DEFAULT now(),
-    is_active        boolean       NOT NULL DEFAULT true,
-    version          bigint        NOT NULL DEFAULT 0,
-    CONSTRAINT pk_destination PRIMARY KEY (destination_id),
-    CONSTRAINT fk_destination_family_group_family_group_id
-        FOREIGN KEY (family_group_id) REFERENCES family_group (family_group_id) ON DELETE CASCADE,
-    CONSTRAINT ck_destination_latitude CHECK (latitude BETWEEN -90 AND 90),
-    CONSTRAINT ck_destination_longitude CHECK (longitude BETWEEN -180 AND 180),
-    CONSTRAINT ck_destination_radius_meters CHECK (radius_meters BETWEEN 100 AND 1000),
-    CONSTRAINT ck_destination_status CHECK (status IN ('active', 'paused'))
-);
-
-CREATE INDEX ix_destination_family_group_id ON destination (family_group_id) WHERE is_active;
-
-CREATE TABLE destination_child (
-    destination_child_id  uuid        NOT NULL DEFAULT uuidv7(),
-    destination_id        uuid        NOT NULL,
-    child_id              uuid        NOT NULL,
-    created_at            timestamptz NOT NULL DEFAULT now(),
-    updated_at            timestamptz NOT NULL DEFAULT now(),
-    is_active             boolean     NOT NULL DEFAULT true,
-    CONSTRAINT pk_destination_child PRIMARY KEY (destination_child_id),
-    CONSTRAINT fk_destination_child_destination_destination_id
-        FOREIGN KEY (destination_id) REFERENCES destination (destination_id) ON DELETE CASCADE,
-    CONSTRAINT fk_destination_child_child_child_id
-        FOREIGN KEY (child_id) REFERENCES child (child_id) ON DELETE CASCADE,
-    CONSTRAINT uq_destination_child_destination_id_child_id UNIQUE (destination_id, child_id)
-);
-
-CREATE INDEX ix_destination_child_child_id ON destination_child (child_id) WHERE is_active;
-
-CREATE TABLE destination_schedule (
-    destination_schedule_id  uuid         NOT NULL DEFAULT uuidv7(),
-    destination_id           uuid         NOT NULL,
-    recurrence_type          varchar(50)  NOT NULL,
-    specific_date            date,
-    days_of_week             smallint[],
-    window_start_time        time         NOT NULL,
-    window_end_time          time         NOT NULL,
-    expected_arrival_time    time,
-    tolerance_minutes        smallint     NOT NULL DEFAULT 15,
-    created_at               timestamptz  NOT NULL DEFAULT now(),
-    updated_at               timestamptz  NOT NULL DEFAULT now(),
-    is_active                boolean      NOT NULL DEFAULT true,
-    CONSTRAINT pk_destination_schedule PRIMARY KEY (destination_schedule_id),
-    CONSTRAINT fk_destination_schedule_destination_destination_id
-        FOREIGN KEY (destination_id) REFERENCES destination (destination_id) ON DELETE CASCADE,
-    CONSTRAINT ck_destination_schedule_recurrence CHECK (
-        (recurrence_type = 'once'   AND specific_date IS NOT NULL AND days_of_week IS NULL) OR
-        (recurrence_type = 'weekly' AND specific_date IS NULL AND cardinality(days_of_week) BETWEEN 1 AND 7
-             AND days_of_week <@ ARRAY[1,2,3,4,5,6,7]::smallint[])
-    ),
-    CONSTRAINT ck_destination_schedule_window_order CHECK (window_end_time > window_start_time),
-    CONSTRAINT ck_destination_schedule_expected_arrival_in_window CHECK (
-        expected_arrival_time IS NULL OR expected_arrival_time BETWEEN window_start_time AND window_end_time
-    ),
-    CONSTRAINT ck_destination_schedule_tolerance_minutes CHECK (tolerance_minutes BETWEEN 5 AND 60)
-);
-```
-
-`V3__events_and_locations.sql`
-
-```sql
-CREATE TABLE cat_event_type (
-    event_type_id           uuid         NOT NULL DEFAULT uuidv7(),
-    code                    varchar(50)  NOT NULL,
-    description             varchar(500) NOT NULL,
-    is_priority_by_default  boolean      NOT NULL DEFAULT false,
-    created_at              timestamptz  NOT NULL DEFAULT now(),
-    updated_at              timestamptz  NOT NULL DEFAULT now(),
-    is_active               boolean      NOT NULL DEFAULT true,
-    CONSTRAINT pk_cat_event_type PRIMARY KEY (event_type_id),
-    CONSTRAINT uq_cat_event_type_code UNIQUE (code)
-);
-
--- Ubicaciones puntuales. Particionada por mes: la purga de 30 días elimina particiones completas.
-CREATE TABLE location_sample (
-    location_sample_id   uuid          NOT NULL DEFAULT uuidv7(),
-    device_id            uuid          NOT NULL,
-    child_id             uuid          NOT NULL,
-    location_request_id  uuid,
-    source               varchar(50)   NOT NULL,
-    captured_at          timestamptz   NOT NULL,
-    latitude             numeric(9,6)  NOT NULL,
-    longitude            numeric(9,6)  NOT NULL,
-    accuracy_meters      numeric(7,1)  NOT NULL,
-    is_mock              boolean       NOT NULL DEFAULT false,
-    created_at           timestamptz   NOT NULL DEFAULT now(),
-    updated_at           timestamptz   NOT NULL DEFAULT now(),
-    is_active            boolean       NOT NULL DEFAULT true,
-    -- La clave de partición debe formar parte de la clave primaria.
-    CONSTRAINT pk_location_sample PRIMARY KEY (location_sample_id, captured_at),
-    CONSTRAINT fk_location_sample_device_device_id
-        FOREIGN KEY (device_id) REFERENCES device (device_id) ON DELETE CASCADE,
-    CONSTRAINT fk_location_sample_child_child_id
-        FOREIGN KEY (child_id) REFERENCES child (child_id) ON DELETE CASCADE,
-    CONSTRAINT ck_location_sample_source CHECK (source IN ('on_demand', 'verification', 'event')),
-    CONSTRAINT ck_location_sample_latitude CHECK (latitude BETWEEN -90 AND 90),
-    CONSTRAINT ck_location_sample_longitude CHECK (longitude BETWEEN -180 AND 180),
-    CONSTRAINT ck_location_sample_accuracy_meters CHECK (accuracy_meters >= 0)
-) PARTITION BY RANGE (captured_at);
-
-CREATE INDEX ix_location_sample_child_id_captured_at ON location_sample (child_id, captured_at DESC);
-CREATE INDEX ix_location_sample_device_id_captured_at ON location_sample (device_id, captured_at DESC);
-
--- Particiones iniciales; la tarea partition-maintenance crea las siguientes con dos meses de antelación.
-CREATE TABLE location_sample_2026_10 PARTITION OF location_sample
-    FOR VALUES FROM ('2026-10-01 00:00:00+00') TO ('2026-11-01 00:00:00+00');
-CREATE TABLE location_sample_2026_11 PARTITION OF location_sample
-    FOR VALUES FROM ('2026-11-01 00:00:00+00') TO ('2026-12-01 00:00:00+00');
-CREATE TABLE location_sample_2026_12 PARTITION OF location_sample
-    FOR VALUES FROM ('2026-12-01 00:00:00+00') TO ('2027-01-01 00:00:00+00');
-
--- Eventos de seguridad ("alertas"): llegadas, salidas, no llegadas y estado del dispositivo.
-CREATE TABLE safety_event (
-    safety_event_id         uuid          NOT NULL DEFAULT uuidv7(),
-    child_id                uuid          NOT NULL,
-    event_type_id           uuid          NOT NULL,
-    watch_session_id        uuid,
-    destination_id          uuid,
-    location_sample_id      uuid,
-    occurred_at             timestamptz   NOT NULL,
-    latitude                numeric(9,6),
-    longitude               numeric(9,6),
-    accuracy_meters         numeric(7,1),
-    is_location_unverified  boolean       NOT NULL DEFAULT false,
-    detected_by             varchar(50),
-    actor_guardian_id       uuid,
-    dedup_key               varchar(500)  NOT NULL,
-    created_at              timestamptz   NOT NULL DEFAULT now(),
-    updated_at              timestamptz   NOT NULL DEFAULT now(),
-    is_active               boolean       NOT NULL DEFAULT true,
-    CONSTRAINT pk_safety_event PRIMARY KEY (safety_event_id),
-    CONSTRAINT fk_safety_event_child_child_id
-        FOREIGN KEY (child_id) REFERENCES child (child_id) ON DELETE CASCADE,
-    CONSTRAINT fk_safety_event_cat_event_type_event_type_id
-        FOREIGN KEY (event_type_id) REFERENCES cat_event_type (event_type_id),
-    CONSTRAINT fk_safety_event_destination_destination_id
-        FOREIGN KEY (destination_id) REFERENCES destination (destination_id) ON DELETE SET NULL,
-    CONSTRAINT fk_safety_event_guardian_actor_guardian_id
-        FOREIGN KEY (actor_guardian_id) REFERENCES guardian (guardian_id) ON DELETE SET NULL,
-    -- watch_session_id referencia watch_session (V4). location_sample_id no lleva clave foránea porque
-    -- location_sample está particionada y su clave incluye captured_at. Ambos se eliminan a los 30 días.
-    CONSTRAINT uq_safety_event_dedup_key UNIQUE (dedup_key),
-    CONSTRAINT ck_safety_event_detected_by CHECK (
-        detected_by IS NULL OR detected_by IN ('geofence_dwell', 'geofence_exit', 'verification', 'arrival_deadline', 'device_report', 'on_demand')
-    ),
-    CONSTRAINT ck_safety_event_coordinates_together CHECK (
-        (latitude IS NULL AND longitude IS NULL AND accuracy_meters IS NULL) OR
-        (latitude IS NOT NULL AND longitude IS NOT NULL AND accuracy_meters IS NOT NULL)
-    )
-);
-
-CREATE INDEX ix_safety_event_child_id_occurred_at ON safety_event (child_id, occurred_at DESC)
-    INCLUDE (event_type_id, destination_id);
-
--- Agregado anónimo que sobrevive a la purga de 30 días (RNF-PRI-03): sin menor, grupo ni coordenadas.
-CREATE TABLE safety_event_daily_stat (
-    safety_event_daily_stat_id  uuid        NOT NULL DEFAULT uuidv7(),
-    stat_date                   date        NOT NULL,
-    event_type_id               uuid        NOT NULL,
-    event_count                 integer     NOT NULL,
-    created_at                  timestamptz NOT NULL DEFAULT now(),
-    updated_at                  timestamptz NOT NULL DEFAULT now(),
-    is_active                   boolean     NOT NULL DEFAULT true,
-    CONSTRAINT pk_safety_event_daily_stat PRIMARY KEY (safety_event_daily_stat_id),
-    CONSTRAINT fk_safety_event_daily_stat_cat_event_type_event_type_id
-        FOREIGN KEY (event_type_id) REFERENCES cat_event_type (event_type_id),
-    CONSTRAINT uq_safety_event_daily_stat_stat_date_event_type_id UNIQUE (stat_date, event_type_id),
-    CONSTRAINT ck_safety_event_daily_stat_event_count CHECK (event_count >= 0)
-);
-
-CREATE TABLE notification (
-    notification_id      uuid         NOT NULL DEFAULT uuidv7(),
-    safety_event_id      uuid         NOT NULL,
-    guardian_id          uuid         NOT NULL,
-    priority             varchar(50)  NOT NULL,
-    status               varchar(50)  NOT NULL DEFAULT 'pending',
-    attempts             smallint     NOT NULL DEFAULT 0,
-    provider_message_id  varchar(500),
-    last_error_code      varchar(50),
-    sent_at              timestamptz,
-    read_at              timestamptz,
-    created_at           timestamptz  NOT NULL DEFAULT now(),
-    updated_at           timestamptz  NOT NULL DEFAULT now(),
-    is_active            boolean      NOT NULL DEFAULT true,
-    CONSTRAINT pk_notification PRIMARY KEY (notification_id),
-    CONSTRAINT fk_notification_safety_event_safety_event_id
-        FOREIGN KEY (safety_event_id) REFERENCES safety_event (safety_event_id) ON DELETE CASCADE,
-    CONSTRAINT fk_notification_guardian_guardian_id
-        FOREIGN KEY (guardian_id) REFERENCES guardian (guardian_id) ON DELETE CASCADE,
-    CONSTRAINT uq_notification_safety_event_id_guardian_id UNIQUE (safety_event_id, guardian_id),
-    CONSTRAINT ck_notification_priority CHECK (priority IN ('normal', 'high')),
-    CONSTRAINT ck_notification_status CHECK (status IN ('pending', 'sent', 'failed', 'skipped'))
-);
-
-CREATE INDEX ix_notification_guardian_id_created_at ON notification (guardian_id, created_at DESC);
-```
-
-`R__cat_event_type.sql` (migración repetible; identifica cada fila por `code`, nunca por identificador)
-
-```sql
-INSERT INTO cat_event_type (code, description, is_priority_by_default) VALUES
-    ('ARRIVAL',            'Llegada al destino',                          false),
-    ('LATE_ARRIVAL',       'Llegada posterior a la alerta de no llegada', false),
-    ('DEPARTURE',          'Salida del destino tras la llegada',          true),
-    ('RETURN',             'Regreso al destino tras una salida',          false),
-    ('NO_ARRIVAL',         'Sin llegada a la hora esperada',              true),
-    ('PERMISSION_REVOKED', 'Permiso de ubicación revocado o reducido',    true),
-    ('DEVICE_OFFLINE',     'Dispositivo sin respuesta',                   false),
-    ('DEVICE_RECONNECTED', 'Dispositivo reconectado',                     false),
-    ('BATTERY_LOW',        'Batería baja',                                false),
-    ('LOCATION_QUERY',     'Consulta de ubicación por un tutor',          false)
-ON CONFLICT (code) DO UPDATE
-    SET description = EXCLUDED.description,
-        is_priority_by_default = EXCLUDED.is_priority_by_default,
-        updated_at = now();
-```
-
-Las tablas `watch_session`, `device_event`, `location_request`, `refresh_token`, `consent` y demás del SDD §6.3 siguen el mismo patrón en `V4` y siguientes.
+| Decisión | Motivo |
+|---|---|
+| Clave primaria `(device_event_id, occurred_at)` en `device_event`. | En una tabla particionada la clave debe incluir la columna de partición. `occurred_at` es la hora que reporta el dispositivo y no cambia entre reintentos, así que la clave sigue deduplicando (RF-037). La hora corregida por desfase de reloj va en `effective_occurred_at` (SDD §8.2). |
+| Política de borrado de las claves foráneas: `CASCADE` dentro del agregado del grupo o del menor, `SET NULL` en referencias opcionales y `NO ACTION` para proteger historial. | `data-erasure` elimina un grupo o un menor con un solo `DELETE` (RF-063). Un horario con sesiones no se puede borrar suelto: se desactiva (`fk_watch_session_destination_schedule_destination_schedule_id`). |
+| Un solo tutor principal activo por grupo (`uq_family_membership_family_group_id_owner`) y un solo dispositivo activo por menor (`uq_device_child_id_active`). | Índices únicos parciales: la unicidad solo aplica a las filas activas. |
+| `audit_log` sin claves foráneas, de solo inserción, retención de 12 meses. | Debe sobrevivir al borrado de los datos que referencia; solo guarda identificadores seudónimos y nunca nombres, correos ni coordenadas. Un disparador impide `UPDATE` y el borrado de registros con menos de 12 meses. |
+| `updated_at` mantenido por disparador además de JPA. | Garantiza el campo de control también en scripts y correcciones manuales. Es una regla técnica, no de negocio. |
 
 ### 4.3 Entidades JPA
 
-Las entidades JPA viven en `saferoute-infrastructure/.../persistence/entity` y se mapean a las entidades de dominio con MapStruct (SDD §4.2). Los valores enumerados se guardan en minúsculas mediante un convertidor común.
+Las entidades JPA viven en `saferoute-infrastructure/.../persistence/entity` y se mapean a las entidades de dominio a mano en cada repositorio, con `Agregado.rehydrate(...)` (SDD §4.2). Los valores enumerados se guardan como texto en minúsculas desde el repositorio, sin convertidor JPA: los fragmentos con `PersistableEnum` de esta sección quedan solo como referencia.
 
 `persistence/converter/PersistableEnum.java` y su convertidor base
 
@@ -2574,7 +2272,6 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import mx.saferoute.infrastructure.persistence.converter.PersistableEnum;
@@ -2633,7 +2330,8 @@ public class DestinationEntity extends AuditedEntity {
   @Column(name = "version", nullable = false)
   private long version;
 
-  @OneToMany(mappedBy = "destination", cascade = CascadeType.ALL, orphanRemoval = true)
+  // Sin orphanRemoval: un horario reemplazado se desactiva, porque sus sesiones lo referencian (ETS §4.2).
+  @OneToMany(mappedBy = "destination", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
   private List<DestinationScheduleEntity> schedules = new ArrayList<>();
 
   protected DestinationEntity() {}
@@ -2663,7 +2361,9 @@ public class DestinationEntity extends AuditedEntity {
   public String getTimeZoneId() { return timeZoneId; }
   public Status getStatus() { return status; }
   public int getConfigVersion() { return configVersion; }
-  public List<DestinationScheduleEntity> getSchedules() { return Collections.unmodifiableList(schedules); }
+  public List<DestinationScheduleEntity> getActiveSchedules() {
+    return schedules.stream().filter(DestinationScheduleEntity::isActive).toList();
+  }
 
   /** Reemplaza los datos y horarios del destino e incrementa la versión de configuración. */
   public void replace(
@@ -2677,7 +2377,7 @@ public class DestinationEntity extends AuditedEntity {
     longitude = newLongitude;
     radiusMeters = newRadiusMeters;
     timeZoneId = newTimeZoneId;
-    schedules.clear();
+    getActiveSchedules().forEach(DestinationScheduleEntity::deactivate);
     newSchedules.forEach(this::addSchedule);
     configVersion++;
   }
@@ -3217,7 +2917,7 @@ Constantes usadas en los casos: radio 150 m, histéresis 50 m, margen máximo 50
 | QA-CYC-10 | Destino desasignado del menor durante la ventana. | 1. Quitar al menor del destino. | La sesión del menor pasa a `cancelled`; no se emiten más ciclos ni alertas para ese menor. | I | RF-022, RF-025 |
 | QA-CYC-11 | Sesión cerrada (`closed`). | 1. Llega tarde una tarea `verification-due` de un ciclo anterior. | La tarea se descarta; sin efectos. | U | SDD §4.7 |
 | QA-CYC-12 | Día escolar completo, dos ventanas. | 1. Prueba de campo de 5 días por fabricante. | Consumo atribuido a SafeRoute ≤ 5 % diario; ≥ 95 % de los ciclos con respuesta en Android sin capa agresiva de fabricante. | C | RNF-PER-03, RF-044 |
-| QA-CYC-13 | Perfil `development` con `saferoute.verification.interval=PT2M`. | 1. Repetir QA-CYC-01 a QA-CYC-03 con el intervalo reducido. | Mismo comportamiento con ciclos de 2 min. En cualquier otro perfil, la propiedad se rechaza al arrancar. | I | RNF-OPE-03 |
+| QA-CYC-13 | Perfil `dev` con `saferoute.verification.interval=PT2M`. | 1. Repetir QA-CYC-01 a QA-CYC-03 con el intervalo reducido. | Mismo comportamiento con ciclos de 2 min. En cualquier otro perfil, la propiedad se rechaza al arrancar. | I | RNF-OPE-03 |
 
 ### 5.5 Canal WebSocket
 
@@ -3282,7 +2982,7 @@ Constantes usadas en los casos: radio 150 m, histéresis 50 m, margen máximo 50
 |---|---|---|---|---|---|
 | QA-EVT-01 | Llegada notificada en la sesión. | 1. El menor sale menos de 3 min y vuelve (nuevo `DWELL`). | Ningún segundo `ARRIVAL`; un solo push de llegada en la sesión. | I | RF-031 |
 | QA-EVT-02 | Sesión `awaiting`; dos instancias del Worker. | 1. Procesar en paralelo dos `DWELL` distintos de la misma sesión. | Un solo `ARRIVAL` (bloqueo por menor y `uq_safety_event_dedup_key`). | I | RF-031, RF-037 |
-| QA-EVT-03 | Sesión `away`. | 1. El dispositivo envía `DWELL` del destino. | `away → present`, `RETURN` y aviso por el canal `arrivals`. | I, E | RF-033 |
+| QA-EVT-03 | Sesión `away`. | 1. El dispositivo envía `DWELL` del destino. | `away → present`, `RETURN` y aviso por el canal `INFO`. | I, E | RF-033 |
 | QA-EVT-04 | Sesión `awaiting` con plazo de llegada vencido. | 1. La ubicación fresca llega dentro del destino 90 s después del `LOCATION_REQUEST`. | `ARRIVAL`; no se emite `NO_ARRIVAL`. | I | RF-035 |
 | QA-EVT-05 | Como QA-EVT-04. | 1. El dispositivo no responde. | Al vencer los 2 min, `NO_ARRIVAL` con la última ubicación conocida, su antigüedad y la indicación de que no se obtuvo la actual. | I | RF-035 |
 
@@ -3295,8 +2995,8 @@ Constantes usadas en los casos: radio 150 m, histéresis 50 m, margen máximo 50
 | QA-NTF-03 | Grupo con tres tutores: uno con dos tokens, uno con un token y uno con la llegada desactivada. | 1. Registrar una llegada. | Tres envíos a FCM; `notification` en `sent` para dos tutores y en `skipped` para el tercero; los tres la ven en la bandeja. | I | RF-039, RF-053 |
 | QA-NTF-04 | FCM simulado devuelve `UNREGISTERED` para un token. | 1. Despachar una notificación. | `guardian_push_token.invalidated_at` fijado; sin reintento para ese token; los demás tokens se envían. | I | RF-039 |
 | QA-NTF-05 | Llegada desactivada para el destino "Escuela" y activa como preferencia global. | 1. Llegada a "Escuela". 2. Llegada a "Casa". | 1: `skipped`. 2: enviada. | I | RF-053 |
-| QA-NTF-06 | Tutor con acceso a "No molestar" concedido y otro sin él. | 1. Registrar una salida con el teléfono en "No molestar". | Primero: la alerta suena por el canal `priority_alerts`. Segundo: llega por el canal de prioridad alta sin saltar "No molestar". | E, C | RF-054 |
-| QA-NTF-07 | Tutor con `is_priority = false` para `DEPARTURE`. | 1. Registrar una salida. | La alerta usa el canal `alerts`, no `priority_alerts`. | U, I | RF-054 |
+| QA-NTF-06 | Tutor con acceso a "No molestar" concedido y otro sin él. | 1. Registrar una salida con el teléfono en "No molestar". | Primero: la alerta suena por el canal `CRITICAL`. Segundo: llega por el canal de prioridad alta sin saltar "No molestar". | E, C | RF-054 |
+| QA-NTF-07 | Tutor con `is_priority = false` para `DEPARTURE`. | 1. Registrar una salida. | La alerta usa el canal `WARNING`, no `CRITICAL`. | U, I | RF-054 |
 
 ### 5.11 Estado del dispositivo
 
@@ -3311,8 +3011,12 @@ Constantes usadas en los casos: radio 150 m, histéresis 50 m, margen máximo 50
 | ID | Precondición | Pasos | Resultado esperado | Nivel | Trazabilidad |
 |---|---|---|---|---|---|
 | QA-HIS-01 | Grupo con dos tutores. | 1. Jorge consulta la ubicación del menor. 2. Laura abre el historial. | `LOCATION_QUERY` con `actor_guardian_id` de Jorge, visible para Laura con su nombre. | I, E | RF-051 |
-| QA-HIS-02 | 200 eventos de tres tipos en dos destinos. | 1. Filtrar por tipo, destino y rango de fechas. 2. Recorrer todas las páginas. | Solo eventos coincidentes, en orden descendente; la paginación por cursor no repite ni omite eventos. | I | RF-052 |
+| QA-HIS-02 | 200 eventos de tres tipos en dos destinos. | 1. Filtrar por tipo, destino y rango de fechas. 2. Recorrer todas las páginas en orden descendente y luego ascendente. | Solo eventos coincidentes, en el orden pedido; la paginación por cursor no repite ni omite eventos, incluso con dos eventos en el mismo instante. | I | RF-052 |
 | QA-HIS-03 | Eventos de hace 31 días. | 1. Ejecutar `retention-purge`. 2. Consultar el historial. | Los eventos de más de 30 días ya no existen; sus conteos se suman a `safety_event_daily_stat`. | I | RF-052, RNF-PRI-03 |
+| QA-HIS-04 | Tutor en `America/Mexico_City`; una no llegada a las 03:00 UTC de hoy (21:00 de ayer en su zona), una llegada y una salida en su mañana. | 1. Abrir Inicio. | Los eventos de hoy cuentan la llegada y la salida, no la no llegada; con `timeZone=UTC` sí la cuentan. | U, I | RF-055 |
+| QA-HIS-05 | Eventos en los últimos 30 días y uno de hace 40 días que aún no se purga. | 1. Estadísticas por día, semana y mes. | 31 días, las semanas ISO desde el lunes de `availableFrom` y el mes actual más el anterior; el evento de hace 40 días no cuenta; los periodos sin eventos aparecen en cero. | U, I | RF-055, RNF-PRI-03 |
+| QA-HIS-06 | Menor con sesión abierta, plazo vencido y dispositivo sin latidos; otro sin ventana. | 1. Abrir Inicio. | El primero aparece `offline` (prioridad sobre `overdue`) con su próxima ventana; el segundo `no_window`; la tarjeta indica el permiso o la batería que falta (RF-043). | U, I | RF-043, RF-055 |
+| QA-HIS-07 | App con un panel y una página de historial guardados; teléfono sin red. | 1. Abrir Inicio. 2. Abrir Historial con filtro de menor y tipo. | Inicio muestra el último panel con su antigüedad; el historial muestra los eventos guardados que cumplen el filtro, sin más páginas, y ninguno de más de 30 días. | U | RF-052, RF-055 |
 
 ### 5.13 Privacidad
 
@@ -3327,6 +3031,10 @@ Constantes usadas en los casos: radio 150 m, histéresis 50 m, margen máximo 50
 
 ### 5.14 Plan de aseguramiento de calidad
 
+**Suites E2E (v1.11).** `SafeRouteE2ETest` (backend, etiqueta `e2e`) recorre por HTTP real los flujos de RF-001 a RF-046 con un servidor en puerto aleatorio y PostgreSQL de Testcontainers; el correo y Google se sustituyen con `@MockitoBean` para leer los tokens de un solo uso, y las tareas del Worker se disparan llamando a su servicio. `TutorFlowEspressoTest` (app, `src/androidTest`) recorre el modo tutor en el emulador con el `TestAppModule` compartido (`src/sharedTest`) y el ejecutor `HiltTestRunner`. Resultados y matriz en [`docs/qa/`](../qa/REPORTE-E2E.md).
+
+**Cobertura de la app Android (v1.10).** `./gradlew :app:jacocoCoverageVerification` ejecuta las pruebas JVM y Robolectric de `localDebug` (`enableUnitTestCoverage`) y falla bajo 80 % de instrucciones. El informe usa las clases ya transformadas por Hilt (`transformLocalDebugClassesWithAsm`), porque las de javac no coinciden con los datos de ejecución de las clases `@AndroidEntryPoint`, y excluye el código generado (Hilt, Dagger, Room, view binding, `R`, `BuildConfig`). Las pantallas se prueban recorriendo `MainActivity` con Hilt (`TestAppModule` reemplaza red y datos por un servidor simulado y Room en memoria).
+
 #### 5.14.1 Objetivo y alcance
 
 Verificar que el MVP cumple los requisitos Must y Should de §1.2, los RNF del PRD §8 y los criterios de liberación CA-10, con énfasis en los tres riesgos con más impacto en la confianza del producto: falsas alertas, eventos perdidos y consumo de batería.
@@ -3335,7 +3043,7 @@ Verificar que el MVP cumple los requisitos Must y Should de §1.2, los RNF del P
 
 | Nivel | Responsable | Herramientas | Cuándo | Criterio de salida |
 |---|---|---|---|---|
-| Unitarias backend | Desarrollo | JUnit 5, Mockito, AssertJ | Cada commit (CI) | 100 % en verde; cobertura ≥ 80 % en `domain/rule` |
+| Unitarias backend | Desarrollo | JUnit Jupiter 6, Mockito, AssertJ | Cada commit (CI) | 100 % en verde; cobertura ≥ 80 % en `domain/rule` |
 | Arquitectura | Desarrollo | ArchUnit | Cada commit | Sin violaciones de capas |
 | Integración backend | Desarrollo | Testcontainers (PostgreSQL 18) | Cada PR | 100 % en verde |
 | Unitarias Android | Desarrollo | JUnit 4, Mockito, Robolectric | Cada PR | 100 % en verde |
@@ -3402,4 +3110,4 @@ Verificar que el MVP cumple los requisitos Must y Should de §1.2, los RNF del P
 
 #### 5.14.8 Trazabilidad requisito ↔ prueba
 
-Cada prueba automatizada lleva la etiqueta del requisito que verifica (`@Tag("RF-044")` en JUnit 5; anotación `@Requirement("RF-044")` propia en Android), de modo que la suite puede filtrarse por requisito y el reporte de CI muestra la cobertura por requisito. Un requisito Must sin al menos una prueba etiquetada bloquea la liberación.
+Cada prueba automatizada lleva la etiqueta del requisito que verifica (`@Tag("RF-044")` en JUnit Jupiter; anotación `@Requirement("RF-044")` propia en Android), de modo que la suite puede filtrarse por requisito y el reporte de CI muestra la cobertura por requisito. Un requisito Must sin al menos una prueba etiquetada bloquea la liberación.

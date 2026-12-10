@@ -1,0 +1,12 @@
+# Respaldos de PostgreSQL (SDD §4.12). Retención por tiempo de 21 días con respaldos completos semanales:
+# el respaldo más antiguo con datos borrados caduca a más tardar a los 28 días (RF-063).
+[global]
+repo1-path=<ruta-del-repositorio-de-respaldos>
+repo1-retention-full-type=time
+repo1-retention-full=21
+repo1-cipher-type=aes-256-cbc
+repo1-cipher-pass=<frase-de-cifrado-desde-openbao>
+archive-async=y
+
+[saferoute]
+pg1-path=<ruta-del-directorio-de-datos-de-postgresql>

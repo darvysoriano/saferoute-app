@@ -1,0 +1,72 @@
+# Configuración base de saferoute-api: solo valores comunes a todos los ambientes, con defaults cerrados.
+# Cada perfil (dev, qa, uat, prod) agrega su delta en application-<perfil>.yml, que no se versiona:
+# ver las plantillas application-<perfil>.yml.example. El perfil se elige con SPRING_PROFILES_ACTIVE.
+spring:
+  application:
+    name: saferoute-api
+  threads:
+    virtual:
+      enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  datasource:
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 5000  # milisegundos
+      max-lifetime: 1800000  # 30 min, menor que el timeout de conexiones inactivas del proxy
+      leak-detection-threshold: 20000  # conexión retenida más de 20 s: registra la traza (fuga)
+      data-source-properties:
+        # Límites por sentencia, espera de bloqueos y transacciones abiertas sin actividad.
+        options: "-c statement_timeout=30000 -c lock_timeout=10000 -c idle_in_transaction_session_timeout=60000"
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+  # Detrás de Caddy: la IP del cliente sale de X-Forwarded-For solo si la petición llega de una red
+  # interna (RemoteIpValve de Tomcat). La usa el límite de intentos de vinculación (DEV-003).
+  forward-headers-strategy: native
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+
+logging:
+  structured:
+    format:
+      console: logstash
+
+springdoc:
+  # Orden estable del documento: la copia versionada en docs/api/openapi.yaml se compara en una prueba.
+  writer-with-order-by-keys: true
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+management:
+  # Solo salud, información y métricas. El proxy inverso bloquea /actuator/* hacia internet (Caddyfile).
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+      group:
+        readiness:
+          include: readinessState,db
+  info:
+    build:
+      enabled: true
+
+saferoute:
+  push:
+    provider: fcm

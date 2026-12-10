@@ -1,0 +1,23 @@
+# Proxy inverso de QA, UAT y producción (SDD §3.3). TLS automático con Let's Encrypt.
+<dominio-del-api> {
+	encode zstd gzip
+
+	# Actuator (salud, información y métricas) solo para la red interna.
+	handle /actuator/* {
+		respond 404
+	}
+
+	handle /ws/v1 {
+		reverse_proxy saferoute-api:8080
+	}
+
+	handle /tiles/* {
+		uri strip_prefix /tiles
+		reverse_proxy martin:3000
+		header Cache-Control "public, max-age=604800"
+	}
+
+	handle {
+		reverse_proxy saferoute-api:8080
+	}
+}

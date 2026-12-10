@@ -4,12 +4,12 @@
 |---|---|
 | Producto | SafeRoute (aplicación móvil) |
 | Documento | Software Design Document |
-| Versión | 0.4 |
+| Versión | 0.18 |
 | Estado | Borrador para revisión |
-| Fecha | 2026-11-09 |
+| Fecha | 2026-11-24 |
 | Responsable | Darvy |
-| Documento de origen | [PRD-SafeRoute.md](../prd/PRD-SafeRoute.md) v0.4 |
-| Documentos relacionados | [ETS-SafeRoute.md](ETS-SafeRoute.md) v1.1: requisitos detallados, contratos OpenAPI, protocolo WebSocket, DDL y plan de QA · [TRAZABILIDAD.md](../analysis/TRAZABILIDAD.md) v1.1 |
+| Documento de origen | [PRD-SafeRoute.md](../prd/PRD-SafeRoute.md) v0.5 |
+| Documentos relacionados | [ETS-SafeRoute.md](ETS-SafeRoute.md) v1.3: requisitos detallados, contratos OpenAPI, protocolo WebSocket, DDL y plan de QA · [TRAZABILIDAD.md](../analysis/TRAZABILIDAD.md) v1.2 |
 
 ### Historial de cambios
 
@@ -19,6 +19,22 @@
 | 0.2 | 2026-10-20 | Rediseño con **Java** y **componentes gratuitos sin costo de licencia**: Android nativo en Java, Spring Boot, PostgreSQL, cola de tareas sobre PostgreSQL, FCM, OpenStreetMap con teselas y geocodificador autoalojados. Se agregan el análisis de licenciamiento (§14) y la guía de ejecución local (§15). iOS sale del alcance del MVP. |
 | 0.3 | 2026-10-22 | Alineación con la ETS: canal WebSocket para la app del tutor (§4.13, ADR-017), uso breve de Foreground Service vía WorkManager (ADR-018), historial de ubicaciones puntuales (`GET /locations/history/{childId}`), tarea `partition-maintenance`, `child_id` en `location_sample`, nuevos códigos de error, UUID v7 generados en la aplicación y cifrado en reposo autoalojado. |
 | 0.4 | 2026-11-09 | Corrección de los hallazgos de la matriz de trazabilidad: tabla `account_token` (H-03); tarea `data-erasure` y retención de respaldos ≤ 30 días (H-04); caducidad de la consulta bajo demanda (H-05); retención de eventos, sesiones y notificaciones a 30 días con agregado anónimo, alineada con el PRD F-10 (H-06); endpoint de reportes de fallos (H-07); se retira el origen `heartbeat` (H-08); servicios `RealtimeService` y `LocationHistoryService` y tarea `partition-maintenance` en los diagramas (H-09); `GeoMath`, `GeofenceSyncWorker` y `RealtimeClient` en la estructura Android (H-10); pantallas de selección de grupo y de nuevo aviso de privacidad (H-11); tarea `data-export` (H-12). |
+| 0.4.1 | 2026-11-09 | Ajustes al crear la estructura del proyecto ([TREE.md](../../TREE.md)): el ambiente local vive en `infrastructure/local/` (antes `deploy/local/`); paquetes `realtime/` en el API y la infraestructura y subpaquetes de `persistence/`; las imágenes del backend se construyen con Buildpacks y el compose las usa por nombre; JUnit Jupiter 6, la versión que gestiona Spring Boot 4.1. |
+| 0.5 | 2026-11-09 | Bootstrap del backend: perfiles `dev`, `qa`, `uat` y `prod` (§2.4); empaquetado con `backend/Dockerfile` en lugar de Buildpacks (§4.1); registro estructurado nativo de Spring Boot en lugar de logstash-logback-encoder (§4.11, §13.1); exposición de actuator y bloqueo de `/actuator/*` en el proxy (§4.11, §7.11); `infrastructure/local/docker-compose.yml` con *healthchecks* (§15). |
+| 0.6 | 2026-11-09 | Migraciones Flyway del esquema completo (§6.1); `device_event` con clave `(device_event_id, occurred_at)` y `effective_occurred_at` (§6.3, §8.2); tabla `audit_log` y su retención de 12 meses (§4.12, §6.3); funciones técnicas permitidas en la base (§16.5). |
+| 0.15 | 2026-11-14 | Fase 1 del modo tutor de punta a punta. API: `AuthController` (§7.2), `MeController` con perfil, consentimientos, preferencias y eliminación (§7.3, §7.9) y `PrivacyController`; servicios `ProfileService` y `PreferenceService`; puerto `PrivacyNoticeCatalog`. App: sesión cifrada con Tink, renovación del token ante un 401, flujo de arranque (inicio de sesión, consentimiento, selector de grupo), menores con código QR, destinos por coordenadas, ajustes y grupo familiar (§5.2, §5.4); cobertura con JaCoCo (§16). |
+| 0.16 | 2026-11-23 | Preparación para producción ([reporte técnico](../analysis/REPORTE-TECNICO-PRODUCCION.md)). Implementados RF-017, RF-018 (modo menor, §5) y RF-044 (§9.6). API: `POST /device/token/refresh`, `POST /device/locations` y `PUT /device/push-token/{token}` (§7.8). Endurecimiento: límite de intentos en autenticación (`429 AUT-005`), circuit breaker frente a FCM, caché del aviso de privacidad, timeouts de PostgreSQL y Hikari, clave JWT obligatoria fuera de `dev`, puerto de gestión separado en producción, orden de candados por menor, migración `V8` y tarea `partition-maintenance`. |
+| 0.17 | 2026-11-24 | App Android completa: Navigation Component con un grafo y deep links (§5.3), pantallas Eventos (bandeja de avisos) y enlaces del correo, inicio de sesión con Google, renombrar el grupo y aceptar invitaciones (§5.4), y geocercas con cola offline en el modo menor (§5.5). Todos los endpoints del API tienen cliente en la app. OpenAPI: nombres de esquema únicos para los registros anidados (`InboxEntry`, `HistoryItem`, `PreferenceItem`, …). |
+| 0.18 | 2026-11-24 | Release 1.0.0 de la app (§16.9): versionado, firma fuera del repositorio, reglas de R8 para los DTO de Moshi, URL por ambiente con verificación, AAB y APK firmados, y matriz de Android 14 a 17. El tutor pide `POST_NOTIFICATIONS` al entrar a Inicio. |
+| 0.14.1 | 2026-11-11 | Primera compilación real de la app Android (Gradle 9.9 y el SDK de Android Studio): `compileSdk` 37, porque okhttp-android 5.5, ACRA 5.14 y AboutLibraries 15.3 lo exigen; `targetSdk` sigue en 36 (§5.1). |
+| 0.14 | 2026-11-11 | `HistoryService` y `DashboardService` (RF-043, RF-051, RF-052 y RF-055 del PRD v0.5): historial del grupo y del menor con filtros, orden y paginación por cursor sobre `(occurred_at, safety_event_id)`; panel de la pantalla Inicio con el estado de cada menor y de su dispositivo y los eventos de hoy en la zona del tutor; estadísticas por día, semana o mes limitadas a la retención de 30 días (§7.7). App Android: `DashboardFragment` e `HistoryFragment` en `MainActivity` con navegación inferior, view models, repositorios con Retrofit y caché en Room (§5.2, §5.4). `NameDirectory` usa la caché de Room. |
+| 0.13 | 2026-11-11 | `NotificationService` (RF-038 a RF-042): notificaciones por tutor según preferencias, despacho a FCM con reintentos exponenciales, bandeja y tokens (§7.3, §10.3 a §10.6); alertas de permiso revocado, batería baja, sin conexión y reconexión (§10.7); canales Android CRITICAL, WARNING e INFO en lugar de los cuatro anteriores (§10.2); sin topics para eventos, solo el topic `announcements` (§10.5); tareas `dispatch-notification` y `device-silence-check` (§4.7); código `NTF-002` (§4.9). El código Android se escribió sin compilar: no hay Android SDK en el entorno. |
+| 0.12 | 2026-11-11 | `SafetyEventService` y `WatchSessionService` (RF-030 a RF-037): llegada, salida, reingreso y no llegada sobre `WatchSessionStateMachine` (§8); materialización, apertura, cierre y cancelación de sesiones (§4.6); `POST /device/events` (§7.8); tareas del Worker `window-opened`, `arrival-deadline`, `window-closed` y `session-materializer` (§4.7). Se reemplaza db-scheduler-spring-boot-starter, que no crea el `Scheduler` con Spring Boot 4, por la librería base configurada en el Worker (§4.7, §13). Los eventos del dispositivo se procesan en la petición, sin la tarea `process-device-event` (§4.7, §8.1). |
+| 0.11 | 2026-11-11 | `DestinationService` y `DeviceService` (RF-020 a RF-028): contratos de destinos y de sincronización con el dispositivo (§7.6, §7.8); versión de configuración por menor con la migración `V7`, porque el dispositivo confirma un solo número para todas sus geocercas (§6.1, §6.3); límite de destinos activos sin contar los pausados (§7.6); documento OpenAPI versionado en `docs/api/openapi.yaml` y verificado por una prueba (§7.1). |
+| 0.10 | 2026-11-09 | `ChildService` (RF-014 a RF-016 y RF-019): perfil de los menores separado de `FamilyService`, código de vinculación con QR en PNG, canje público con bloqueo de fila y límite de intentos, un solo dispositivo activo y desvinculación (§4.4, §7.5, §7.8); `PairingService` se integra en `ChildService`; migración `V6` con unicidad de `pairing_code.code_hash` solo entre códigos canjeables (§6.1, §6.3); ZXing core para el QR (§13, §14); límite de intentos de vinculación en memoria por ahora (§4.8). |
+| 0.9 | 2026-11-09 | `FamilyService` y primeros controladores REST (RF-010 a RF-014): contratos de grupo, invitaciones y menores (§7.4, §7.5); validación de JWT con el *resource server* y problem+json común para errores de seguridad, validación y negocio (§4.8, §7.1); baja del menor en una transacción con desvinculación del dispositivo y programación de `data-erasure` (§4.12); se retiran MapStruct y los paquetes `mapper` y `converter` (§4.2). |
+| 0.8 | 2026-11-09 | `AccountService` implementado (RF-001 a RF-006): verificación del ID token de Google con Nimbus JOSE + JWT en lugar de google-api-client (§4.8, §13); clave de firma como archivo JWK y claim `auth_time` (§4.8); migración `V5` con `refresh_token.authenticated_at` (§6.1, §6.3); mapeo manual entidad ↔ dominio en lugar de MapStruct (§4.2, §13); correos con SMTP y Mailpit en local (§4.8, §15). |
+| 0.7 | 2026-11-09 | Modelo de dominio implementado: estructura de `saferoute-domain` por agregado (§4.2); `WatchSessionStateMachine` y `VigilanceSettings` en `model/session` para evitar un ciclo entre paquetes; servicios de dominio en `rule` (§3.1, §4.5); cancelación desde cualquier estado abierto de la sesión, como exige QA-CYC-04 (§4.5); código `FAM-005` (§4.9). |
 
 ---
 
@@ -153,13 +169,13 @@ Enviar ubicaciones continuas al servidor consumiría batería y datos por encima
 
 ### 2.4 Ambientes
 
-Según el estándar de ambientes de Ryndem: `development` (local), `qa`, `uat` y `production`. El ambiente lo selecciona **una sola variable**, `SPRING_PROFILES_ACTIVE`, común a API y Worker. La imagen de contenedor es idéntica entre QA, UAT y producción; solo cambian la variable y la configuración.
+Ambientes y perfiles de Spring: `dev` (local), `qa`, `uat` y `prod`. Los nombres cortos `dev` y `prod` son una decisión del proyecto que se aparta de los valores del estándar de ambientes de Ryndem (`Development`, `Production`); el resto del estándar se mantiene. El ambiente lo selecciona **una sola variable**, `SPRING_PROFILES_ACTIVE`, común a API y Worker. La imagen de contenedor es idéntica entre QA, UAT y producción; solo cambian la variable y la configuración.
 
 | Ambiente | Infraestructura | Push | Mapas y búsqueda |
 |---|---|---|---|
-| `development` | Docker Engine o Podman en el equipo del desarrollador (§15) | Proyecto Firebase de desarrollo, o proveedor `log` sin push | Extracto regional local (CDMX) o servicios públicos de prueba |
+| `dev` | Docker Engine o Podman en el equipo del desarrollador (§15) | Proyecto Firebase de desarrollo, o proveedor `log` sin push | Extracto regional local (CDMX) o servicios públicos de prueba |
 | `qa`, `uat` | Servidor Linux con contenedores | Proyecto Firebase de pruebas | Extracto de México autoalojado |
-| `production` | Servidores Linux con contenedores, on-premise o VPS | Proyecto Firebase de producción | Extracto de México autoalojado |
+| `prod` | Servidores Linux con contenedores, on-premise o VPS | Proyecto Firebase de producción | Extracto de México autoalojado |
 
 ---
 
@@ -183,14 +199,14 @@ flowchart TB
     end
 
     subgraph Application["saferoute-application"]
-        UC["Casos de uso<br/>AccountService, FamilyService,<br/>ChildService, PairingService,<br/>DestinationService, DeviceEventService,<br/>WatchSessionService, VerificationService,<br/>LocationRequestService, LocationHistoryService,<br/>NotificationService, RealtimeService,<br/>GeocodingService, PrivacyService"]
+        UC["Casos de uso<br/>AccountService, FamilyService,<br/>ChildService,<br/>DestinationService, DeviceEventService,<br/>WatchSessionService, VerificationService,<br/>LocationRequestService, LocationHistoryService,<br/>NotificationService, RealtimeService,<br/>GeocodingService, PrivacyService"]
         PORTS["Puertos de salida<br/>repositorios, TaskScheduler,<br/>PushSender, Geocoder, Mailer, Clock"]
         DTO["DTOs (records)"]
     end
 
     subgraph Domain["saferoute-domain"]
         ENT["Entidades<br/>Guardian, FamilyGroup, Child, Device,<br/>Destination, DestinationSchedule,<br/>WatchSession, SafetyEvent, Notification"]
-        RULES["Reglas<br/>GeofenceEvaluator, ScheduleWindow,<br/>WatchSessionStateMachine"]
+        RULES["Servicios de dominio<br/>GeofenceEvaluator, ScheduleWindow,<br/>SessionPositionEvaluator, DevicePairingService,<br/>DestinationAssignmentPolicy, NotificationRecipientPolicy"]
         ERR["Catálogo de errores<br/>Errors, ErrorDefinition,<br/>Result, SemanticException"]
     end
 
@@ -317,7 +333,7 @@ Todos los componentes de esta topología son de código abierto. La infraestruct
 | Persistencia | Spring Data JPA + Hibernate ORM 7 (Apache 2.0) |
 | Migraciones | Flyway Community (Apache 2.0) |
 | Tareas asíncronas | db-scheduler (Apache 2.0) sobre PostgreSQL |
-| Empaquetado | Imagen OCI con Jib o Buildpacks, base `eclipse-temurin:25-jre` |
+| Empaquetado | `backend/Dockerfile` multietapa (compilación con `maven:3.9-eclipse-temurin-25`, ejecución con `eclipse-temurin:25-jre`, capas de Spring Boot, usuario sin privilegios, `HEALTHCHECK` de liveness); el argumento `MODULE` elige API o Worker |
 
 Las versiones exactas de cada dependencia se fijan al crear el proyecto (última estable con soporte) y se gestionan con el BOM de Spring Boot.
 
@@ -328,11 +344,25 @@ backend/
 ├── pom.xml                         POM padre (BOM de Spring Boot, versiones, plugins)
 ├── saferoute-domain/               Java puro, sin Spring ni JPA
 │   └── src/main/java/mx/saferoute/domain/
-│       ├── model/                  Guardian, FamilyGroup, Child, Device, Destination,
-│       │                           DestinationSchedule, WatchSession, SafetyEvent, ...
-│       ├── common/                 Result<T>, GeoPoint, Identifier
+│       ├── common/                 AggregateRoot, DomainEvent, Result<T>, UuidV7, GeoPoint,
+│       │                           LocationFix, DisplayName, DetectedBy
 │       ├── error/                  Errors (catálogo), ErrorDefinition, SemanticException
-│       └── rule/                   GeofenceEvaluator, ScheduleWindow, WatchSessionStateMachine
+│       ├── model/                  un paquete por agregado, con su identificador, objetos de
+│       │   │                       valor, entidades internas y eventos de dominio:
+│       │   ├── guardian/           Guardian (+ Consent), Email, PhoneNumber
+│       │   ├── family/             FamilyGroup (+ Membership, Invitation)
+│       │   ├── child/              Child (+ PairingCode), BirthYear
+│       │   ├── device/             Device, DeviceInfo, BatteryLevel, DeviceStatusReport
+│       │   ├── destination/        Destination (+ DestinationSchedule), Radius, Recurrence,
+│       │   │                       ToleranceMinutes
+│       │   ├── session/            WatchSession, SessionWindow, WatchSessionStateMachine,
+│       │   │                       VigilanceSettings
+│       │   ├── location/           LocationRequest
+│       │   ├── event/              SafetyEvent, SafetyEventType, DedupKey
+│       │   └── notification/       Notification, NotificationPreference
+│       └── rule/                   servicios de dominio: GeofenceEvaluator, ScheduleWindow,
+│                                   SessionPositionEvaluator, DevicePairingService,
+│                                   DestinationAssignmentPolicy, NotificationRecipientPolicy
 ├── saferoute-application/          casos de uso y puertos, sin dependencias de infraestructura
 │   └── src/main/java/mx/saferoute/application/
 │       ├── dto/
@@ -342,12 +372,13 @@ backend/
 │       └── validation/
 ├── saferoute-infrastructure/
 │   └── src/main/java/mx/saferoute/infrastructure/
-│       ├── persistence/            entidades JPA, repositorios, mapeos
+│       ├── persistence/            entity/, repository/ (ETS §4.3)
 │       ├── scheduling/             definiciones de tareas db-scheduler, adaptador TaskScheduler
 │       ├── push/                   FcmPushSender, LogPushSender
 │       ├── geocoding/              PhotonGeocoder (cliente HTTP con Resilience4j)
 │       ├── identity/               JwtTokenService, Argon2PasswordHasher, GoogleIdTokenVerifier
 │       ├── mail/
+│       ├── realtime/               escucha LISTEN/NOTIFY para el canal en tiempo real (§4.13)
 │       └── config/                 @ConfigurationProperties tipadas
 │   └── src/main/resources/db/migration/   scripts Flyway V1__*.sql
 ├── saferoute-api/                  aplicación Spring Boot web
@@ -355,8 +386,9 @@ backend/
 │       ├── controller/
 │       ├── security/
 │       ├── error/                  GlobalExceptionHandler
+│       ├── realtime/               servidor WebSocket /ws/v1 (§4.13)
 │       └── SafeRouteApiApplication.java
-├── saferoute-worker/               aplicación Spring Boot sin servidor web (solo actuator)
+├── saferoute-worker/               aplicación Spring Boot que solo expone actuator (salud y métricas)
 │   └── src/main/java/mx/saferoute/worker/
 │       ├── task/                   manejadores de tareas: traducen y delegan en servicios
 │       └── SafeRouteWorkerApplication.java
@@ -365,13 +397,13 @@ backend/
 
 El paquete raíz `mx.saferoute` es provisional hasta confirmar el dominio (PT-06).
 
-El esquema es nuevo, así que hay **dos niveles de modelo**: entidad de dominio y DTO. Las entidades JPA viven en `infrastructure/persistence` y se mapean a las entidades de dominio con MapStruct (Apache 2.0); `domain` no conoce JPA.
+El esquema es nuevo, así que hay **dos niveles de modelo**: entidad de dominio y DTO. Las entidades JPA viven en `infrastructure/persistence` y se mapean a las entidades de dominio a mano en cada repositorio (`Agregado.rehydrate(...)`), sin generador de código: el mapeo es explícito y lo valida la prueba de integración; `domain` no conoce JPA.
 
 ### 4.3 Responsabilidades por capa
 
 | Capa | Contiene | No contiene | Ejemplos SafeRoute |
 |---|---|---|---|
-| `domain` | Entidades, invariantes, reglas puras, catálogo de errores | Spring, JPA, HTTP, java.time.Clock del sistema | `WatchSessionStateMachine.apply(state, event, now)`, `GeofenceEvaluator.isInside(point, accuracy, destination)` |
+| `domain` | Entidades, invariantes, reglas puras, catálogo de errores | Spring, JPA, HTTP, java.time.Clock del sistema | `WatchSession.recordArrival(at, detectedBy, fix)`, `GeofenceEvaluator.classify(center, radius, fix)` |
 | `application` | Orquestación, transacciones, validación de entrada, DTOs, puertos | Implementaciones de infraestructura | `DeviceEventService.register(...)`, `VerificationService.runCycle(...)` |
 | `infrastructure` | Adaptadores de los puertos | Reglas de negocio | `FcmPushSender`, `PhotonGeocoder`, `DbSchedulerTaskScheduler` |
 | `api` | Controllers, seguridad, traducción de errores | Reglas de negocio, `try/catch` para HTTP | `DeviceController`, `DestinationController` |
@@ -383,9 +415,9 @@ El esquema es nuevo, así que hay **dos niveles de modelo**: entidad de dominio 
 |---|---|---|
 | Cuenta e identidad | `AccountService` | RF-001 – RF-006 |
 | Grupo familiar | `FamilyService` | RF-010 – RF-013 |
-| Menores y vinculación | `ChildService`, `PairingService` | RF-014 – RF-019 |
-| Destinos y horarios | `DestinationService` | RF-020 – RF-028 |
-| Sesiones de vigilancia | `WatchSessionService` | RF-030 – RF-035 |
+| Menores y vinculación | `ChildService` (perfil, código de vinculación con QR, canje, dispositivo único y desvinculación; el canje se apoya en el servicio de dominio `DevicePairingService`) | RF-014 – RF-019 |
+| Destinos y horarios | `DestinationService` (destinos, horarios, límite y geocercas del dispositivo) y `DeviceService` (latido con la versión aplicada) | RF-020 – RF-028 |
+| Sesiones de vigilancia | `WatchSessionService` (materialización, apertura, cierre y cancelación) y `SafetyEventService` (llegada, salida, reingreso y no llegada) | RF-030 – RF-037 |
 | Eventos de dispositivo | `DeviceEventService` | RF-036, RF-037, RF-040 – RF-043 |
 | Verificación periódica | `VerificationService` | RF-044 |
 | Ubicación bajo demanda | `LocationRequestService` | RF-050, RF-051 |
@@ -397,7 +429,7 @@ El esquema es nuevo, así que hay **dos niveles de modelo**: entidad de dominio 
 
 ### 4.5 Máquina de estados de la sesión de vigilancia
 
-La lógica de llegada, salida y no llegada vive en `domain/rule/WatchSessionStateMachine`: una función pura que recibe el estado, el evento y la hora (de un `java.time.Clock` inyectado) y devuelve el nuevo estado y los eventos de seguridad a emitir.
+La lógica de llegada, salida y no llegada vive en el agregado `WatchSession` (`domain/model/session`). Las transiciones permitidas las define `WatchSessionStateMachine`, una función pura en el mismo paquete; el agregado aplica además sus invariantes y emite los eventos de dominio. Los métodos reciben la hora como parámetro: el dominio nunca consulta el reloj. Qué significa una lectura de ubicación para la sesión lo decide el servicio de dominio `SessionPositionEvaluator` (§9.3).
 
 ```mermaid
 stateDiagram-v2
@@ -414,6 +446,9 @@ stateDiagram-v2
     Away --> Closed: cierra la ventana
     Scheduled --> Cancelled: destino pausado o eliminado
     Awaiting --> Cancelled: destino pausado o eliminado
+    Overdue --> Cancelled: destino pausado o eliminado
+    Present --> Cancelled: destino pausado o eliminado
+    Away --> Cancelled: destino pausado o eliminado
     Closed --> [*]
     Cancelled --> [*]
 ```
@@ -450,14 +485,15 @@ db-scheduler persiste las tareas en la tabla `scheduled_tasks` de PostgreSQL. El
 
 | Tarea | Tipo | Identificador de instancia | Programada por | Acción |
 |---|---|---|---|---|
-| `process-device-event` | Única, inmediata | `{deviceEventId}` | API al recibir un evento | Valida y aplica el evento a la sesión (§8). |
+| `process-device-event` | Única, inmediata | `{deviceEventId}` | API al recibir un evento | Valida y aplica el evento a la sesión (§8). v0.12: no se usa; el API aplica cada evento en su propia transacción al recibirlo (ver abajo). |
 | `window-opened` | Única, programada | `{watchSessionId}` | Materializador | `scheduled → awaiting`; programa el primer ciclo de verificación. |
 | `arrival-deadline` | Única, programada | `{watchSessionId}` | Materializador | Plazo de llegada (§8.5). |
 | `verification-due` | Única, programada | `{watchSessionId}:{cycle}` | Worker | Ciclo de verificación (§9). |
 | `verification-timeout` | Única, programada | `{locationRequestId}` | Worker o API | Vence la espera de una ubicación solicitada y marca la `location_request` como `timed_out`: 2 min para `arrival_confirmation` y `arrival_deadline`, 5 min para `verification` y 30 s para `on_demand` (la programa el API al crear la consulta del tutor). |
 | `departure-confirmation` | Única, programada | `{watchSessionId}:{cycle}` | Worker | Confirma una salida sospechada a los 3 min. |
 | `window-closed` | Única, programada | `{watchSessionId}` | Materializador | Cierra la sesión. |
-| `dispatch-notification` | Única, inmediata | `{notificationId}` | Servicios de dominio | Envío a FCM (§10). |
+| `dispatch-notification` | Única, inmediata | `{notificationId}` | Servicios de dominio | Envío a FCM (§10). v0.13: un error transitorio reprograma la tarea con espera exponencial (30 s, 60 s, 120 s…) hasta 5 intentos. |
+| `device-silence-check` | Recurrente, cada 5 min | — | — | v0.13: `DEVICE_OFFLINE` para las sesiones abiertas cuyo dispositivo no reporta desde hace más de 30 min (RF-041), mientras no exista el ciclo de verificación de §9. |
 | `data-erasure` | Única, inmediata | `guardian:{guardianId}` o `child:{childId}` | API (`DELETE /me`, `DELETE /children/{id}`) | Borrado físico de los datos del titular (§4.12, RF-063). |
 | `data-export` | Única, inmediata | `{dataExportId}` | API (`POST /family-groups/{id}/exports`) | Genera el JSON del grupo, lo guarda con caducidad de 7 días y marca `data_export` como listo (RF-062). |
 | `session-materializer` | Recurrente, cada hora | — | — | §4.6 |
@@ -471,6 +507,7 @@ Reglas:
 - **Idempotencia.** El identificador de instancia es determinista: programar dos veces la misma tarea no la duplica. Cada manejador además comprueba el estado y el ciclo vigente de la sesión, y descarta las tareas obsoletas.
 - **Orden por menor.** Todo manejador que modifica sesiones de un menor toma primero `pg_advisory_xact_lock(hashtext(child_id))`. Así una llegada y un plazo de no llegada del mismo menor nunca se procesan en paralelo, y menores distintos sí.
 - **Recogida.** Estrategia `lock-and-fetch` (`SELECT ... FOR UPDATE SKIP LOCKED`), intervalo de sondeo de 1 s, 20 hilos por instancia. Varias instancias del Worker se reparten las tareas sin coordinación adicional.
+- **Configuración (v0.12).** db-scheduler-spring-boot-starter 17.0.0 depende de clases de Spring Boot 3 y con Spring Boot 4 no crea el `Scheduler`: el Worker lo construye en `SchedulerConfiguration` con la librería base (`saferoute.scheduler.threads` y `saferoute.scheduler.polling-interval`) y lo arranca al quedar listo el contexto. Las tareas sin manejador se conservan un año (`deleteUnresolvedAfter`) para no perder un `data-erasure` programado antes de que exista su manejador. Implementadas: `window-opened`, `arrival-deadline`, `window-closed` y `session-materializer`.
 - **Fallos.** Errores transitorios (`isTransient`) se reintentan con espera exponencial (5 s, 30 s, 2 min, 10 min, 30 min). Agotados los reintentos, la tarea se registra en `failed_task` con el código del catálogo y se elimina de la cola; `failed_task` alimenta una alerta operativa.
 - **Cancelación.** No se cancelan tareas programadas al cambiar el estado: el manejador las descarta por obsoletas. Es más simple y no depende de mantener referencias.
 
@@ -484,10 +521,12 @@ Capacidad: el volumen estimado (~12 tareas/s de media, ~120/s en picos de entrad
 | Dispositivo del menor | JWT de acceso (15 min) + token de refresco de dispositivo rotativo (sin expiración por inactividad mientras esté vinculado) | `device`, con `deviceId` y `childId` en las claims |
 
 - JWT firmados con ES256 mediante Nimbus JOSE + JWT; validados con el *resource server* de Spring Security. Las claves se rotan y se publican en `/.well-known/jwks.json`.
+- La clave privada se lee de un archivo JWK (JSON, EC P-256) indicado en `saferoute.security.jwt-signing-key-path`; en qa, uat y prod lo entrega OpenBao. Si la ruta no está configurada (solo dev y pruebas) se genera una clave efímera al arrancar y los tokens dejan de valer al reiniciar.
+- Claims del access token: `iss`, `sub` (identificador del principal), `scope` (`guardian` | `device`), `auth_time` (momento del último ingreso con credenciales), `iat`, `exp` y `jti`. `auth_time` se conserva al rotar el token de refresco (`refresh_token.authenticated_at`) y es lo que mide la ventana de reautenticación de 5 minutos.
 - Contraseñas con `Argon2PasswordEncoder` de Spring Security (BouncyCastle, MIT).
-- Inicio de sesión con Google: la app obtiene un ID token con Credential Manager; el API lo verifica con `GoogleIdTokenVerifier` (google-api-client, Apache 2.0) contra las claves públicas de Google y el `client_id` configurado. El proyecto de Google Cloud y el cliente OAuth son gratuitos.
+- Inicio de sesión con Google: la app obtiene un ID token con Credential Manager; el API verifica su firma RS256 con Nimbus JOSE + JWT (Apache 2.0) contra las claves públicas de Google (`https://www.googleapis.com/oauth2/v3/certs`, en caché), el emisor (`accounts.google.com` o `https://accounts.google.com`), la audiencia (`client_id` configurado) y la vigencia, con 60 s de tolerancia. Se descartó google-api-client: arrastra dependencias pesadas para una sola verificación que Nimbus ya resuelve. Si el correo ya tiene cuenta, se vincula la identidad de Google y el correo queda verificado; una cuenta nueva exige aceptar el aviso de privacidad vigente (`PRV-001`). El proyecto de Google Cloud y el cliente OAuth son gratuitos.
 - Tokens de refresco guardados como hash SHA-256; reutilizar un token ya rotado revoca toda su familia (detección de robo).
-- Los tokens enviados por correo (verificación de correo, 24 h; recuperación de contraseña, 60 min) se guardan como hash en `account_token`, son de un solo uso y un token usado o vencido responde `AUT-006`. Restablecer la contraseña revoca todos los tokens de refresco del tutor.
+- Los tokens enviados por correo (verificación de correo, 24 h; recuperación de contraseña, 60 min) se guardan como hash en `account_token`, son de un solo uso y un token usado o vencido responde `AUT-006`. Emitir uno nuevo invalida los pendientes del mismo propósito. Los correos salen por SMTP (Jakarta Mail) después de confirmar la transacción; en local los captura Mailpit. Solicitar la recuperación con un correo inexistente responde igual que con uno existente, y el inicio de sesión con un correo desconocido calcula un hash de igual costo, para no revelar qué cuentas existen. Restablecer la contraseña revoca todos los tokens de refresco del tutor.
 - Eliminar la cuenta exige reautenticación en los últimos 5 minutos; si no, `AUT-007`.
 - Políticas de autorización, evaluadas en el servicio de aplicación por consulta de pertenencia (RNF-SEG-04):
   - `GuardianOfFamily`: el tutor pertenece al grupo del recurso.
@@ -508,19 +547,19 @@ Se traslada a Java el modelo de errores de los estándares de Ryndem:
 | Respuesta HTTP | `GlobalExceptionHandler` (`@RestControllerAdvice`) produce `ProblemDetail` (RFC 9457, nativo de Spring) con las propiedades `code` y `correlationId`. |
 | Nivel de log | Derivado de `Severity`. |
 
-Prefijos de dominio, además de los transversales `VAL`, `INF`, `INT` y `UNX`:
+Prefijos de dominio, además de los transversales `VAL` (`VAL-001` entrada inválida, `VAL-002` versión de app no soportada), `INF` (`INF-001` base de datos no disponible), `INT` (`INT-001` proveedor de push no disponible) y `UNX` (`UNX-001` no clasificado):
 
 | Prefijo | Dominio | Ejemplos |
 |---|---|---|
 | `AUT` | Autenticación | `AUT-001` credenciales inválidas, `AUT-002` correo no verificado, `AUT-003` token de refresco reutilizado, `AUT-004` correo ya registrado, `AUT-005` demasiados intentos, `AUT-006` token de un solo uso inválido o vencido, `AUT-007` reautenticación requerida |
-| `FAM` | Grupo familiar | `FAM-001` grupo no encontrado, `FAM-002` invitación expirada, `FAM-003` operación reservada al tutor principal, `FAM-004` el tutor no pertenece al grupo del recurso |
+| `FAM` | Grupo familiar | `FAM-001` grupo no encontrado, `FAM-002` invitación expirada, `FAM-003` operación reservada al tutor principal, `FAM-004` el tutor no pertenece al grupo del recurso, `FAM-005` el tutor principal no se puede revocar |
 | `CHD` | Menores | `CHD-001` menor no encontrado |
 | `DEV` | Dispositivos y vinculación | `DEV-001` código inválido o expirado, `DEV-002` dispositivo no vinculado, `DEV-003` demasiados intentos, `DEV-004` dispositivo sin Google Play Services |
 | `DST` | Destinos | `DST-001` destino no encontrado, `DST-002` límite de destinos activos, `DST-003` hora esperada fuera de la ventana |
 | `SES` | Sesiones | `SES-001` sesión no encontrada, `SES-002` transición no permitida |
 | `LOC` | Ubicación | `LOC-001` solicitud no encontrada, `LOC-002` precisión insuficiente |
 | `GEO` | Búsqueda de direcciones | `GEO-001` geocodificador no disponible |
-| `NTF` | Notificaciones | `NTF-001` token push inválido |
+| `NTF` | Notificaciones | `NTF-001` token push inválido; `NTF-002` notificación inexistente o de otro tutor (v0.13) |
 | `PRV` | Privacidad | `PRV-001` consentimiento vigente requerido |
 
 La unicidad de los códigos se verifica con una prueba (`ErrorsTest`).
@@ -529,11 +568,11 @@ La unicidad de los códigos se verifica con una prueba (`ErrorsTest`).
 
 - Validación de forma con Jakarta Bean Validation (Hibernate Validator, Apache 2.0) sobre los DTOs; todo fallo se devuelve como `VAL-001` con la lista `errors[]`.
 - Reglas de negocio (límite de destinos, coherencia de horarios) en el dominio, con su código.
-- Límite de peticiones con Bucket4j (Apache 2.0) respaldado en PostgreSQL para que valga entre instancias: `/device/pair` 5 intentos por dispositivo e IP cada 15 min; `/auth/login` 10 por cuenta e IP cada 15 min; `/geocoding/*` 30 por usuario y minuto.
+- Límite de peticiones con Bucket4j (Apache 2.0) respaldado en PostgreSQL para que valga entre instancias: `/device/pair` 5 intentos por dispositivo e IP cada 15 min (implementado en v0.10 en memoria con Caffeine, por instancia: basta con una instancia del API y pasa a Bucket4j-PostgreSQL al escalar; solo cuentan los canjes fallidos y un canje correcto reinicia la cuenta; la IP sale de `X-Forwarded-For` únicamente si la petición llega de una red interna, `server.forward-headers-strategy: native`); `/auth/login` 10 por cuenta e IP cada 15 min; `/geocoding/*` 30 por usuario y minuto.
 
 ### 4.11 Observabilidad
 
-- Logs JSON a la salida estándar con Logback + logstash-logback-encoder; recolectados por Loki.
+- Logs JSON a la salida estándar con el registro estructurado nativo de Spring Boot (formato `logstash`); recolectados por Loki. En el perfil `dev` se desactiva para leerlos en consola.
 - `correlationId` por petición (filtro + MDC), guardado en los datos de cada tarea y restaurado en el MDC del Worker.
 - **Nunca se registran coordenadas, tokens, correos ni nombres** (RNF-SEG-08).
 - Métricas con Micrometer expuestas en `/actuator/prometheus`:
@@ -549,7 +588,8 @@ La unicidad de los códigos se verifica con una prueba (`ErrorsTest`).
 | `saferoute.realtime.delivery_latency` (commit del evento → envío por WebSocket) | RNF-PER-06 |
 | `saferoute.realtime.connections` | Capacidad del canal en tiempo real |
 
-- Salud: `/actuator/health/liveness` y `/actuator/health/readiness` (base de datos; Photon como indicador degradable que no bloquea el arranque).
+- Salud: `/actuator/health/liveness` (proceso vivo) y `/actuator/health/readiness` (base de datos; Photon se agregará como indicador degradable que no bloquea el arranque). Las usan el `HEALTHCHECK` de la imagen y los *healthchecks* del docker-compose.
+- Exposición: solo `health`, `info` (versión y fecha de build) y `prometheus`, sin autenticar en el API. El proxy inverso responde `404` a `/actuator/*` desde internet, así que solo se consultan desde la red interna.
 - `/api/v1/version` con versión, commit y ambiente del artefacto.
 
 ### 4.12 Retención y borrado
@@ -559,6 +599,7 @@ La unicidad de los códigos se verifica con una prueba (`ErrorsTest`).
 - Elimina `location_sample` y `device_event` con más de 30 días (RNF-PRI-03) con `DROP` de las particiones mensuales vencidas y borrado por lotes del resto (§6.4, ETS §4.5).
 - Suma por día y tipo los `safety_event` de más de 30 días en `safety_event_daily_stat` (sin menor, grupo ni coordenadas) y los elimina junto con sus `notification`, las `location_request` y las `watch_session` cerradas o canceladas de más de 30 días. Así el historial dura 30 días, como fija el PRD F-10, y más allá solo quedan eventos agregados (RNF-PRI-03).
 - Borra en lotes de 5 000 filas para no bloquear tablas.
+- Elimina los registros de `audit_log` con más de 12 meses (el disparador de solo inserción solo permite ese borrado).
 
 **Derecho de cancelación (RF-063, CU-09).** Elimina físicamente los datos del titular, como excepción explícita al borrado lógico (ADR-010):
 
@@ -593,7 +634,7 @@ Con la app del tutor en primer plano, el estado de las sesiones y las alertas ll
 | Aspecto | Elección |
 |---|---|
 | Lenguaje | Java, nivel de lenguaje 17 con *core library desugaring* |
-| SDK | `minSdk` 29 (Android 10), `targetSdk` y `compileSdk` 36 |
+| SDK | `minSdk` 29 (Android 10), `targetSdk` 36 y `compileSdk` 37 (v0.14.1: okhttp-android 5.5, ACRA 5.14 y AboutLibraries 15.3 exigen compilar contra la API 37) |
 | Build | Gradle + Android Gradle Plugin |
 | IDE | Android Studio (gratuito) |
 | Interfaz | Android Views con XML, ViewBinding y Material Components (Jetpack Compose requiere Kotlin, fuera de RD-01) |
@@ -632,7 +673,8 @@ android/
         │   │   ├── notifications/  SafeRouteMessagingService, NotificationChannels,
         │   │   │                   NotificationRenderer
         │   │   ├── permissions/    PermissionChecker, OemBatteryGuide
-        │   │   ├── data/           SafeRouteDatabase (Room), DAOs
+        │   │   ├── data/           SafeRouteDatabase (Room), DAOs, RoomNameDirectory,
+        │   │   │                   Loaded y LoadError (resultado de carga con caché)
         │   │   └── di/             módulos Hilt
         │   ├── shared/
         │   │   ├── ui/             vistas y estilos Material reutilizables
@@ -642,8 +684,9 @@ android/
         │       ├── auth/           ui/, data/
         │       ├── family/
         │       ├── children/
+        │       ├── dashboard/      pantalla Inicio: panel y estadísticas (v0.14)
         │       ├── destinations/
-        │       ├── events/
+        │       ├── events/         historial con filtros y paginación (v0.14)
         │       ├── location/
         │       ├── settings/
         │       └── childmode/
@@ -684,19 +727,58 @@ flowchart TD
     J --> K
 ```
 
+**Navegación (v0.17).** La actividad única usa Navigation Component con un solo grafo (`res/navigation/nav_graph.xml`) para los dos modos. `MainViewModel` sigue decidiendo la pantalla raíz según el flujo de arriba y `MainActivity` la abre limpiando la pila (`popUpTo(nav_graph, inclusive)`). Las pestañas (Inicio, Historial, Menores, Destinos, Ajustes) tienen los mismos ids que el menú, y `NavigationUI` marca la pestaña activa. Elegir una pestaña regresa a Inicio en la pila (`popUpTo(nav_dashboard)`, `launchSingleTop`), y el editor de destinos, el grupo familiar, Eventos y los enlaces del correo se apilan encima. `NavHostFragment` (`defaultNavHost`) atiende el botón Atrás. Los fragmentos navegan mediante la interfaz `Navigator`, que `MainActivity` implementa con el `NavController`.
+
+| Deep link (`saferoute://`) | Origen | Destino | Condición |
+|---|---|---|---|
+| `events/{safetyEventId}` | Toque en la notificación push (`NotificationRenderer`) | Eventos; marca como leído el aviso de ese evento | Sesión de tutor; si no la hay, se aplica al iniciarla |
+| `auth/verify-email?token=` | Correo de verificación (RF-003) | `AccountLinkFragment`, que verifica al abrir | Cualquier estado |
+| `auth/reset-password?token=` | Correo de recuperación (RF-004) | `AccountLinkFragment`, que pide la nueva contraseña | Cualquier estado |
+| `invitations/accept?token=` | Enlace de invitación (RF-011) | Acepta la invitación y cambia al grupo nuevo | Sesión de tutor |
+| `pair?code=` | QR de vinculación leído con la cámara del sistema (RF-015) | Vinculación del modo menor con el código prellenado | Sin sesión o en la vinculación |
+
+`DeepLinks` resuelve los enlaces de `auth/` y `events/` hacia los destinos del grafo y sus argumentos. `MainActivity` los guarda y los aplica cuando el estado lo permite. No se declaran como `<deepLink>` en el grafo, porque `NavController` los abriría solo al crear la actividad y, con `FLAG_ACTIVITY_NEW_TASK`, reiniciaría la tarea con una pila que la pantalla raíz descartaría. La actividad es `singleTop`, así que un enlace con la app abierta llega por `onNewIntent`. Un enlace desconocido se ignora.
+
 ### 5.4 Pantallas del modo Tutor
 
 | Pantalla | Contenido | Requerimientos |
 |---|---|---|
-| Inicio | Tarjeta por menor: estado (en destino, en camino, fuera, sin conexión), próximo destino, estado del dispositivo; se actualiza en vivo por WebSocket | RF-043, RF-045 |
+| Inicio | Eventos de hoy en la zona del teléfono (llegadas, salidas, no llegadas, regresos); tarjeta por menor: estado (en destino, en camino, no ha llegado, fuera, sin conexión, sin vigilancia), próxima ventana, estado del dispositivo; estadísticas por día, semana o mes de los últimos 30 días con los periodos parciales marcados. Tocar una tarjeta abre el historial del menor. Se actualiza en vivo por WebSocket (pendiente, RF-045) | RF-043, RF-045, RF-055 |
 | Detalle de menor | Destinos, eventos recientes, botón "Ver ubicación actual" | RF-050 |
 | Lista de destinos | Estado: activo, pausado, pendiente de sincronizar | RF-025, RF-027 |
 | Editor de destino | Mapa MapLibre, búsqueda de dirección (Photon vía API), control del radio con vista previa del círculo, menores, horario, tolerancia | RF-020 – RF-024 |
-| Historial | Lista con filtros; detalle con mapa mientras la ubicación siga disponible; vista de ubicaciones puntuales de los últimos 30 días | RF-052, RF-046 |
+| Historial | Lista con filtros por tipo (chips), menor, destino y días (selector limitado a 30 días), orden ascendente o descendente y carga de la página siguiente al desplazarse; detalle con mapa mientras la ubicación siga disponible; vista de ubicaciones puntuales de los últimos 30 días | RF-052, RF-051, RF-046 |
 | Grupo familiar | Tutores, invitaciones, menores, generación del QR de vinculación | RF-010 – RF-019 |
 | Selector de grupo familiar | Lista de los grupos del tutor; se muestra al arrancar si pertenece a varios y no hay uno elegido, y desde la barra superior en cualquier momento. El grupo elegido se recuerda en el dispositivo. | RF-013 |
 | Nuevo aviso de privacidad | Resumen de cambios, enlace al aviso completo y aceptación; bloquea el resto de la app hasta aceptar | RF-061 |
 | Ajustes | Preferencias de notificación, alertas prioritarias, privacidad, exportación, licencias de código abierto, eliminar cuenta | RF-053, RF-054, RF-060 – RF-063, RNF-LIC-04 |
+| Eventos (v0.17) | Bandeja de avisos recibidos (`GET /me/notifications`), con los no leídos marcados y los prioritarios señalados, paginada. Tocar un aviso lo marca como leído (`POST /me/notifications/{id}/read`) y abre el historial del menor. Se abre desde Inicio o desde la notificación push. | RF-038 – RF-040 |
+| Enlace del correo (v0.17) | Verificación del correo al abrir el enlace, o formulario de nueva contraseña con la regla de RF-005 | RF-003, RF-004 |
+
+**Modo tutor, fase 1 (v0.15).** `MainActivity` decide la pantalla raíz con `MainViewModel`: sin sesión, `AuthFragment` (registro e inicio de sesión en una pantalla con dos modos; el registro envía la versión del aviso aceptada); con consentimientos pendientes, `ConsentFragment` (RF-061); con varios grupos y ninguno válido elegido, `GroupPickerFragment` (RF-013); si no, la navegación inferior con Inicio, Historial, Menores, Destinos y Ajustes. El editor de destinos y el grupo familiar se apilan sobre la pestaña. Sin red y con un grupo ya elegido, la app entra a Inicio con la caché.
+
+| Pieza | Diseño |
+|---|---|
+| Sesión | `SessionManager` guarda tokens, identidad y grupo en `EncryptedKeyValueStore` (AES-256-GCM de Tink con clave del Android Keystore; la clave del valor es dato asociado). Es `AccessTokenProvider` y `CurrentFamilyGroup`, y avisa por `LiveData` cuando la sesión termina. |
+| Renovación | `TokenAuthenticator` (OkHttp) renueva con `/auth/refresh` ante un 401 y repite la petición una vez; si otro hilo ya renovó, usa el token nuevo; si la renovación falla, cierra la sesión. La cuenta usa un cliente sin renovación para no llamarse a sí misma. |
+| Errores | `ApiCalls` extrae solo el `code` del problem+json; `ErrorMessages` lo traduce (AUT-001, AUT-004, PRV-001, DST-002, …) y, sin código, usa el tipo de error. |
+| Hilos | `AppExecutors` (fondo y principal); las pruebas usan ejecutores directos. |
+| Destinos | `DestinationForm` aplica las reglas de RF-021 a RF-024 y RF-034 antes de enviar; un horario semanal por destino en la app. La ubicación se escribe en coordenadas hasta integrar MapLibre y Photon (§11). |
+| Push | `PushTokenRegistrar` implementa `PushRegistration`; sin `google-services.json` (ambiente local) no llama a Firebase. |
+| Google (v0.17) | `GoogleIdTokenSource` obtiene el ID token con Credential Manager (`GetGoogleIdOption`) y `POST /auth/google` lo canjea. El client ID de servidor llega por `-Psaferoute.googleServerClientId` (`BuildConfig.GOOGLE_SERVER_CLIENT_ID`); sin él, el botón no aparece. Una cuenta nueva sin aviso aceptado recibe PRV-001 y la pantalla pasa a registro para aceptarlo. |
+| Grupo familiar (v0.17) | El tutor principal toca el título para renombrar el grupo (`PATCH /family-groups/{id}`, RF-010). La invitación por enlace se acepta con `POST /invitations/{token}/accept` (RF-011). |
+| Mapeo (v0.17) | Cada característica convierte JSON a modelo en su `*Mapper` (`AccountMapper`, `FamilyMapper`, `DashboardMapper`, `HistoryMapper`, `InboxMapper`, `ChildModeMapper`) y descarta los elementos incompletos. |
+
+**Inicio e Historial (v0.14).** `MainActivity` aloja `DashboardFragment` y `HistoryFragment` con una `BottomNavigationView`; la selección de modo y las demás pantallas se agregan después. Cada pantalla tiene un view model de Hilt que ejecuta el repositorio en un hilo de fondo y aplica el resultado en el hilo principal sobre el estado vigente (`DashboardUiState`, `HistoryUiState`: transiciones puras, probadas sin Android). Una respuesta de un filtro o periodo anterior se descarta.
+
+| Caché Room (`SafeRouteDatabase`) | Contenido | Uso sin red |
+|---|---|---|
+| `dashboard_summary` | Conteos de hoy y hora de obtención por grupo | Último panel con su antigüedad |
+| `child_status` | Tarjeta de cada menor y estado de su dispositivo | Último panel; nombres para historial y avisos |
+| `destination_name` | Nombre y zona de cada destino del grupo | Filtro de destino; nombres para historial y avisos |
+| `cached_event` | Eventos recibidos del historial (solo identificadores, tipo y hora) | Primera página con los mismos filtros, sin paginación |
+
+La caché no guarda más que el servidor: los eventos de más de 30 días se borran al recibir cada página. Es reconstruible, por lo que un cambio de esquema la recrea (`fallbackToDestructiveMigration`). Las estadísticas no se guardan. `RoomNameDirectory` implementa `NameDirectory` (§10.1) sobre `child_status` y `destination_name`.
 
 ### 5.5 Modo Menor: geocercas y ubicación
 
@@ -733,6 +815,22 @@ Con 10 destinos por menor son 20 geocercas, dentro del límite de 100 por app. `
 
 **Latido.** `HeartbeatWorker` envía batería, permisos y `configVersion` cada 15 minutos (mínimo de WorkManager) mientras haya una ventana activa conocida por el dispositivo, y en cada respuesta a una verificación.
 
+**Implementación (v0.17).**
+
+| Pieza | Implementación |
+|---|---|
+| Registro | `PlayGeofenceRegistrar` (implementa `GeofenceRegistrar`) registra las dos geocercas de la tabla anterior por destino. Requiere ubicación precisa y «todo el tiempo»; sin ellas no registra nada. |
+| Sincronización | `GeofenceSyncWorker` descarga `GET /device/geofences` y, solo si las geocercas quedaron registradas, guarda la versión que el latido reporta como `appliedConfigVersion`. Se programa al vincular, al reiniciar o actualizar la app (`BootReceiver`), tras conceder un permiso, y cuando el latido recibe una `configVersion` mayor que la aplicada. |
+| Recepción | `GeofenceBroadcastReceiver` convierte DWELL en `dst:{id}:in` a `GEOFENCE_DWELL` y EXIT en `dst:{id}:out` a `GEOFENCE_EXIT`, con la posición que disparó la transición (incluido `isMock`) y la batería. Si el sistema reporta `GEOFENCE_NOT_AVAILABLE`, encola ese evento. |
+| Cola offline | `DeviceEventQueue` guarda cada evento en `device_event_outbox` (Room) con un `eventId` generado en el teléfono. `DeviceEventsWorker` envía lotes de hasta 100 a `POST /device/events` con restricción de red y espera exponencial, y borra lo aceptado, lo repetido y lo rechazado. |
+
+Diferencias con el diseño anterior:
+
+- La confirmación de salida a los 3 minutos la hace el servidor (`departure-confirmation`, §9.6), no un `ExitConfirmationWorker` en el teléfono.
+- El latido de 15 minutos sustituye a la sincronización periódica de 6 horas y al push `CONFIG_CHANGED`.
+- El `eventId` es UUID v4.
+- Ya no se guarda como aplicada la versión que el servidor envía en el latido o en la vinculación: el tutor ve «pendiente de sincronizar» hasta que el teléfono registra las geocercas.
+
 ### 5.6 Manejo de errores en la app
 
 - `ProblemParser` interpreta `application/problem+json`: `code` decide el mensaje (recursos de cadenas por código) y `errors[]` se asigna a los campos del formulario con `VAL-001`.
@@ -761,7 +859,7 @@ PostgreSQL 18, base de datos nueva y en inglés. Se conservan los principios del
 | Coordenadas | `numeric(9,6)` (resolución ~0,1 m) |
 | Restricciones | Con nombre explícito: `pk_`, `fk_`, `uq_`, `ck_`, `ix_` |
 | Concurrencia | Columna `version bigint` con `@Version` de JPA en tablas con transiciones de estado |
-| Migraciones | Flyway, scripts versionados `V<n>__<descripcion>.sql`, revisados en el PR |
+| Migraciones | Flyway en `saferoute-infrastructure/src/main/resources/db/migration/`: `V0_1` (db-scheduler), `V1__initial_schema`, `V2__indexes`, `V3__constraints`, `V4__audit`, `V5__refresh_token_authenticated_at`, `V6__pairing_code_active_hash`, `V7__geofence_config_version` y `R__cat_event_type` (repetible). `db/dev/R__dev_privacy_notice` publica un aviso de privacidad de prueba y solo se incluye en dev (`spring.flyway.locations`). Toda migración nueva es un archivo versionado nuevo, revisado en el PR; nunca se edita una ya aplicada |
 
 ### 6.2 Diagrama entidad-relación
 
@@ -819,7 +917,7 @@ Los campos de control (`created_at`, `updated_at`, `is_active`) están en todas 
 
 **`account_token`** — `account_token_id`, `guardian_id` (FK), `purpose` (`ck_account_token_purpose`: `email_verification`, `password_reset`), `token_hash` (único), `expires_at` (24 h o 60 min según el propósito), `used_at`. Tokens de un solo uso enviados por correo; solo se guarda su hash.
 
-**`refresh_token`** — `refresh_token_id`, `principal_type` (`guardian` | `device`), `principal_id`, `token_hash` (único), `family_id`, `expires_at` (nulo para dispositivo), `revoked_at`, `replaced_by_token_id`.
+**`refresh_token`** — `refresh_token_id`, `principal_type` (`guardian` | `device`), `principal_id`, `token_hash` (único), `family_id`, `authenticated_at` (momento del ingreso con credenciales que originó la familia; se copia al rotar), `expires_at` (nulo para dispositivo), `revoked_at`, `replaced_by_token_id`.
 
 **`family_group`** — `family_group_id`, `name` (`varchar(50)`), `owner_guardian_id` (FK).
 
@@ -829,7 +927,7 @@ Los campos de control (`created_at`, `updated_at`, `is_active`) están en todas 
 
 #### Menores y dispositivos
 
-**`child`** — `child_id`, `family_group_id` (FK), `display_name` (`varchar(50)`), `birth_year` (`smallint`, `ck_child_birth_year`), `photo_url`.
+**`child`** — `child_id`, `family_group_id` (FK), `display_name` (`varchar(50)`), `birth_year` (`smallint`, `ck_child_birth_year`), `photo_url`, `geofence_config_version` (V7: versión de la configuración de geocercas del menor, la que su dispositivo confirma en el latido).
 
 **`device`**
 
@@ -850,7 +948,7 @@ Los campos de control (`created_at`, `updated_at`, `is_active`) están en todas 
 | `paired_at` | `timestamptz` | No | |
 | `unpaired_at` | `timestamptz` | Sí | |
 
-**`pairing_code`** — `pairing_code_id`, `child_id` (FK), `code_hash` (único), `expires_at` (+15 min), `redeemed_at`, `created_by_guardian_id`.
+**`pairing_code`** — `pairing_code_id`, `child_id` (FK), `code_hash` (único solo entre códigos activos sin canjear, `uq_pairing_code_code_hash_active`, V6: con 6 dígitos los choques con códigos ya usados serían frecuentes), `expires_at` (+15 min), `redeemed_at`, `is_active` (falso al canjearlo o al emitir otro), `created_by_guardian_id`.
 
 #### Destinos y sesiones
 
@@ -870,7 +968,7 @@ Los campos de control (`created_at`, `updated_at`, `is_active`) están en todas 
 | `status` | `varchar(50)` | No | `active`, `paused` |
 | `config_version` | `integer` | No | Se incrementa en cada cambio |
 
-**`destination_child`** — `destination_child_id`, `destination_id` (FK), `child_id` (FK). Único `(destination_id, child_id)`. El límite de 10 destinos activos por menor se valida en el dominio.
+**`destination_child`** — `destination_child_id`, `destination_id` (FK), `child_id` (FK), `config_version` (V7: versión del menor en la que entró en vigor el último cambio del destino). Único `(destination_id, child_id)`: quitar un menor desactiva su fila y volver a asignarlo la reactiva. El límite de 10 destinos activos por menor se valida en el servicio con `DestinationAssignmentPolicy`.
 
 **`destination_schedule`**
 
@@ -915,11 +1013,12 @@ Restricción `uq_watch_session_schedule_child_date` sobre `(destination_schedule
 
 | Columna | Tipo | Nulo | Descripción |
 |---|---|---|---|
-| `device_event_id` | `uuid` | No | PK, **generado en el dispositivo** (UUID v7) |
+| `device_event_id` | `uuid` | No | **Generado en el dispositivo** (UUID v7). Clave primaria `(device_event_id, occurred_at)` por el particionado |
 | `device_id` | `uuid` | No | FK |
 | `type` | `varchar(50)` | No | `GEOFENCE_DWELL`, `GEOFENCE_EXIT`, `PERMISSION_CHANGED`, `BATTERY_LOW`, `GEOFENCE_NOT_AVAILABLE` |
 | `destination_id` | `uuid` | Sí | |
-| `occurred_at` | `timestamptz` | No | Hora del hecho en el dispositivo |
+| `occurred_at` | `timestamptz` | No | Hora del hecho tal como la reporta el dispositivo; inmutable y clave de partición |
+| `effective_occurred_at` | `timestamptz` | No | Hora que usan las reglas: `occurred_at` corregida si supera `received_at` + 2 min (§8.2) |
 | `received_at` | `timestamptz` | No | |
 | `latitude`, `longitude` | `numeric(9,6)` | Sí | |
 | `accuracy_meters` | `numeric(7,1)` | Sí | |
@@ -927,7 +1026,7 @@ Restricción `uq_watch_session_schedule_child_date` sobre `(destination_schedule
 | `payload` | `jsonb` | Sí | Datos específicos del tipo |
 | `processing_status` | `varchar(50)` | No | `pending`, `processed`, `ignored` |
 
-**`location_sample`** (retención 30 días, particionada por mes) — `location_sample_id`, `device_id` (FK), `child_id` (FK, para el historial aunque cambie el dispositivo), `location_request_id` (nulo), `source` (`on_demand`, `verification`, `event`; el latido no transporta ubicación), `captured_at`, `latitude`, `longitude`, `accuracy_meters`, `is_mock`. Clave primaria `(location_sample_id, captured_at)` por el particionado. Índices `ix_location_sample_child_id_captured_at` e `ix_location_sample_device_id_captured_at`. DDL completo en la [ETS §4.2](ETS-SafeRoute.md#42-ddl-flyway).
+**`location_sample`** (retención 30 días, particionada por mes) — `location_sample_id`, `device_id` (FK), `child_id` (FK, para el historial aunque cambie el dispositivo), `location_request_id` (nulo), `source` (`on_demand`, `verification`, `event`; el latido no transporta ubicación), `captured_at`, `latitude`, `longitude`, `accuracy_meters`, `is_mock`. Clave primaria `(location_sample_id, captured_at)` por el particionado. Índices `ix_location_sample_child_id_captured_at` e `ix_location_sample_device_id_captured_at`. DDL completo en la [ETS §4.2](ETS-SafeRoute.md#42-migraciones-flyway).
 
 **`location_request`** — `location_request_id`, `child_id` (FK), `requested_by_guardian_id` (FK, nulo si lo pide el sistema), `reason` (`on_demand`, `verification`, `arrival_deadline`, `arrival_confirmation`), `watch_session_id` (FK, nulo), `status` (`pending`, `fulfilled`, `timed_out`), `responded_at`.
 
@@ -951,7 +1050,7 @@ Restricción `uq_watch_session_schedule_child_date` sobre `(destination_schedule
 | `actor_guardian_id` | `uuid` | Sí | Tutor que consultó la ubicación |
 | `dedup_key` | `varchar(500)` | No | Único; p. ej. `ARRIVAL:{watch_session_id}` |
 
-Índice `ix_safety_event_child_id_occurred_at` (`occurred_at DESC`) para el historial.
+Índice `ix_safety_event_child_id_occurred_at` (`occurred_at DESC`) para el historial, el panel y las estadísticas (v0.14).
 
 **`safety_event_daily_stat`** — `safety_event_daily_stat_id`, `stat_date`, `event_type_id` (FK), `event_count`. Único `(stat_date, event_type_id)`. Agregado anónimo que conserva los conteos por día y tipo cuando los eventos se purgan a los 30 días; no contiene menor, grupo ni coordenadas.
 
@@ -974,6 +1073,8 @@ Restricción `uq_watch_session_schedule_child_date` sobre `(destination_schedule
 **`scheduled_tasks`** — tabla propia de db-scheduler (esquema definido por la librería, creado con Flyway).
 
 **`failed_task`** — `failed_task_id`, `task_name`, `task_instance`, `error_code`, `error_detail`, `failed_at`, `correlation_id`.
+
+**`audit_log`** — `audit_log_id`, `occurred_at`, `actor_type` (`guardian`, `device`, `system`, `operator`), `actor_id`, `action` (accesos a ubicaciones, consentimientos, exportaciones, borrados, revocaciones, vinculaciones, restablecimiento de contraseña, reutilización de tokens), `subject_type`, `subject_id`, `family_group_id`, `correlation_id`, `details` (`jsonb` sin datos personales). Sin claves foráneas, para sobrevivir al borrado de lo que referencia; de solo inserción por disparador; retención de 12 meses.
 
 ### 6.4 Estimación de volumen
 
@@ -1002,14 +1103,16 @@ Para 50 000 familias (RNF-ESC-01), 1,5 menores por familia y 2 sesiones diarias 
 | Formato | JSON, propiedades `camelCase`, fechas ISO 8601 en UTC con `Z` |
 | Versionado | Por ruta (`/v1`); un cambio incompatible crea `/v2` |
 | Autenticación | `Authorization: Bearer <jwt>` |
-| Errores | `application/problem+json` con `code` y `correlationId` |
+| Errores | `application/problem+json` con `code` y `correlationId`. `detail` solo se llena en errores de validación (`VAL-*`), junto con `errors[]` por campo; en el resto la descripción del catálogo es interna. Sin token, con un token inválido o vencido, o con el token de otro principal (un dispositivo en una ruta de tutor) se responde `401` con `AUT-001` |
 | Paginación | Por cursor: `?limit=50&cursor=<opaco>` → `{ "items": [...], "nextCursor": "..." }` |
 | Idempotencia | `Idempotency-Key` en los `POST` de creación; los eventos del dispositivo usan su `eventId` |
 | Correlación | `X-Correlation-Id` aceptado y devuelto |
 | Versión mínima de app | `X-App-Version`; si es inferior a la mínima, `426` con `VAL-002` |
-| Documentación | OpenAPI con springdoc-openapi; Swagger UI solo en `development` y `qa` |
+| Documentación | OpenAPI 3.1 con springdoc-openapi; Swagger UI solo en `dev` y `qa`. La copia versionada está en [`docs/api/openapi.yaml`](../api/openapi.yaml): la prueba `OpenApiDocumentTest` la compara con la que genera el código y falla si el contrato cambió sin regenerarla (`-Dopenapi.update=true`). Cada operación tiene `operationId`, los códigos del catálogo en su descripción y la respuesta `default` con el esquema `Problem` |
 
 ### 7.2 Autenticación
+
+v0.15: implementados en `AuthController` todos los de esta tabla salvo `/.well-known/jwks.json`. Las respuestas con tokens llevan `Cache-Control: no-store`; `/auth/password/forgot` responde `202` siempre, exista o no el correo; `/auth/email/resend` requiere sesión.
 
 | Método | Ruta | Descripción | Auth | RF |
 |---|---|---|---|---|
@@ -1031,11 +1134,11 @@ Para 50 000 familias (RNF-ESC-01), 1,5 menores por familia y 2 sesiones diarias 
 | `GET` | `/me` | Perfil, grupos y estado de consentimiento | |
 | `PATCH` | `/me` | Actualiza el perfil | F-01 |
 | `DELETE` | `/me` | Elimina la cuenta (reautenticación reciente) | RF-006, RF-063 |
-| `PUT` | `/me/push-tokens/{token}` | Registra o renueva el token FCM | |
+| `PUT` | `/me/push-tokens/{token}` | Registra o renueva el token FCM (v0.13: `204`; un token de otro tutor pasa a este; `NTF-001` si es inválido) | RF-039 |
 | `DELETE` | `/me/push-tokens/{token}` | Elimina el token | |
 | `GET` | `/me/notification-preferences` | Preferencias | RF-053 |
 | `PUT` | `/me/notification-preferences` | Reemplaza preferencias | RF-053, RF-054 |
-| `GET` | `/me/notifications` | Bandeja (paginada) | |
+| `GET` | `/me/notifications` | Bandeja (v0.13: `?limit=1..100&cursor=`, de la más reciente a la más antigua, sin nombres; incluye los avisos `skipped`) | RF-038, RF-039 |
 | `POST` | `/me/notifications/{notificationId}/read` | Marca como leída | |
 
 ### 7.4 Grupo familiar
@@ -1050,6 +1153,14 @@ Para 50 000 familias (RNF-ESC-01), 1,5 menores por familia y 2 sesiones diarias 
 | `DELETE` | `/family-groups/{familyGroupId}/members/{guardianId}` | Revoca a un tutor | `FamilyOwner` | RF-012 |
 | `POST` | `/family-groups/{familyGroupId}/ownership-transfer` | Transfiere el rol de principal | `FamilyOwner` | CU-09 |
 
+Contratos implementados (v0.9):
+
+- `GET /family-groups` responde un arreglo con `familyGroupId`, `name`, `role` del tutor que consulta (`owner` | `member`), `ownerGuardianId` y `memberCount`. Un tutor revocado deja de ver el grupo.
+- `GET /family-groups/{id}` devuelve los tutores activos (`guardianId`, `displayName`, `role`, `joinedAt`; sin correo) y los menores. Un tutor ajeno recibe `403` con `FAM-004`; un grupo inexistente, `404` con `FAM-001`.
+- `POST /family-groups/{id}/invitations` acepta un cuerpo opcional `{ "email" }`, solo informativo, y responde `201` con `invitationId`, `token`, `inviteUrl` y `expiresAt` (7 días). El enlace se arma con `saferoute.family.invitation-link-base` (por defecto `saferoute://invitations/accept?token=`). El token se entrega una sola vez; la base guarda su hash SHA-256. Un tutor secundario recibe `403` con `FAM-003`.
+- `POST /invitations/{token}/accept` responde `200` con el grupo visto por el invitado; una invitación vencida, usada o desconocida responde `410` con `FAM-002`. Un tutor revocado puede volver a entrar con una invitación nueva.
+- `DELETE /family-groups/{id}/members/{guardianId}` responde `204`. Revocar al principal responde `409` con `FAM-005`. El revocado pierde el acceso en su siguiente petición porque cada operación consulta la pertenencia; el cierre de su WebSocket con `4403` queda para el canal en tiempo real (§4.13).
+
 ### 7.5 Menores y vinculación
 
 | Método | Ruta | Descripción | Política | RF |
@@ -1061,6 +1172,18 @@ Para 50 000 familias (RNF-ESC-01), 1,5 menores por familia y 2 sesiones diarias 
 | `DELETE` | `/children/{childId}` | Elimina menor y datos | `FamilyOwner` | RF-063 |
 | `POST` | `/children/{childId}/pairing-codes` | Genera código de vinculación (texto + contenido del QR) | `GuardianOfFamily` | RF-015 |
 | `DELETE` | `/children/{childId}/device` | Desvincula | `GuardianOfFamily` | RF-019 |
+
+Contratos implementados (v0.10):
+
+- `POST /children/{id}/pairing-codes` (cualquier tutor del grupo) responde `201` con `pairingCode` (6 dígitos), `expiresAt` (15 min), `qrContent` (`saferoute://pair?code=<código>`, configurable con `saferoute.pairing.qr-content-base`) y `qrImage` (PNG como data URI, generado con ZXing), con `Cache-Control: no-store`. Emitir un código invalida el anterior del menor. La base guarda solo el hash.
+- `DELETE /children/{id}/device` (cualquier tutor del grupo) responde `204`: el dispositivo activo queda con `unpaired_at` y sus tokens de refresco revocados. Sin dispositivo activo también responde `204`.
+
+Contratos implementados (v0.9):
+
+- Perfil del menor: `childId`, `familyGroupId`, `displayName`, `birthYear` y `photoUrl`, los dos últimos opcionales. El estado del dispositivo y la sesión actual (RF-043) se agregan con la vinculación.
+- `POST /family-groups/{id}/children` con `{ "displayName", "birthYear"? }` responde `201` con `Location: /api/v1/children/{id}`. Exige correo verificado (`403`, `AUT-002`) y el consentimiento `child_location` de la versión vigente del aviso (`403`, `PRV-001`). Cualquier tutor activo del grupo puede dar de alta.
+- `PATCH /children/{id}` es una edición parcial: un campo ausente o nulo conserva su valor y el año se borra con `"clearBirthYear": true`, que no se combina con `birthYear`. La foto no se edita aquí.
+- `DELETE /children/{id}` (solo el principal; un secundario recibe `403` con `FAM-003`) responde `204`. En la misma transacción el menor queda con `is_active = false` y deja de encontrarse (`404`, `CHD-001`), su dispositivo se desvincula, se revocan los tokens de refresco del dispositivo y se programa `data-erasure` con la instancia `child:{childId}`. El cliente de db-scheduler del API escribe con un `DataSource` que participa de la transacción, así que una baja revertida no deja tarea programada.
 
 ### 7.6 Destinos y búsqueda de direcciones
 
@@ -1108,11 +1231,24 @@ Idempotency-Key: 0192b6c4-7d1e-7a8b-9c2d-1e3f4a5b6c7d
 
 Respuesta `201 Created` con el destino, `configVersion` y `syncStatus` por menor (`pending` hasta que el dispositivo confirme).
 
+Contratos implementados (v0.11):
+
+- Cualquier tutor activo del grupo administra los destinos (`GuardianOfFamily`, `FAM-004`).
+- Validación: nombre de 1 a 50 caracteres; icono `school`, `home`, `sports`, `music`, `family` u `other`; radio de 100 a 1 000 m (150 por defecto, RF-021); zona horaria IANA de la base del JDK, sin desfases fijos como `-06:00` (RF-028); al menos un menor activo del mismo grupo (RF-022) y un horario. Horario `once` con `specificDate` y sin días; `weekly` con al menos un día y sin fecha (RF-024); ventana HH:mm con fin posterior al inicio; hora esperada dentro de la ventana (`422 DST-003`, RF-023); tolerancia de 5 a 60 min (15 por defecto). Cualquier otra falla responde `400 VAL-001` con `errors[]`.
+- Límite (RF-026): cuentan los destinos no eliminados y no pausados de cada menor. El undécimo, un `PUT` que agrega un menor que ya está en el límite, o reanudar un destino pausado con un menor en el límite, responden `422 DST-002`.
+- La respuesta agrega por horario `scheduleId` y la próxima ventana en UTC (`nextWindowStartsAt`, `nextWindowEndsAt`), calculada con la zona del destino en los próximos 8 días; es nula si el destino está pausado. Ejemplo: 07:00–14:00 en `America/Mexico_City` abre a las 13:00 UTC.
+- `PUT` reemplaza datos, menores y horarios; los horarios anteriores quedan inactivos y los menores quitados con su fila inactiva. `PATCH …/status` con `{"status": "active" | "paused"}` es idempotente. `DELETE` responde `204` y es lógico; después el destino responde `404 DST-001`.
+- Sincronización (RF-027): cada cambio sube `child.geofence_config_version` de cada menor afectado, incluidos los que el destino pierde, y guarda en `destination_child.config_version` la versión del menor en la que entró en vigor. `syncStatus` de un menor es `synced` cuando su dispositivo activo confirmó esa versión o una posterior; sin dispositivo, `pending`.
+- Sesiones (v0.12): crear o reanudar un destino materializa sus sesiones en línea; pausar o eliminar cancela las abiertas y borra las que nunca se abrieron; editar conserva la sesión en curso y rehace las programadas con los horarios nuevos (QA-CYC-05). Pendiente: el aviso `CONFIG_CHANGED` por FCM al dispositivo tampoco existe aún: mientras tanto el dispositivo descarga al arrancar, cada 6 horas y cuando el latido le devuelve una versión mayor. La cabecera `Idempotency-Key` no está implementada.
+
 ### 7.7 Historial y ubicación
 
 | Método | Ruta | Descripción | RF |
 |---|---|---|---|
-| `GET` | `/children/{childId}/events` | Historial; filtros `type`, `destinationId`, `from`, `to` | RF-052 |
+| `GET` | `/family-groups/{familyGroupId}/events` | Historial del grupo; filtros `childId`, `destinationId`, `type` (repetible), `from`, `to` (fin exclusivo); `sort=desc\|asc`; `limit` (1 a 100, 50 por defecto) y `cursor`. Incluye las consultas de ubicación con el tutor que las hizo (`actorGuardianId`) | RF-052, RF-051 |
+| `GET` | `/children/{childId}/events` | Historial de un menor; mismos filtros salvo `childId` | RF-052 |
+| `GET` | `/family-groups/{familyGroupId}/dashboard?timeZone=` | Panel de la pantalla Inicio: tarjeta por menor con estado y dispositivo, y conteos de hoy en la zona IANA del tutor (UTC por defecto) | RF-043, RF-055 |
+| `GET` | `/family-groups/{familyGroupId}/statistics?period=&timeZone=&childId=&destinationId=` | Conteos por día (por defecto), semana ISO o mes de los últimos 30 días, sin huecos | RF-055 |
 | `GET` | `/children/{childId}/watch-sessions?date=` | Sesiones del día | |
 | `POST` | `/children/{childId}/location-requests` | Solicita ubicación; `202` con `locationRequestId`. Programa `verification-timeout` a 30 s, que marca la solicitud `timed_out` si no hay respuesta | RF-050, RF-051 |
 | `GET` | `/location-requests/{locationRequestId}` | Estado y resultado; con WebSocket conectado llega como `location:ping`, sin consultar | RF-050 |
@@ -1134,18 +1270,46 @@ Respuesta `201 Created` con el destino, `configVersion` y `syncStatus` por menor
 
 Con `status: timed_out`, `location` es la última conocida con `isFresh: false`.
 
+**Historial (v0.14).** `HistoryService` valida la pertenencia al grupo (`FAM-001`, `FAM-004`; un menor ajeno responde `CHD-001`) y los parámetros (`VAL-001`). Un `from` anterior a la retención se recorta a `ahora − 30 días` y la respuesta lo indica con `isRangeTruncated`; sin `to` el rango llega a `ahora + 1 día`, para incluir eventos registrados en el mismo instante. La paginación es por llave (keyset) sobre `(occurred_at, safety_event_id)`: el cursor opaco es `occurredAt|safetyEventId` en Base64 URL y la consulta pide `limit + 1` filas para saber si hay otra página. Usa `ix_safety_event_child_id_occurred_at`. La respuesta no lleva nombres ni coordenadas: la app resuelve los nombres con su caché y los puntos con `/locations/history` (RF-046).
+
+```json
+{
+  "items": [
+    {
+      "safetyEventId": "0192b6d0-...",
+      "type": "ARRIVAL",
+      "childId": "0192b6c1-...",
+      "destinationId": "0192b6c4-...",
+      "occurredAt": "2026-11-09T13:42:07Z",
+      "detectedBy": "geofence",
+      "isLocationUnverified": false,
+      "hasLocation": true,
+      "actorGuardianId": null
+    }
+  ],
+  "nextCursor": "MjAyNi0xMS0wOVQxMzo0MjowN1p8MDE5MmI2ZDAtLi4u",
+  "availableFrom": "2026-10-10T18:00:00Z",
+  "isRangeTruncated": false
+}
+```
+
+**Panel y estadísticas (v0.14).** `DashboardService` arma una tarjeta por menor activo. El estado sigue esta prioridad: `offline` (dispositivo sin conexión durante una ventana abierta) > `overdue` (pasó el plazo de llegada) > `away` (salió durante la ventana) > `on_the_way` > `at_destination`; sin ventana abierta es `no_window`. La tarjeta incluye la próxima ventana programada y el estado del dispositivo (RF-043). Los conteos de hoy usan el día de la zona del tutor. Las estadísticas agrupan con `date_trunc` en esa zona, solo desde `ahora − 30 días`: día = los últimos 30 días, semana = las semanas ISO de ese lapso y mes = el mes actual más la parte del anterior dentro de la retención. Todos los periodos aparecen aunque no tengan eventos, y `availableFrom` indica desde cuándo hay datos. `safety_event_daily_stat` no sirve para periodos más largos: es anónimo (sin menor ni grupo) por diseño. `EventCounts` agrupa los tipos: `arrivals` incluye `LATE_ARRIVAL` (también contado aparte), `reEntries` = `RETURN` y `deviceAlerts` = permiso revocado, sin conexión y batería baja.
+
 ### 7.8 Endpoints del dispositivo del menor
 
 Política `ChildDevice`, salvo `pair`.
 
+Contrato implementado de `POST /device/pair` (v0.10): ruta pública; el cuerpo es el de la ETS §3.2.3. Responde `200` con `deviceId`, `child { childId, displayName }`, `tokens { tokenType, accessToken, accessTokenExpiresAt, refreshToken }` y `geofenceConfigVersion` (0 mientras no haya destinos), con `Cache-Control: no-store`. El token de acceso lleva `sub` = `deviceId` y `scope` = `device`; el menor se resuelve por consulta, no por claim. El token de refresco del dispositivo no vence (`expires_at` nulo). El código se busca entre los canjeables con `SELECT … FOR UPDATE`, así que dos canjes simultáneos del mismo código no pueden tener éxito ambos. Si el menor ya tenía un dispositivo activo, en la misma transacción queda con `unpaired_at` y sus tokens de refresco revocados antes de dar de alta el nuevo (RF-016). Errores: `400 DEV-001` (código mal formado, desconocido, usado o vencido; cuenta para el límite), `422 DEV-004` (sin Google Play Services; no consume el código), `429 DEV-003` (límite de intentos) y `400 VAL-001` (datos del dispositivo).
+
 | Método | Ruta | Descripción | RF |
 |---|---|---|---|
 | `POST` | `/device/pair` | Canjea el código; devuelve tokens de dispositivo | RF-015, RF-016 |
-| `GET` | `/device/geofences` | Geocercas y ventanas vigentes con `configVersion` | RF-027 |
-| `POST` | `/device/events` | Lote de eventos (máx. 100) | RF-030, RF-032, RF-036, RF-040, RF-042 |
-| `POST` | `/device/locations` | Ubicación en respuesta a una solicitud | RF-044, RF-050 |
-| `POST` | `/device/heartbeat` | Batería, permisos y versión de configuración | RF-041, RF-043 |
-| `PUT` | `/device/push-token` | Registra o renueva el token FCM | |
+| `GET` | `/device/geofences` | Geocercas y ventanas vigentes con `configVersion` (v0.11: destinos vigilables asignados al menor con sus horarios y la versión del menor; `401 DEV-002` si el dispositivo está desvinculado) | RF-027 |
+| `POST` | `/device/events` | Lote de eventos (máx. 100). v0.12: responde `202` con `accepted`, `duplicates` y `rejected`; aplica `GEOFENCE_DWELL` y `GEOFENCE_EXIT` (§8.6); los demás tipos quedan `pending` hasta que exista su procesador | RF-030, RF-032, RF-036, RF-040, RF-042 |
+| `POST` | `/device/token/refresh` | v0.16: ruta pública; rota el token de refresco del dispositivo en su familia y devuelve un par nuevo con `no-store`; la reutilización revoca la familia (`401 AUT-003`) | RF-015 |
+| `POST` | `/device/locations` | Ubicación en respuesta a una solicitud (v0.16: `202`; cuerpo `locationRequestId` opcional, `latitude`, `longitude`, `accuracyMeters`, `capturedAt`, `isMock`; `400 VAL-001` si la coordenada es inválida) | RF-044, RF-050 |
+| `POST` | `/device/heartbeat` | Batería, permisos y versión de configuración (v0.11: cuerpo `locationPermission`, `isPreciseLocation`, `isBatteryOptimizationExempt`, `batteryLevel` y `appliedConfigVersion`; responde la `configVersion` vigente para que el dispositivo descargue si quedó atrás) | RF-041, RF-043 |
+| `PUT` | `/device/push-token/{token}` | Registra o renueva el token FCM del dispositivo (v0.16: `204`; `422 NTF-001` si es inválido) | RF-044 |
 
 **Ejemplo — lote de eventos**
 
@@ -1198,9 +1362,10 @@ Especificación completa en la [ETS §3.5](ETS-SafeRoute.md#35-protocolo-websock
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| `GET` | `/actuator/health/liveness` | Proceso vivo |
-| `GET` | `/actuator/health/readiness` | Dependencias disponibles |
-| `GET` | `/actuator/prometheus` | Métricas (red interna únicamente) |
+| `GET` | `/actuator/health/liveness` | Proceso vivo (red interna) |
+| `GET` | `/actuator/health/readiness` | Dependencias disponibles (red interna) |
+| `GET` | `/actuator/info` | Versión y fecha de build (red interna) |
+| `GET` | `/actuator/prometheus` | Métricas (red interna) |
 | `GET` | `/api/v1/version` | Versión, commit y ambiente |
 | `POST` | `/api/v1/crash-reports` | Reportes de fallos de ACRA, sin datos personales; autenticación opcional, límite de 10 por dispositivo e IP por hora ([ETS §3.6](ETS-SafeRoute.md#36-post-apiv1crash-reports--reportes-de-fallos)) |
 
@@ -1257,7 +1422,7 @@ sequenceDiagram
 | # | Regla | Si no se cumple |
 |---|---|---|
 | 1 | El dispositivo está vinculado y activo, y el destino está asignado al menor. | `ignored` (log `WARN` con `DEV-002` o `DST-001`). |
-| 2 | Corrección de reloj: si `occurredAt` > `receivedAt` + 2 min, se usa `receivedAt`. | Se corrige y continúa. |
+| 2 | Corrección de reloj: si `occurredAt` > `receivedAt` + 2 min, se usa `receivedAt`. El valor corregido se guarda en `effective_occurred_at`; `occurred_at` conserva lo que reportó el dispositivo para que los reintentos se dedupliquen. | Se corrige y continúa. |
 | 3 | Hay una sesión del menor para ese destino cuya ventana contiene `occurredAt`, en `awaiting` u `overdue`. | `present`: sin efecto. `away`: reingreso (§8.4). Sin sesión: solo historial. |
 | 4 | La ubicación no es simulada (`isMock = false`). | Se registra con `is_location_unverified` y la notificación lo indica. |
 | 5 | Precisión suficiente: `accuracyMeters` ≤ 150 m. | Confirmación con ubicación fresca (§8.3). |
@@ -1325,6 +1490,14 @@ sequenceDiagram
 ```
 
 La alerta de no llegada se emite como máximo a hora esperada + tolerancia + 2 minutos (CA-05).
+
+### 8.6 Implementación (v0.12)
+
+- `SafetyEventService.registerDeviceEvents` atiende `POST /device/events` (§7.8). Cada evento se guarda en `device_event` y se aplica en su propia transacción en la misma petición, con las reglas de §8.2; no se usa la tarea `process-device-event`. Un error vuelve al dispositivo, que reintenta, y el reintento se reconoce por su `eventId` en cualquier partición (RF-037), aunque llegue con otra hora. Los eventos con más de 7 días se rechazan (`VAL-001`): ya no pueden afectar una sesión y su partición mensual podría no existir.
+- `GEOFENCE_DWELL` decide con `SessionPositionEvaluator`: llegada desde `awaiting` (`ARRIVAL`) u `overdue` (`LATE_ARRIVAL`), reingreso desde `away` (`RETURN`), y con el menor ya presente, sin efecto (RF-031). `GEOFENCE_EXIT` llega ya confirmado por el dispositivo tras 3 minutos (§5.5): el servidor registra `DEPARTURE` si la sesión está en `present` y la lectura está fuera del radio más 50 m. Una transición que `WatchSessionStateMachine` no permite deja el evento `ignored`.
+- Deduplicación: la llegada (incluida la tardía) y la no llegada usan `{tipo}:{watchSessionId}`; la salida y el reingreso, que pueden repetirse, usan el `eventId` de origen. La inserción usa `ON CONFLICT (dedup_key) DO NOTHING`.
+- `SafetyEventService.handleArrivalDeadline` (tarea `arrival-deadline`) actúa solo con la sesión en `awaiting`. Antes de alertar comprueba la última lectura del menor: si tiene 5 minutos o menos, precisión ≤ 150 m y está dentro, registra la llegada (RF-035). Si no, la sesión pasa a `overdue` con `NO_ARRIVAL` y la última ubicación conocida.
+- Pendiente: la confirmación con ubicación fresca de §8.3 y la de §8.5 (`LOCATION_REQUEST` por FCM y `verification-timeout`). Hoy una lectura dudosa queda `ignored` y la no llegada usa solo la última lectura disponible. También están pendientes las notificaciones de §10 (el evento `SafetyEventRecorded` se publica sin consumidor) y el ciclo de verificación de §9.
 
 ---
 
@@ -1409,6 +1582,17 @@ Al recibir `LOCATION_REQUEST`:
 
 Los mensajes FCM de prioridad alta se entregan de inmediato incluso en Doze y permiten trabajo *expedited*. Android puede rebajar la prioridad de los mensajes de una app que no muestra notificaciones con ellos; las solicitudes de ubicación al menor se consideran legítimas por ser datos que disparan trabajo inmediato, y se monitorean con `saferoute.verification.outcome` por fabricante y modelo.
 
+### 9.6 Estado de implementación (v0.16)
+
+| Elemento | Implementación |
+|---|---|
+| Programación | `window-opened` llama a `VerificationService.scheduleFirstCycle`; tareas `verification-due`, `verification-timeout` y `departure-confirmation` en `VigilanceTasks`, con instancias `sesión:ciclo[:solicitud]` (`VerificationTaskIds`). |
+| Ciclo | `handleVerificationDue` reutiliza una lectura de menos de 5 min con precisión ≤ 150 m o crea un `location_request` y envía `LOCATION_REQUEST` después del commit; plazo de 5 min. |
+| Plazo vencido | `handleVerificationTimeout` marca `timed_out` con un `UPDATE` condicional; primer vencimiento reintenta a +10 min, el segundo alerta sin conexión (RF-041). |
+| Respuesta | `recordDeviceLocation` guarda `location_sample` y evalúa todas las sesiones abiertas del menor con `SessionPositionEvaluator` bajo el candado por menor; la salida sospechosa se confirma a los 3 min. |
+| Dispositivo | `LocationRequestWorker` (*expedited*, `ForegroundInfo` de tipo `location`, hasta 3 intentos de WorkManager) y `FusedLocationSource` (alta precisión, antigüedad ≤ 60 s, espera ≤ 25 s). El token FCM se registra con `DevicePushTokenWorker`. |
+| Pruebas | `VerificationServiceTest` (13), `VigilanceTasksTest`, E2E-VER-01, `ChildModeAndroidTest`, `ChildModeHttpTest`. |
+
 ### 9.5 Costo estimado
 
 | Concepto | Valor |
@@ -1450,15 +1634,15 @@ FCM es gratuito y no tiene límite de mensajes, pero es un servicio de Google. P
 
 | Tipo | Destinatario | Canal Android | Prioridad FCM | Texto construido en la app |
 |---|---|---|---|---|
-| `ARRIVAL` | Tutores | `arrivals` | Alta | **Sofía llegó a Escuela** · 07:21 |
-| `LATE_ARRIVAL` | Tutores | `alerts` | Alta | **Sofía llegó a Escuela** con retraso · 07:52 |
-| `DEPARTURE` | Tutores | `priority_alerts` | Alta | **Sofía salió de Escuela** · 11:04. Toca para ver su ubicación. |
-| `RETURN` | Tutores | `arrivals` | Alta | **Sofía regresó a Escuela** · 11:20 |
-| `NO_ARRIVAL` | Tutores | `priority_alerts` | Alta | **Sofía no ha llegado a Escuela** (esperada 07:30). |
-| `PERMISSION_REVOKED` | Tutores | `priority_alerts` | Alta | **SafeRoute no puede ver la ubicación de Sofía.** |
-| `DEVICE_OFFLINE` | Tutores | `alerts` | Alta | **El teléfono de Sofía no responde** desde las 10:15. |
-| `DEVICE_RECONNECTED` | Tutores | `device_status` | Normal | El teléfono de Sofía volvió a conectarse. |
-| `BATTERY_LOW` | Tutores | `device_status` | Normal | **Batería baja en el teléfono de Sofía** (14 %). |
+| `ARRIVAL` | Tutores | `INFO` | Alta | **Sofía llegó a Escuela** · 07:21 |
+| `LATE_ARRIVAL` | Tutores | `WARNING` | Alta | **Sofía llegó a Escuela** con retraso · 07:52 |
+| `DEPARTURE` | Tutores | `CRITICAL` | Alta | **Sofía salió de Escuela** · 11:04. Toca para ver su ubicación. |
+| `RETURN` | Tutores | `INFO` | Alta | **Sofía regresó a Escuela** · 11:20 |
+| `NO_ARRIVAL` | Tutores | `CRITICAL` | Alta | **Sofía no ha llegado a Escuela** (esperada 07:30). |
+| `PERMISSION_REVOKED` | Tutores | `CRITICAL` | Alta | **SafeRoute no puede ver la ubicación de Sofía.** |
+| `DEVICE_OFFLINE` | Tutores | `WARNING` | Alta | **El teléfono de Sofía no responde** desde las 10:15. |
+| `DEVICE_RECONNECTED` | Tutores | `INFO` | Normal | El teléfono de Sofía volvió a conectarse. |
+| `BATTERY_LOW` | Tutores | `INFO` | Normal | **Batería baja en el teléfono de Sofía** (el porcentaje se ve en el detalle). |
 | `LOCATION_QUERY` | Otros tutores | Solo bandeja | — | Jorge consultó la ubicación de Sofía · 13:42 |
 | `LOCATION_REQUEST` | Dispositivo del menor | Sin notificación visible | Alta | — |
 | `CONFIG_CHANGED` | Dispositivo del menor | Sin notificación visible | Normal | — |
@@ -1467,10 +1651,11 @@ FCM es gratuito y no tiene límite de mensajes, pero es un servicio de Google. P
 
 | Canal | Importancia | Comportamiento |
 |---|---|---|
-| `arrivals` | Por defecto | Sonido estándar |
-| `alerts` | Alta | Aviso emergente |
-| `priority_alerts` | Alta | Sonido propio; `setBypassDnd(true)`, efectivo si el tutor concede acceso a "No molestar" (RF-054) |
-| `device_status` | Baja | Sin sonido |
+| `CRITICAL` (`critical`) | Alta | Categoría alarma; `setBypassDnd(true)`, efectivo si el tutor concede acceso a "No molestar" (RF-054) |
+| `WARNING` (`warning`) | Alta | Aviso emergente |
+| `INFO` (`info`) | Por defecto | Sonido estándar |
+
+v0.13: los cuatro canales anteriores (`arrivals`, `alerts`, `priority_alerts`, `device_status`) se reemplazan por tres. El canal sale del tipo y de la prioridad que el servidor resolvió con las preferencias del tutor: un aviso marcado como prioritario va a `CRITICAL`; uno crítico al que el tutor quitó la prioridad baja a `WARNING` (QA-NTF-07). Sin nombres en la caché, la app muestra un título genérico por tipo y la hora (QA-NTF-02).
 
 La hora se formatea en la zona horaria del destino. La notificación lleva un `PendingIntent` al detalle del evento (`saferoute://events/{safetyEventId}`).
 
@@ -1522,6 +1707,8 @@ sequenceDiagram
 - `push-token-cleanup` invalida los tokens sin renovar en 60 días.
 - En el dispositivo del menor, un token invalidado sin reemplazo durante una ventana activa es señal de desinstalación y contribuye a `DEVICE_OFFLINE`.
 
+- v0.13: la app registra el token y su renovación con un `OneTimeWorkRequest` de WorkManager con red requerida y espera exponencial desde 30 s; los errores 401 y 422 no se reintentan. Los eventos se envían solo por token; la app se suscribe únicamente al topic `announcements`, para avisos del sistema sin datos de menores. Un topic por grupo se descartó: lo recibe cualquier app suscrita sin control del servidor, y un tutor revocado seguiría recibiendo avisos (RF-012).
+
 ### 10.6 Ejecución sin FCM
 
 El puerto `PushSender` tiene dos implementaciones, elegidas por la propiedad `saferoute.push.provider`:
@@ -1530,6 +1717,15 @@ El puerto `PushSender` tiene dos implementaciones, elegidas por la propiedad `sa
 |---|---|---|
 | `fcm` | `FcmPushSender` (Firebase Admin SDK) | QA, UAT, producción y desarrollo con proyecto Firebase propio |
 | `log` | `LogPushSender`: registra el mensaje y lo marca como enviado | Desarrollo sin credenciales de Firebase; los eventos se ven en el historial y la bandeja |
+
+### 10.7 Implementación (v0.13)
+
+- `NotificationService.notify` corre en la transacción del evento (`SafetyEventService`): una notificación por tutor activo del grupo con `NotificationRecipientPolicy`, `pending` o `skipped` según la preferencia del destino, la global o el valor por defecto del tipo, y una tarea `dispatch-notification` por cada pendiente. La inserción usa `ON CONFLICT` sobre `(safety_event_id, guardian_id)`.
+- `dispatch` envía a todos los tokens activos del tutor. Basta con que un teléfono acepte para marcarla `sent`: reintentarla duplicaría el aviso en los demás. `UNREGISTERED` invalida el token; `INVALID_ARGUMENT`, `SENDER_ID_MISMATCH` y `THIRD_PARTY_AUTH_ERROR` no se reintentan; `QUOTA_EXCEEDED`, `UNAVAILABLE` e `INTERNAL` se reintentan. Sin tokens, la notificación queda `failed` con `NO_TOKEN`, visible en la bandeja.
+- Mensaje de datos: `kind`, `type`, `notificationId`, `safetyEventId`, `childId`, `destinationId`, `occurredAt`, `priority` e `isLocationUnverified`; prioridad FCM alta para avisos `HIGH` o prioritarios por defecto; `collapse_key` `{childId}:{type}` y TTL de 1 hora. Una prueba de contrato comprueba que no lleva nombres, correos ni coordenadas.
+- Alertas del dispositivo: `PERMISSION_REVOKED` cuando el latido baja el permiso de "todo el tiempo" (con o sin ventana); `BATTERY_LOW` con batería < 15 % y una ventana abierta, una vez por sesión; `DEVICE_OFFLINE` desde la tarea `device-silence-check`, contando 30 min desde el último contacto o desde la apertura si fue antes, una vez por sesión; `DEVICE_RECONNECTED` con el siguiente latido o lote de eventos.
+- `saferoute.push.provider=fcm` sin `firebase-credentials-path` hace fallar el arranque: no se pierden avisos en silencio. Con `log` solo se registra el tipo de aviso.
+- Pendiente: los endpoints de preferencias (RF-053), el texto con el porcentaje de batería, la limpieza de tokens de 60 días (`push-token-cleanup`), el circuit breaker de Resilience4j y la validación en un dispositivo real del código Android.
 
 ---
 
@@ -1587,7 +1783,7 @@ La licencia ODbL exige atribución: el mapa muestra siempre "© OpenStreetMap co
 
 ### 11.5 Opción para desarrollo sin descargas pesadas
 
-En `development` se puede usar, con volumen mínimo y respetando sus políticas de uso, la instancia pública de Photon (`photon.komoot.io`) y las teselas raster de `tile.openstreetmap.org` con un `User-Agent` identificable. **Están prohibidas en QA, UAT y producción**: sus políticas no admiten uso de producción. Se controlan con `saferoute.geocoding.base-url` y la URL del estilo en la configuración de la app por *build variant*.
+En `dev` se puede usar, con volumen mínimo y respetando sus políticas de uso, la instancia pública de Photon (`photon.komoot.io`) y las teselas raster de `tile.openstreetmap.org` con un `User-Agent` identificable. **Están prohibidas en QA, UAT y producción**: sus políticas no admiten uso de producción. Se controlan con `saferoute.geocoding.base-url` y la URL del estilo en la configuración de la app por *build variant*.
 
 ---
 
@@ -1632,11 +1828,10 @@ Versiones exactas: se fijan al crear los proyectos (última estable con soporte)
 | PostgreSQL JDBC | Controlador | BSD-2-Clause |
 | HikariCP | Pool de conexiones | Apache 2.0 |
 | Flyway Community | Migraciones | Apache 2.0 |
-| db-scheduler + db-scheduler-spring-boot-starter | Tareas persistidas | Apache 2.0 |
-| MapStruct | Mapeo entidad ↔ dominio ↔ DTO | Apache 2.0 |
-| Nimbus JOSE + JWT | Firma de JWT | Apache 2.0 |
+| db-scheduler (librería base; el starter 17.0.0 no es compatible con Spring Boot 4) | Tareas persistidas | Apache 2.0 |
+| Nimbus JOSE + JWT | Firma de JWT y verificación del ID token de Google | Apache 2.0 |
+| ZXing core | Imagen QR del código de vinculación | Apache 2.0 |
 | BouncyCastle | Argon2id | MIT |
-| google-api-client | Verificación de ID token de Google | Apache 2.0 |
 | Firebase Admin SDK for Java | FCM HTTP v1 | Apache 2.0 |
 | Resilience4j | Reintentos y circuit breaker | Apache 2.0 |
 | Bucket4j (+ módulo PostgreSQL) | Límite de peticiones | Apache 2.0 |
@@ -1644,8 +1839,7 @@ Versiones exactas: se fijan al crear los proyectos (última estable con soporte)
 | springdoc-openapi | OpenAPI y Swagger UI | Apache 2.0 |
 | Micrometer + registry Prometheus | Métricas | Apache 2.0 |
 | Logback | Logging | EPL 1.0 / LGPL 2.1 |
-| logstash-logback-encoder | Logs JSON | Apache 2.0 |
-| JUnit 5 | Pruebas | EPL 2.0 |
+| JUnit Jupiter 6 (gestionado por Spring Boot) | Pruebas | EPL 2.0 |
 | Mockito | Dobles de prueba | MIT |
 | AssertJ | Aserciones | Apache 2.0 |
 | ArchUnit | Reglas de arquitectura | Apache 2.0 |
@@ -1719,6 +1913,7 @@ Para el reporte de fallos (RNF-FIA-05) se usa ACRA, que envía los informes a un
 | Lenguaje | Eclipse Temurin (OpenJDK) | GPLv2 + CPE | Permitida | La excepción de enlace permite distribuir aplicaciones sin efecto copyleft. |
 | Backend | Spring Boot y ecosistema | Apache 2.0 | Permitida | Conservar avisos `NOTICE` en las imágenes. |
 | Backend | Hibernate ORM 7 | Apache 2.0 | Permitida | — |
+| Backend | ZXing core (QR) | Apache 2.0 | Permitida | — |
 | Backend | Logback | EPL 1.0 / LGPL 2.1 | Permitida | Uso como librería sin modificar. |
 | Base de datos | PostgreSQL | PostgreSQL License | Permitida | — |
 | Tareas | db-scheduler | Apache 2.0 | Permitida | — |
@@ -1786,30 +1981,30 @@ Opcional: proyecto Firebase gratuito (plan Spark) para recibir push reales en el
 ### 15.2 Servicios del ambiente local
 
 ```yaml
-# deploy/local/compose.yaml (extracto)
+# infrastructure/local/docker-compose.yml (extracto)
 services:
   postgres:
     image: postgres:18
     environment:
       POSTGRES_DB: saferoute
       POSTGRES_USER: saferoute
-      POSTGRES_PASSWORD: saferoute-local   # solo para desarrollo local
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definir en infrastructure/local/.env}
     ports: ["5432:5432"]
     volumes: [pgdata:/var/lib/postgresql]
 
   api:
-    build: ../../backend/saferoute-api
+    build: { context: ../../backend, args: { MODULE: saferoute-api } }
     environment:
-      SPRING_PROFILES_ACTIVE: development
+      SPRING_PROFILES_ACTIVE: dev
       SAFEROUTE_PUSH_PROVIDER: ${SAFEROUTE_PUSH_PROVIDER:-log}
       SAFEROUTE_GEOCODING_BASE_URL: http://photon:2322
     ports: ["8080:8080"]
     depends_on: [postgres]
 
   worker:
-    build: ../../backend/saferoute-worker
+    build: { context: ../../backend, args: { MODULE: saferoute-worker } }
     environment:
-      SPRING_PROFILES_ACTIVE: development
+      SPRING_PROFILES_ACTIVE: dev
       SAFEROUTE_PUSH_PROVIDER: ${SAFEROUTE_PUSH_PROVIDER:-log}
     depends_on: [postgres]
 
@@ -1845,11 +2040,11 @@ Las versiones de imagen se fijan por etiqueta exacta en el archivo real. Las cre
 ### 15.3 Pasos
 
 1. **Clonar** el repositorio.
-2. **Datos de mapas (una vez):** ejecutar `deploy/local/scripts/fetch-map-data.sh`, que descarga con `pmtiles extract` el extracto de la Ciudad de México, las fuentes y los sprites en `deploy/local/data/`. Opcional: `fetch-photon-index.sh` para el índice de Photon.
-3. **Arrancar el backend:** `docker compose -f deploy/local/compose.yaml up -d` (o `--profile geo --profile observability` para los servicios opcionales). Flyway crea el esquema al arrancar el API.
-4. **Datos de prueba:** `deploy/local/scripts/seed.sh` crea un tutor (`tutor@saferoute.local` / contraseña de desarrollo), un menor, un destino "Escuela de prueba" con ventana desde la hora actual y un código de vinculación impreso en consola.
+2. **Datos de mapas (una vez):** ejecutar `infrastructure/local/scripts/fetch-map-data.sh`, que descarga con `pmtiles extract` el extracto de la Ciudad de México, las fuentes y los sprites en `infrastructure/local/data/`. Opcional: `fetch-photon-index.sh` para el índice de Photon.
+3. **Arrancar el backend:** `docker compose -f infrastructure/local/docker-compose.yml up -d --build` (o `--profile geo --profile observability` para los servicios opcionales). Flyway crea el esquema al arrancar el API.
+4. **Datos de prueba:** `infrastructure/local/scripts/seed.sh` crea un tutor (`tutor@saferoute.local` / contraseña de desarrollo), un menor, un destino "Escuela de prueba" con ventana desde la hora actual y un código de vinculación impreso en consola.
 5. **App:** abrir `android/` en Android Studio y ejecutar la variante `localDebug` en un emulador con Google Play. Esta variante apunta a `http://10.0.2.2:8080` y a `http://10.0.2.2:3000` para teselas, y permite tráfico sin TLS solo en esa variante (`network_security_config`).
-6. **Push real (opcional):** colocar `google-services.json` del proyecto Firebase de desarrollo en `android/app/src/localDebug/` y la cuenta de servicio en `deploy/local/secrets/firebase.json`, y arrancar con `SAFEROUTE_PUSH_PROVIDER=fcm`.
+6. **Push real (opcional):** colocar `google-services.json` del proyecto Firebase de desarrollo en `android/app/src/localDebug/` y la cuenta de servicio en `infrastructure/local/secrets/firebase.json`, y arrancar con `SAFEROUTE_PUSH_PROVIDER=fcm`.
 7. **Correo:** los correos de verificación y recuperación se ven en Mailpit (`http://localhost:8025`).
 8. **Documentación de API:** Swagger UI en `http://localhost:8080/swagger-ui.html`.
 
@@ -1857,19 +2052,19 @@ Las versiones de imagen se fijan por etiqueta exacta en el archivo real. Las cre
 
 ### 15.4 Escenarios reproducibles
 
-Los escenarios usan ubicación simulada del emulador (`adb emu geo fix <lon> <lat>` o rutas GPX desde los controles extendidos) y se automatizan en `deploy/local/scenarios/`:
+Los escenarios usan ubicación simulada del emulador (`adb emu geo fix <lon> <lat>` o rutas GPX desde los controles extendidos) y se automatizan en `infrastructure/local/scenarios/`:
 
 | Escenario | Pasos | Resultado esperado |
 |---|---|---|
 | Llegada | Vincular el emulador como menor; ubicar fuera del destino; mover al centro del destino y esperar 60–90 s. | `ARRIVAL` en el historial; push o registro en el log del Worker. |
 | Salida | Tras la llegada, mover a 300 m del borde y esperar 3–4 min. | `DEPARTURE`. |
-| Salida no reportada (RF-044) | Tras la llegada, desactivar las geocercas con la opción de depuración "Desactivar geocercas" y mover fuera. | `DEPARTURE` en el siguiente ciclo de verificación + 3 min. Para acelerar, el perfil `development` admite `saferoute.verification.interval=PT2M`. |
+| Salida no reportada (RF-044) | Tras la llegada, desactivar las geocercas con la opción de depuración "Desactivar geocercas" y mover fuera. | `DEPARTURE` en el siguiente ciclo de verificación + 3 min. Para acelerar, el perfil `dev` admite `saferoute.verification.interval=PT2M`. |
 | No llegada | Destino con hora esperada = ahora + 2 min y tolerancia mínima; mantener fuera. | `NO_ARRIVAL` al vencer el plazo + 2 min. |
-| Sin conexión | Tras la llegada, activar el modo avión del emulador. | `DEVICE_OFFLINE` a los 30 min (o al intervalo reducido en `development`). |
+| Sin conexión | Tras la llegada, activar el modo avión del emulador. | `DEVICE_OFFLINE` a los 30 min (o al intervalo reducido en `dev`). |
 | Permiso revocado | Cambiar el permiso de ubicación a "Solo mientras se usa la app". | `PERMISSION_REVOKED`. |
 | Evento diferido | Activar modo avión, entrar al destino, esperar, desactivar modo avión. | `ARRIVAL` con la hora real de entrada. |
 
-Los intervalos (verificación, tolerancia mínima, sin conexión) son configurables solo en el perfil `development`, para que las pruebas locales no tarden 20 o 30 minutos; en los demás perfiles se fijan los valores del PRD.
+Los intervalos (verificación, tolerancia mínima, sin conexión) son configurables solo en el perfil `dev`, para que las pruebas locales no tarden 20 o 30 minutos; en los demás perfiles se fijan los valores del PRD.
 
 ### 15.5 Pruebas automatizadas en local
 
@@ -1925,13 +2120,13 @@ Nunca se mezclan idiomas en un identificador.
 - Convenciones de §6.1.
 - Toda modificación de esquema por migración Flyway, revisada en el PR; nunca cambios manuales en ambientes.
 - Restricciones `CHECK` para las invariantes del dato.
-- Sin reglas de negocio en funciones o *triggers*.
+- Sin reglas de negocio en funciones o *triggers*. Las únicas funciones son técnicas: `set_updated_at` (campo de control) y `prevent_audit_log_mutation` (solo inserción de `audit_log`), en `V4__audit.sql`.
 
 ### 16.6 Pruebas
 
 | Nivel | Alcance | Herramienta |
 |---|---|---|
-| Unitarias backend | `GeofenceEvaluator`, `ScheduleWindow`, `WatchSessionStateMachine`, servicios, validadores, catálogo | JUnit 5, Mockito, AssertJ |
+| Unitarias backend | `GeofenceEvaluator`, `ScheduleWindow`, `WatchSessionStateMachine`, servicios, validadores, catálogo | JUnit Jupiter 6, Mockito, AssertJ |
 | Arquitectura | Dependencias entre módulos y paquetes | ArchUnit |
 | Integración backend | Repositorios, tareas db-scheduler, migraciones | Testcontainers |
 | Unitarias Android | View models, repositorios, `NotificationRenderer`, lógica de geocercas con `GeofencingClient` simulado | JUnit 4, Mockito, Robolectric |
@@ -1949,7 +2144,7 @@ Reglas:
 
 ### 16.7 Seguridad
 
-- Ningún secreto en el repositorio: en local, archivos en `deploy/local/secrets/` excluidos por `.gitignore` y plantillas `.example`; en servidores, OpenBao.
+- Ningún secreto en el repositorio: en local, archivos en `infrastructure/local/secrets/` excluidos por `.gitignore` y plantillas `.example`; en servidores, OpenBao.
 - Validación de toda entrada en el borde (Bean Validation) y autorización por operación en el servidor (§4.8).
 - *Certificate pinning* en las variantes de QA, UAT y producción (RNF-SEG-01), con pin actual y de respaldo, también para el WebSocket (`wss://`); desactivado en `localDebug`.
 - Cifrado en reposo (RNF-SEG-02) sin servicios de pago: volumen de datos de PostgreSQL con LUKS2 (AES-256-XTS) y respaldos de pgBackRest cifrados con `aes-256-cbc`.
@@ -1961,6 +2156,20 @@ Reglas:
 - Ramas, tipos de cambio, formato de commit con scope del requisito, Pull Requests con labels y Definition of Done según `ryndem-process`.
 - SemVer derivado de los commits; la app publica `versionName` SemVer y `versionCode` incremental.
 - Pipeline de CI con herramientas libres (p. ej., Gitea Actions o Jenkins, ambos MIT, o el CI incluido en la plataforma de repositorios de Ryndem): compilación, Spotless, Checkstyle, pruebas, cobertura, ArchUnit, SBOM, verificación de licencias, Dependency-Check y build del APK.
+
+### 16.9 Release de la app (v0.18)
+
+El procedimiento completo está en la [guía de despliegue](../release/DEPLOYMENT_GUIDE.md). Las decisiones de diseño:
+
+| Tema | Decisión |
+|---|---|
+| Versión | `saferoute.versionName` (SemVer) en `android/gradle.properties`; `versionCode` = mayor·10000 + menor·100 + parche. La 1.0.0 es el código 10000. |
+| Firma | La llave de subida vive fuera del repositorio: `keystore.properties` indicado con `-Psaferoute.keystoreProperties` o variables `SAFEROUTE_UPLOAD_*` en la CI. Firma v3 (minSdk 29). Se recomienda Play App Signing. |
+| R8 | Modo completo con `shrinkResources`, sin depuración. Se conservan los DTO (`*Dto`, `*Dtos$*`) que Moshi usa por reflexión y las firmas genéricas, y se eliminan `Log.v`, `Log.d` y `Log.i`. Cada versión archiva su `mapping.txt`. |
+| Ambientes | Las URL de qa, uat y prod llegan como propiedades. `verifyReleaseUrls` impide un release con URL de ejemplo o HTTP. HTTP solo se permite hacia `10.0.2.2` en la variante `local`. |
+| Artefactos | AAB para Google Play y APK para instalación directa en el piloto. |
+| Dependencias | MapLibre y ACRA salen de la app hasta que se usen: el APK pasa de 55 MB a 4.9 MB. |
+| Compatibilidad | Pruebas JVM con Robolectric en SDK 34, 35 y 36 (`-ProbolectricSdk`, verificado por `RobolectricSdkTest`). Espresso y prueba de humo del release en el emulador API 37. Revisión de los cambios de comportamiento de Android 14 a 17 en la guía, §6.4. |
 
 ---
 
@@ -1977,7 +2186,7 @@ Reglas:
 | F-07 No llegada | §8.5 |
 | F-08 Estado del dispositivo | §5.5, §9.3, §10.5 |
 | F-09 Ubicación bajo demanda | §7.7, §9.4 |
-| F-10 Historial | §6.3, §7.7 |
+| F-10 Historial y resumen del grupo (RF-052, RF-055) | §5.4, §6.3, §7.7 |
 | F-11 Preferencias | §10.2, §10.4 |
 | F-12 Privacidad | §4.7 (`data-erasure`, `data-export`), §4.12, §7.9, ADR-010 |
 | F-13 Estado en tiempo real | §4.13, §5.2 (`RealtimeClient`) |

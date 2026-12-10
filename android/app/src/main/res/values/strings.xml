@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SafeRoute</string>
+
+    <!-- Navegación -->
+    <string name="nav_dashboard">Inicio</string>
+    <string name="nav_history">Historial</string>
+    <string name="action_refresh">Actualizar</string>
+    <string name="action_retry">Reintentar</string>
+
+    <!-- Errores de carga -->
+    <string name="error_offline">Sin conexión. Revisa tu red e inténtalo de nuevo.</string>
+    <string name="error_session">Tu sesión terminó. Vuelve a iniciar sesión.</string>
+    <string name="error_not_available">Esta información ya no está disponible para ti.</string>
+    <string name="error_invalid_request">No se pudo aplicar el filtro. Revisa los valores.</string>
+    <string name="error_server">El servicio no está disponible. Inténtalo más tarde.</string>
+
+    <!-- Inicio (RF-043, RF-055) -->
+    <string name="dashboard_no_group">Crea o únete a un grupo familiar para ver la actividad.</string>
+    <string name="dashboard_no_children">Aún no hay menores en el grupo.</string>
+    <string name="dashboard_today_total">Hoy: %1$d eventos</string>
+    <string name="dashboard_children">Menores</string>
+    <string name="dashboard_cached">Sin conexión. Datos de hace %1$d min.</string>
+    <string name="dashboard_next_window">Próxima ventana: %1$s</string>
+    <string name="dashboard_no_next_window">Sin ventanas programadas</string>
+    <string name="count_arrivals">Llegadas</string>
+    <string name="count_departures">Salidas</string>
+    <string name="count_no_arrivals">Sin llegada</string>
+    <string name="count_re_entries">Regresos</string>
+    <string name="child_state_offline">Sin conexión con el dispositivo</string>
+    <string name="child_state_overdue">No ha llegado</string>
+    <string name="child_state_away">Salió del destino</string>
+    <string name="child_state_on_the_way">En camino</string>
+    <string name="child_state_at_destination">En el destino</string>
+    <string name="child_state_no_window">Sin vigilancia en este momento</string>
+    <string name="child_state_unknown">Estado no disponible</string>
+    <string name="device_not_linked">Sin dispositivo vinculado</string>
+    <string name="device_ok">Dispositivo en orden</string>
+    <string name="device_ok_battery">Dispositivo en orden · batería %1$d %%</string>
+    <string name="device_permission_missing">Falta el permiso de ubicación «Permitir siempre»</string>
+    <string name="device_imprecise">La ubicación precisa está desactivada</string>
+    <string name="device_battery_optimized">La optimización de batería puede retrasar los avisos</string>
+    <string name="device_battery_low">Batería baja</string>
+    <string name="statistics_title">Estadísticas</string>
+    <string name="period_day">Día</string>
+    <string name="period_week">Semana</string>
+    <string name="period_month">Mes</string>
+    <string name="statistics_week_of">Semana del %1$s</string>
+    <string name="statistics_partial">Parcial</string>
+    <string name="statistics_available_from">Se conservan 30 días: datos desde el %1$s.</string>
+    <string name="statistics_breakdown">Llegadas %1$d · Salidas %2$d · Sin llegada %3$d · Regresos %4$d</string>
+
+    <!-- Historial (RF-052) -->
+    <string name="filter_arrivals">Llegadas</string>
+    <string name="filter_departures">Salidas</string>
+    <string name="filter_no_arrivals">Sin llegada</string>
+    <string name="filter_re_entries">Regresos</string>
+    <string name="filter_device">Dispositivo</string>
+    <string name="filter_location_queries">Consultas de ubicación</string>
+    <string name="history_filter_child">Menor</string>
+    <string name="history_filter_destination">Destino</string>
+    <string name="history_all_children">Todos los menores</string>
+    <string name="history_all_destinations">Todos los destinos</string>
+    <string name="history_last_30_days">Últimos 30 días</string>
+    <string name="history_dates_range">%1$s – %2$s</string>
+    <string name="history_pick_dates">Elige los días</string>
+    <string name="history_sort_newest">Recientes primero</string>
+    <string name="history_sort_oldest">Antiguos primero</string>
+    <string name="history_clear_filters">Quitar filtros</string>
+    <string name="history_empty">No hay eventos en los últimos 30 días.</string>
+    <string name="history_empty_filtered">No hay eventos con estos filtros.</string>
+    <string name="history_cached">Sin conexión. Se muestran los eventos guardados en el teléfono.</string>
+    <string name="history_range_truncated">Solo se conservan 30 días; se muestran desde entonces.</string>
+    <string name="history_unknown_child">Menor</string>
+    <string name="history_child_at">%1$s · %2$s</string>
+    <string name="history_location_unverified">Ubicación sin verificar</string>
+    <string name="event_arrival">Llegada</string>
+    <string name="event_late_arrival">Llegada con retraso</string>
+    <string name="event_departure">Salida</string>
+    <string name="event_return">Regreso al destino</string>
+    <string name="event_no_arrival">No llegó a tiempo</string>
+    <string name="event_permission_revoked">Permiso de ubicación retirado</string>
+    <string name="event_device_offline">Dispositivo sin conexión</string>
+    <string name="event_device_reconnected">Dispositivo reconectado</string>
+    <string name="event_battery_low">Batería baja</string>
+    <string name="event_location_query">Consulta de ubicación</string>
+    <string name="event_unknown">Evento</string>
+    <!-- Navegación (Fase 1) -->
+    <string name="nav_children">Menores</string>
+    <string name="nav_destinations">Destinos</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_close">Cerrar</string>
+
+    <!-- Validación de formularios -->
+    <string name="field_required">Obligatorio</string>
+    <string name="field_email_invalid">Escribe un correo válido</string>
+    <string name="field_password_rule">Al menos 8 caracteres con letras y números</string>
+    <string name="field_name_invalid">Escribe un nombre de hasta 50 caracteres</string>
+    <string name="field_accept_notice">Debes aceptar el aviso de privacidad</string>
+    <string name="field_birth_year_invalid">Año entre 2000 y el actual, o vacío</string>
+    <string name="field_out_of_range">Valor fuera de rango</string>
+    <string name="field_invalid_format">Formato inválido (usa HH:mm o números)</string>
+    <string name="field_outside_window">Debe estar dentro de la ventana</string>
+
+    <!-- Errores del catálogo -->
+    <string name="error_credentials">Correo o contraseña incorrectos.</string>
+    <string name="error_email_not_verified">Verifica tu correo para continuar.</string>
+    <string name="error_email_taken">Ese correo ya tiene una cuenta.</string>
+    <string name="error_too_many_attempts">Demasiados intentos. Espera unos minutos.</string>
+    <string name="error_reauthenticate">Vuelve a escribir tu contraseña para confirmar.</string>
+    <string name="error_consent_required">Acepta la versión vigente del aviso de privacidad.</string>
+    <string name="error_owner_only">Solo el tutor principal puede hacerlo.</string>
+    <string name="error_pairing_code">El código de vinculación no es válido o venció.</string>
+    <string name="error_destination_limit">Ese menor ya tiene 10 destinos activos.</string>
+    <string name="error_expected_outside_window">La hora esperada debe estar dentro de la ventana.</string>
+
+    <!-- Cuenta (RF-001 a RF-006) -->
+    <string name="auth_login_title">Inicia sesión</string>
+    <string name="auth_register_title">Crea tu cuenta</string>
+    <string name="auth_login">Iniciar sesión</string>
+    <string name="auth_register">Crear cuenta</string>
+    <string name="auth_no_account">¿No tienes cuenta? Regístrate</string>
+    <string name="auth_have_account">Ya tengo cuenta</string>
+    <string name="auth_forgot">Olvidé mi contraseña</string>
+    <string name="auth_name">Tu nombre</string>
+    <string name="auth_email">Correo electrónico</string>
+    <string name="auth_password">Contraseña</string>
+    <string name="auth_accept_notice">Acepto el aviso de privacidad (versión %1$s)</string>
+    <string name="auth_accept_notice_loading">Acepto el aviso de privacidad</string>
+    <string name="auth_read_notice">Leer el aviso de privacidad</string>
+    <string name="auth_reset_sent">Si el correo tiene cuenta, te enviamos un enlace para restablecer la contraseña.</string>
+    <string name="consent_title">Aviso de privacidad</string>
+    <string name="consent_version">Versión %1$s</string>
+    <string name="consent_body">SafeRoute usa la ubicación de tus menores solo para avisarte de llegadas y salidas de los destinos que registres. Se conserva 30 días y nunca se comparte con terceros. Para continuar, acepta la versión vigente del aviso.</string>
+    <string name="consent_accept">Acepto</string>
+
+    <!-- Grupo familiar (RF-010 a RF-013) -->
+    <string name="family_title">Grupo familiar</string>
+    <string name="family_pick_group">Elige un grupo familiar</string>
+    <string name="family_no_groups">No perteneces a ningún grupo familiar.</string>
+    <string name="family_switch_group">Cambiar de grupo</string>
+    <string name="family_invite">Invitar a un tutor</string>
+    <string name="family_invite_text">Únete a mi grupo familiar en SafeRoute: %1$s (vence en 7 días)</string>
+    <string name="family_revoke">Revocar acceso</string>
+    <string name="family_role_owner">Tutor principal</string>
+    <string name="family_role_member">Tutor</string>
+    <plurals name="family_members">
+        <item quantity="one">%1$d tutor</item>
+        <item quantity="other">%1$d tutores</item>
+    </plurals>
+
+    <!-- Menores (RF-014 a RF-019) -->
+    <string name="children_title">Menores</string>
+    <string name="children_add">Agregar menor</string>
+    <string name="children_edit">Editar menor</string>
+    <string name="children_name">Nombre</string>
+    <string name="children_birth_year">Año de nacimiento (opcional)</string>
+    <string name="children_born">Nacido en %1$d</string>
+    <string name="children_paired">Dispositivo vinculado</string>
+    <string name="children_not_paired">Sin dispositivo</string>
+    <string name="children_pair">Código de vinculación</string>
+    <string name="children_unpair">Desvincular</string>
+    <string name="children_empty">Agrega a tus menores para vincular su teléfono.</string>
+    <string name="children_delete_title">¿Eliminar a %1$s?</string>
+    <string name="children_delete_message">Se borran su perfil, destinos asignados e historial en un plazo máximo de 30 días.</string>
+    <string name="children_pairing_title">Vincular el teléfono de %1$s</string>
+    <string name="children_pairing_expires">Vence a las %1$s</string>
+    <string name="children_pairing_qr">Código QR de vinculación</string>
+    <string name="children_pairing_help">En el teléfono del menor, abre SafeRoute, elige «Modo menor» y escanea el QR o escribe el código.</string>
+
+    <!-- Destinos (RF-020 a RF-028) -->
+    <string name="destinations_title">Destinos</string>
+    <string name="destinations_add">Agregar destino</string>
+    <string name="destinations_pause">Pausar</string>
+    <string name="destinations_resume">Reanudar</string>
+    <string name="destinations_paused">Pausado</string>
+    <string name="destinations_pending_sync">Pendiente de sincronizar</string>
+    <string name="destinations_empty">Registra la escuela u otros destinos para recibir avisos.</string>
+    <string name="destinations_delete_title">¿Eliminar «%1$s»?</string>
+    <string name="destination_editor_title">Destino</string>
+    <string name="destination_name">Nombre</string>
+    <string name="destination_address">Dirección (opcional)</string>
+    <string name="destination_latitude">Latitud</string>
+    <string name="destination_longitude">Longitud</string>
+    <string name="destination_radius">Radio: %1$d m</string>
+    <string name="destination_radius_label">Radio de la geocerca</string>
+    <string name="destination_children">Menores</string>
+    <string name="destination_children_required">Elige al menos un menor</string>
+    <string name="destination_days">Días</string>
+    <string name="destination_days_required">Elige al menos un día</string>
+    <string name="destination_window_start">Inicio de la ventana (HH:mm)</string>
+    <string name="destination_window_end">Fin de la ventana (HH:mm)</string>
+    <string name="destination_expected">Hora esperada de llegada (opcional)</string>
+    <string name="destination_tolerance">Tolerancia en minutos (5 a 60)</string>
+    <string name="destination_time_zone">Zona horaria: %1$s</string>
+
+    <!-- Ajustes (RF-006, RF-053, RF-054) -->
+    <string name="settings_rename">Cambiar nombre</string>
+    <string name="settings_resend_verification">Reenviar verificación</string>
+    <string name="settings_verification_sent">Te enviamos un nuevo correo de verificación.</string>
+    <string name="settings_email_verified">Correo verificado</string>
+    <string name="settings_email_unverified">Correo sin verificar: verifícalo para agregar menores</string>
+    <string name="settings_notifications">Avisos</string>
+    <string name="settings_enabled">Activo</string>
+    <string name="settings_priority">Prioritario</string>
+    <string name="settings_sign_out">Cerrar sesión</string>
+    <string name="settings_delete_account">Eliminar mi cuenta</string>
+    <string name="settings_delete_title">Eliminar la cuenta</string>
+    <string name="settings_delete_message">Se borrarán tus datos en un plazo máximo de 30 días. Escribe tu contraseña para confirmar.</string>
+
+    <!-- Modo menor (RF-015 a RF-018, RF-044) -->
+    <string name="child_mode_entry">Este es el teléfono del menor</string>
+    <string name="child_pair_title">Vincular este teléfono</string>
+    <string name="child_pair_help">Pide a tu mamá, papá o tutor el código de vinculación de la app SafeRoute. Vence a los 15 minutos.</string>
+    <string name="child_pair_code">Código de 6 caracteres</string>
+    <string name="child_pair_action">Vincular</string>
+    <string name="child_pair_back">Volver</string>
+    <string name="child_pair_code_invalid">El código tiene 6 caracteres</string>
+    <string name="child_scan_qr">Escanear el código QR</string>
+    <string name="child_scan_prompt">Apunta al código QR que muestra el teléfono del tutor</string>
+    <string name="child_notice_title">Tu ubicación se está usando</string>
+    <string name="child_notice_text">SafeRoute usa la ubicación de %1$s solo para avisar a sus tutores cuando llega o sale de los lugares que registraron (escuela, casa, actividades). No guarda recorridos y los datos se borran a los 30 días.</string>
+    <string name="child_guide_title">Permisos para que los avisos funcionen</string>
+    <string name="child_progress">%1$d de 4 listos</string>
+    <string name="child_guide_complete">Todo listo: los avisos funcionarán aunque no abras la app.</string>
+    <string name="child_hint_location">Primero permite la ubicación y activa «Ubicación precisa».</string>
+    <string name="child_hint_background">Ahora elige «Permitir todo el tiempo»: sin esto, los avisos solo funcionan con la app abierta.</string>
+    <string name="child_hint_notifications">Permite las notificaciones para ver el aviso de uso de la ubicación.</string>
+    <string name="child_hint_battery">Excluye SafeRoute de la optimización de batería para que el teléfono no detenga los avisos.</string>
+    <string name="child_step_location">Ubicación precisa</string>
+    <string name="child_step_background">Ubicación todo el tiempo</string>
+    <string name="child_step_notifications">Notificaciones</string>
+    <string name="child_step_battery">Sin optimización de batería</string>
+    <string name="child_step_grant">Permitir</string>
+    <string name="child_step_done">Listo</string>
+    <string name="child_step_pending">Pendiente</string>
+    <string name="child_send_status">Enviar estado ahora</string>
+    <string name="child_status_sent">Estado enviado a tus tutores.</string>
+    <string name="child_never_sent">Aún no se ha enviado el estado.</string>
+    <string name="child_last_sent">Último estado enviado a las %1$s</string>
+    <string name="child_locating">Obteniendo la ubicación para tus tutores</string>
+
+    <!-- Navegación y deep links (SDD §5.3). -->
+    <string name="action_continue">Continuar</string>
+    <string name="child_pairing_title">Vincular el teléfono del menor</string>
+    <string name="error_link_invalid">El enlace ya se usó o venció. Solicita uno nuevo.</string>
+    <string name="error_invitation_expired">La invitación venció. Pide al tutor principal un enlace nuevo.</string>
+    <string name="invitation_accepted">Te uniste al grupo familiar.</string>
+
+    <!-- Inicio de sesión con Google (RF-002). -->
+    <string name="auth_google">Continuar con Google</string>
+    <string name="auth_google_needs_notice">Para crear tu cuenta con Google acepta el aviso de privacidad y vuelve a intentarlo.</string>
+    <string name="auth_google_failed">No se pudo iniciar sesión con Google. Inténtalo de nuevo.</string>
+
+    <!-- Enlaces del correo (RF-003, RF-004). -->
+    <string name="link_verify_title">Verificación del correo</string>
+    <string name="link_email_verified">Tu correo quedó verificado.</string>
+    <string name="link_reset_title">Nueva contraseña</string>
+    <string name="link_new_password">Nueva contraseña</string>
+    <string name="link_reset_action">Guardar contraseña</string>
+    <string name="link_password_changed">Contraseña actualizada. Inicia sesión con la nueva; cerramos las demás sesiones.</string>
+
+    <!-- Grupo familiar (RF-010). -->
+    <string name="family_title_named">Grupo familiar: %1$s</string>
+    <string name="family_rename">Nombre del grupo</string>
+    <string name="family_rename_hint">%1$s. Toca para cambiar el nombre.</string>
+
+    <!-- Eventos: bandeja de avisos (RF-038 a RF-040). -->
+    <string name="inbox_title">Eventos</string>
+    <plurals name="inbox_title_unread">
+        <item quantity="one">Eventos (%1$d sin leer)</item>
+        <item quantity="many">Eventos (%1$d sin leer)</item>
+        <item quantity="other">Eventos (%1$d sin leer)</item>
+    </plurals>
+    <string name="inbox_open">Eventos</string>
+    <string name="inbox_load_more">Ver más</string>
+    <string name="inbox_empty">Todavía no hay avisos.</string>
+    <string name="inbox_priority">Prioritario</string>
+    <string name="inbox_entry_unread">Sin leer. %1$s. %2$s. %3$s</string>
+    <string name="inbox_entry_read">%1$s. %2$s. %3$s</string>
+</resources>
