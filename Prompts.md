@@ -766,3 +766,21 @@ RELEASE_NOTES.md
 DEPLOYMENT_GUIDE.md
 
 Resultado: Proyecto listo para distribución.
+
+# Prompt 26
+### Generación de documento CLAUDE.md
+
+Actúa como un ingeniero de software senior y arquitecto de sistemas. Voy a crear el archivo `CLAUDE.md` en la raíz del repositorio de SafeRoute (`darvysoriano/saferoute-app`).
+
+Lee únicamente los documentos vigentes de `docs/` (PRD, SDD, especificación técnica, estándares de desarrollo y `docs/analysis/TRAZABILIDAD.md`) y NO uses información obsoleta del README anterior (ignora Flutter, React Native, Node/Express, Firestore o MongoDB).
+
+Genera un borrador de `CLAUDE.md` en español que incluya estas secciones exactas:
+1. **Resumen del producto y alcance MVP**: enfocado en un tutor, un menor, un destino (radio y ventana horaria) y alertas de llegada, salida y (si aplica) no llegada, respetando los principios de "eventos, no vigilancia" y "pocas alertas, pero confiables".
+2. **Stack tecnológico oficial**: Android nativo en Java con vistas XML, backend en Spring Boot, base de datos PostgreSQL (incluyendo uso de PostgreSQL como cola de tareas y migraciones con Flyway), FCM y geocercas en dispositivo.
+3. **Arquitectura y convenciones**: monolito modular con arquitectura hexagonal en backend, estructura de módulos Android, reglas de nomenclatura, manejo de errores y restricciones de licencias sin costo.
+4. **Fuentes de verdad**: rutas exactas de documentación, modelo de datos único, contrato OpenAPI y matriz de trazabilidad; indica qué hacer si hay discrepancias entre archivos.
+5. **Flujo de trabajo con tickets y pruebas**: cómo abordar cada ticket del MVP, cómo simular eventos de geocerca/ubicación para pruebas sin salir a la calle y qué tests unitarios/de integración ejecutar antes de dar una tarea por cerrada.
+
+Sé directo, imperativo ("Usa...", "Evita...", "Verifica...") y evita párrafos largos de relleno. Si falta algún dato en los documentos, marca `[PENDIENTE DE CONFIRMAR]` en vez de inventarlo.
+
+Resultado: generación del documento CLAUDE.md, a apartir de la primera revisión relaizada al proyecto en la entrega 1.

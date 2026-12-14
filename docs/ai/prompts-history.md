@@ -40,6 +40,8 @@ Registro de los prompts usados con asistentes de IA para generar y modificar el 
 | 25 | 2026-11-24 | App Android completa: Navigation Component, Eventos, Google, enlaces del correo, invitaciones y geocercas del modo menor | `android/app/`, `backend/saferoute-api/src/main/java/mx/saferoute/api/controller/dto/`, `docs/api/openapi.yaml`, `docs/sdd/SDD-SafeRoute.md`, `docs/sdd/ETS-SafeRoute.md`, `docs/analysis/TRAZABILIDAD.md`, `TREE.md` |
 | 26 | 2026-11-24 | Release 1.0.0 instalable: firma, versionado, R8, APK y AAB, matriz Android 14–17 y documentos de entrega | `android/app/build.gradle`, `android/app/proguard-rules.pro`, `android/gradle.properties`, `android/keystore.properties.example`, `android/app/src/main/java/mx/saferoute/app/MainActivity.java`, `android/app/src/test/`, `android/app/src/androidTest/`, `.gitignore`, `CHANGELOG.md`, `docs/release/`, `docs/sdd/SDD-SafeRoute.md`, `docs/README.md`, `TREE.md` |
 | 27 | 2026-11-24 | Ejecución de la app en el emulador local y ruta del APK | — (sin cambios de código; corrección de tamaños en `CHANGELOG.md` y `docs/release/`) |
+| 28 | 2026-12-14 | README del proyecto actualizado al avance real | `README.md` |
+| 29 | 2026-12-14 | Borrador de CLAUDE.md con fuentes de verdad, convenciones y flujo de tickets | `CLAUDE.md` |
 
 ---
 
@@ -877,5 +879,49 @@ Resultado: Proyecto listo para distribución.
 
 ```text
 ejecuta la app en el emulador locar para validar funcionalidad, muestrame la ruta donde se genero el APK
+```
+
+## 28. README del proyecto actualizado al avance real
+
+- **Fecha:** 2026-12-14
+- **Descripción:** El README describía una arquitectura que no se construyó: Flutter o React Native, Node.js, Firebase o MongoDB y rastreo continuo. Se reescribió con:
+  - Ficha del proyecto y funcionamiento del producto con sus principios de privacidad.
+  - Estado por funcionalidad del PRD: 47 de 52 RF implementados y los pendientes.
+  - Cifras de pruebas, arquitectura con diagrama, tecnologías reales y tablas del modelo de datos.
+  - Estructura del repositorio, ejecución en local (base de datos, API, Worker y app), pruebas, release, seguridad y documentación.
+- **Archivos afectados:** `README.md`
+
+```text
+validemos la información que necesita el documento Readme.md y ayudame a llenarlo conforme al avance del proyecto
+```
+
+## 29. Borrador de CLAUDE.md
+
+- **Fecha:** 2026-12-14
+- **Descripción:** Se creó `CLAUDE.md` con las cinco secciones pedidas, a partir del PRD v0.5, el SDD v0.18 (incluidos los estándares de §16), la ETS v1.13 y TRAZABILIDAD.
+  - Se verificó contra el repositorio cada instrucción tomada del SDD.
+  - Se marcaron como `[PENDIENTE DE CONFIRMAR]` las que no existen en el código:
+    - Wrappers `mvnw` y `gradlew`, y flujos de Maestro.
+    - Scripts `seed.sh` y escenarios automatizados.
+    - Intervalos acortados en `dev`.
+    - Uso de `testing/geo-test-vectors.json`.
+    - Adopción de Ryndem, Checkstyle y StrictMode.
+    - Sistema de tickets y formato de commit.
+  - Se aclaró que el alcance del MVP en el PRD es más amplio que «1 tutor, 1 menor, 1 destino»; ese caso se dejó como flujo de referencia.
+- **Archivos afectados:** `CLAUDE.md`
+
+```text
+Actúa como un ingeniero de software senior y arquitecto de sistemas. Voy a crear el archivo `CLAUDE.md` en la raíz del repositorio de SafeRoute (`darvysoriano/saferoute-app`).
+
+Lee únicamente los documentos vigentes de `docs/` (PRD, SDD, especificación técnica, estándares de desarrollo y `docs/analysis/TRAZABILIDAD.md`) y NO uses información obsoleta del README anterior (ignora Flutter, React Native, Node/Express, Firestore o MongoDB).
+
+Genera un borrador de `CLAUDE.md` en español que incluya estas secciones exactas:
+1. **Resumen del producto y alcance MVP**: enfocado en un tutor, un menor, un destino (radio y ventana horaria) y alertas de llegada, salida y (si aplica) no llegada, respetando los principios de "eventos, no vigilancia" y "pocas alertas, pero confiables".
+2. **Stack tecnológico oficial**: Android nativo en Java con vistas XML, backend en Spring Boot, base de datos PostgreSQL (incluyendo uso de PostgreSQL como cola de tareas y migraciones con Flyway), FCM y geocercas en dispositivo.
+3. **Arquitectura y convenciones**: monolito modular con arquitectura hexagonal en backend, estructura de módulos Android, reglas de nomenclatura, manejo de errores y restricciones de licencias sin costo.
+4. **Fuentes de verdad**: rutas exactas de documentación, modelo de datos único, contrato OpenAPI y matriz de trazabilidad; indica qué hacer si hay discrepancias entre archivos.
+5. **Flujo de trabajo con tickets y pruebas**: cómo abordar cada ticket del MVP, cómo simular eventos de geocerca/ubicación para pruebas sin salir a la calle y qué tests unitarios/de integración ejecutar antes de dar una tarea por cerrada.
+
+Sé directo, imperativo ("Usa...", "Evita...", "Verifica...") y evita párrafos largos de relleno. Si falta algún dato en los documentos, marca `[PENDIENTE DE CONFIRMAR]` en vez de inventarlo.
 ```
 
