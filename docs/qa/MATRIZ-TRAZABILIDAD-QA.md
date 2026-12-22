@@ -3,8 +3,8 @@
 | Campo | Valor |
 |---|---|
 | Documento | Matriz de validación de requerimientos (QA) |
-| Versión | 1.1 |
-| Fecha | 2026-11-23 (v1.1: RF-017, RF-018 y RF-044 validados) |
+| Versión | 1.2 |
+| Fecha | 2026-12-21 (v1.2: las brechas de RF-020 y RF-035 se enlazan a sus tickets en `docs/tickets/`; v1.1, 2026-11-23: RF-017, RF-018 y RF-044 validados) |
 | Fuentes | PRD v0.5 §7, ETS v1.10 §5, [TRAZABILIDAD](../analysis/TRAZABILIDAD.md) v1.9 §8, resultados del [Reporte E2E](REPORTE-E2E.md) |
 
 ## Convenciones
@@ -37,7 +37,7 @@ Columnas: *Unidad/Integración* = pruebas del backend (JUnit 5, Mockito, Testcon
 | RF-017 | La app del menor debe verificar y guiar el otorgamiento de los permiso | M | QA-FAM-10, QA-FAM-11 | `ChildServiceTest.Pairing` y `PairingApiIntegrationTest` (`DEV-004`) | E2E-CHD-02 | ChildModeDataTest (`PermissionGuide`), MainActivityTest | ChildModeEspressoTest | **Validado** | Asistente de 4 pasos (`PermissionGuide`, `ChildHomeFragment`); el servidor valida DEV-004. |
 | RF-018 | La app del menor debe mostrar permanentemente que su ubicación se usa | M | QA-FAM-12 | — | — | ChildModeAndroidTest (`ChildStatusNotifier`), MainActivityTest | ChildModeEspressoTest | **Validado** | Notificación continua del canal `child_status` y tarjeta fija en la pantalla del menor. |
 | RF-019 | Cualquier tutor del grupo debe poder desvincular el dispositivo de un | M | QA-FAM-09, QA-FAM-13 | `ChildServiceTest.Unpairing`, `ChildServiceIntegrationTest`, `PairingApiIntegrationTest` ( | E2E-CHD-01 | ChildrenViewModelTest | — | **Validado (parcial)** | El retiro de geocercas en el teléfono es del modo menor. |
-| RF-020 | El tutor debe poder crear un destino por búsqueda de dirección o selec | M | QA-DST-01, QA-DST-02 | `DestinationServiceTest.Creation`, `DestinationServiceIntegrationTest`, `DestinationApiInt | E2E-DST-01 | DestinationsRepositoryTest | destinos | **Validado (parcial)** | La app crea destinos por coordenadas; mapa y búsqueda de direcciones pendientes. |
+| RF-020 | El tutor debe poder crear un destino por búsqueda de dirección o selec | M | QA-DST-01, QA-DST-02 | `DestinationServiceTest.Creation`, `DestinationServiceIntegrationTest`, `DestinationApiInt | E2E-DST-01 | DestinationsRepositoryTest | destinos | **Validado (parcial)** | La app crea destinos por coordenadas; mapa y búsqueda de direcciones pendientes. Brecha: [T-003](../tickets/T-003-editor-destino-mapa.md). |
 | RF-021 | El radio de la geocerca debe ser configurable entre 100 m y 1 000 m, c | M | QA-DST-03 | `DestinationServiceTest.Creation`, `DestinationApiIntegrationTest`, `FlywayMigrationsTest` | E2E-DST-01 | DestinationFormTest | destinos | **Validado** |  |
 | RF-022 | Un destino debe poder asignarse a uno o varios menores. | M | QA-CYC-10 | `DestinationServiceTest.Creation`, `DestinationServiceIntegrationTest` | E2E-DST-01 | DestinationFormTest | destinos | **Validado** |  |
 | RF-023 | Un destino debe tener una ventana de vigilancia y, opcionalmente, una | M | QA-DST-04 | `DestinationServiceTest.Windows`, `DestinationApiIntegrationTest` | E2E-DST-01 | DestinationFormTest | destinos | **Validado** |  |
@@ -51,7 +51,7 @@ Columnas: *Unidad/Integración* = pruebas del backend (JUnit 5, Mockito, Testcon
 | RF-032 | El sistema debe confirmar una salida cuando, tras una llegada, el meno | M | QA-GPS-03, QA-GPS-04, QA-GPS-05, QA-GPS-06, QA-GPS-09, QA-NET-08 | `GeofenceEvaluatorTest`, `SafetyEventServiceTest.Departure`, `SafetyEventServiceIntegratio | E2E-EVT-01 | — | — | **Validado (parcial)** | Servidor validado (histéresis); confirmación de 3 min en el teléfono pendiente. |
 | RF-033 | El sistema debe notificar el reingreso al destino tras una salida. | S | QA-EVT-03 | `SafetyEventServiceTest.ReEntry`, `SafetyEventServiceIntegrationTest` | E2E-EVT-01 | — | — | **Validado** |  |
 | RF-034 | El sistema debe emitir una alerta de no llegada si no hay llegada conf | M | QA-NET-01 | `SafetyEventServiceTest.NoArrival`, `SafetyEventServiceIntegrationTest`, `VigilanceTasksTe | E2E-EVT-02 | — | — | **Validado** |  |
-| RF-035 | Antes de emitir una alerta de no llegada, el sistema debe solicitar un | M | QA-EVT-04, QA-EVT-05 | `SafetyEventServiceTest.NoArrival` (lectura reciente | — | — | — | **Validado (parcial)** | Sin solicitud de ubicación fresca por FCM; el servidor usa la última lectura reciente. Sin escenario E2E propio; cubierto por integración. |
+| RF-035 | Antes de emitir una alerta de no llegada, el sistema debe solicitar un | M | QA-EVT-04, QA-EVT-05 | `SafetyEventServiceTest.NoArrival` (lectura reciente | — | — | — | **Validado (parcial)** | Sin solicitud de ubicación fresca por FCM; el servidor usa la última lectura reciente. Sin escenario E2E propio; cubierto por integración. Brecha: [T-002](../tickets/T-002-rf035-ubicacion-fresca-no-llegada.md). |
 | RF-036 | El dispositivo del menor debe encolar eventos sin conexión con su marc | M | QA-NET-01, QA-NET-02, QA-NET-06, QA-NET-08, QA-NET-10 | `SafetyEventServiceTest.Arrival` (evento diferido y corrección de reloj) | E2E-EVT-01 | — | — | **Validado (parcial)** | Servidor conserva la hora original; la cola offline del teléfono no existe. |
 | RF-037 | El sistema debe procesar los eventos de forma idempotente, de modo que | M | QA-NET-05, QA-CYC-07, QA-EVT-02 | `SafetyEventServiceTest.Batch`, `SafetyEventServiceIntegrationTest`, `VigilanceApiIntegrat | E2E-EVT-01 | — | — | **Validado** |  |
 | RF-038 | Las notificaciones deben incluir nombre del menor, nombre del destino, | M | QA-NTF-01, QA-NTF-02 | `NotificationServiceTest.MessageContract`, `NotificationApiIntegrationTest` (contrato sin | E2E-EVT-01 | AlertTextBuilderTest, NotificationsAndroidTest | — | **Validado (parcial)** | Texto con nombres validado en la app; falta el porcentaje de batería. |

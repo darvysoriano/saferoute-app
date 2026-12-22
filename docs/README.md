@@ -14,6 +14,7 @@
 | [release/DEPLOYMENT_GUIDE.md](release/DEPLOYMENT_GUIDE.md) | Guía de generación, firma, verificación y distribución de la app |
 | [release/RELEASE_NOTES.md](release/RELEASE_NOTES.md) | Notas de la versión 1.0.0 para usuarios, piloto y tienda |
 | [../CHANGELOG.md](../CHANGELOG.md) | Historial de cambios por versión (SemVer) |
+| [tickets/README.md](tickets/README.md) | Tickets accionables del MVP: retención de 30 días, RF-035 y editor de destino sobre mapa |
 | [api/openapi.yaml](api/openapi.yaml) | Contrato OpenAPI 3.1 del API, generado desde el código y verificado en cada build |
 | [ai/prompts-history.md](ai/prompts-history.md) | Historial de prompts |
 | [ai/generation-logs.md](ai/generation-logs.md) | Registro de ejecuciones |

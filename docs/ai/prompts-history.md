@@ -42,6 +42,13 @@ Registro de los prompts usados con asistentes de IA para generar y modificar el 
 | 27 | 2026-11-24 | Ejecución de la app en el emulador local y ruta del APK | — (sin cambios de código; corrección de tamaños en `CHANGELOG.md` y `docs/release/`) |
 | 28 | 2026-12-14 | README del proyecto actualizado al avance real | `README.md` |
 | 29 | 2026-12-14 | Borrador de CLAUDE.md con fuentes de verdad, convenciones y flujo de tickets | `CLAUDE.md` |
+| 30 | 2026-12-21 | README alineado a la plantilla del curso, con autor, stack real y enlaces a docs/ | `README.md`, `docs/ai/prompts-history.md`, `docs/ai/generation-logs.md` |
+| 31 | 2026-12-21 | Auditoría de los DER y del contrato: diagrama entidad-relación único y ejemplos OpenAPI validados | `docs/sdd/ETS-SafeRoute.md`, `docs/sdd/SDD-SafeRoute.md`, `docs/analysis/TRAZABILIDAD.md`, `TREE.md`, `backend/saferoute-api/` (`AuthController`, `OpenApiConfiguration`, `OpenApiExamples`, `application.yml`, `openapi/examples.json`, `OpenApiExamplesTest`) |
+| 32 | 2026-12-21 | Validación con JDK y Docker, y atención de los pendientes de la auditoría que no cambian el comportamiento | `backend/` (`PairingCode`, `Child`, `ChildService`, `PairingCodeEntity`, `JpaChildRepository`, DTO con `@Schema`, `ResponseSchemaRequirements`, `OpenApiConfiguration`, pruebas), `docs/api/openapi.yaml`, `docs/sdd/ETS-SafeRoute.md`, `docs/analysis/TRAZABILIDAD.md`, `TREE.md` |
+| 33 | 2026-12-21 | Tres tickets accionables del MVP sobre brechas reales: retención de 30 días, RF-035 y editor de destino sobre mapa | `docs/tickets/` (README, T-001, T-002, T-003), `docs/README.md`, `docs/analysis/TRAZABILIDAD.md`, `docs/qa/MATRIZ-TRAZABILIDAD-QA.md`, `TREE.md` |
+| 34 | 2026-12-21 | Simulador de eventos de geocerca contra el API local: cola sin conexión, reintentos, validación de ventana e histéresis | `infrastructure/local/scenarios/` (`simulate_geofence.py`, `test_simulate_geofence.py`, `README.md`), `.gitignore`, `CLAUDE.md`, `docs/sdd/SDD-SafeRoute.md`, `docs/analysis/TRAZABILIDAD.md`, `TREE.md` |
+| 35 | 2026-12-21 | Instalación de la app en un teléfono físico (S26) para pruebas reales, con el backend local publicado por un túnel HTTPS | Fuera del repositorio; `docs/ai/prompts-history.md`, `docs/ai/generation-logs.md` |
+| 36 | 2026-12-21 | Cuenta de tutor, menor, destino en el lugar de prueba y código de vinculación para el S26 | Fuera del repositorio; `docs/ai/prompts-history.md`, `docs/ai/generation-logs.md` |
 
 ---
 
@@ -925,3 +932,128 @@ Genera un borrador de `CLAUDE.md` en español que incluya estas secciones exacta
 Sé directo, imperativo ("Usa...", "Evita...", "Verifica...") y evita párrafos largos de relleno. Si falta algún dato en los documentos, marca `[PENDIENTE DE CONFIRMAR]` en vez de inventarlo.
 ```
 
+## 30. README alineado a la plantilla del curso
+
+- **Fecha:** 2026-12-21
+- **Descripción:** Se reorganizó `README.md` con las secciones de la plantilla del curso (la del README de `99ca772`): ficha del proyecto, descripción general (objetivo, características principales, funcionalidades y estado del avance), arquitectura del sistema (arquitectura general, flujo de datos y tecnologías) y modelo de datos, seguidas de estructura, ejecución local, pruebas, release, seguridad y documentación.
+  - Autor corregido a «Darvy Josue Soriano».
+  - Sin referencias a Flutter, React Native, Node/Express, Firestore ni MongoDB; los 6 bloques de código quedan cerrados (el JSON sin cerrar de la versión anterior ya no existe).
+  - Stack real: Android nativo en Java 17 con vistas XML y ViewBinding, Spring Boot 4.1, PostgreSQL 18 con Flyway y cola db-scheduler, monolito modular hexagonal y FCM con mensajes de datos.
+  - Nuevo flujo de datos según el SDD §8–9 y la ETS §1.4, y enlaces a todos los documentos vigentes de `docs/` (QA, matriz QA, OpenAPI, release) y a `CLAUDE.md`. Se verificó que cada enlace local existe.
+  - Se quitó la afirmación de que `testing/` lo usan backend y app (discrepancia conocida de la ETS §1.4.5).
+- **Archivos afectados:** `README.md`
+
+```text
+Actualiza README.md siguiendo la plantilla oficial del curso para SafeRoute (darvysoriano/saferoute-app), autor: Darvy Josue Soriano. Elimina toda referencia a Flutter, React Native, Node/Express, Firestore o MongoDB. Corrige el bloque de código sin cerrar, resume el stack real (Android nativo Java + XML, Spring Boot, PostgreSQL + Flyway, arquitectura hexagonal, FCM) y enlaza a los archivos vigentes en docs/.
+```
+
+## 31. Auditoría de los DER y consolidación del contrato OpenAPI
+
+- **Fecha:** 2026-12-21
+- **Descripción:** Se auditaron los DER del SDD §6.2 y de la ETS §4.6 frente al DDL de `V0_1` a `V8` y las 17 entidades JPA, y los fragmentos OpenAPI de la ETS §3 frente a los controladores y DTO.
+  - **DER único** en la ETS §4.6. Tiene las 29 tablas con PK, FK, únicas y cardinalidades, y en punteado las referencias lógicas sin FK, como la cola `scheduled_tasks`. Se validó con el parser de Mermaid 11 y con un script que cruza las 44 FK y su nulabilidad. El SDD §6.2 ahora remite a ese diagrama.
+  - **Discrepancias del modelo** D-01 a D-13 en la ETS §4.6.1. Se corrigieron la ETS §4.2 (cifras y migraciones V5 a V8) y la §4.3, que describía clases JPA inexistentes. Quedan pendientes:
+    - Cuatro tablas sin uso: `safety_event_daily_stat`, `data_export`, `failed_task` y `audit_log`.
+    - `pairing_code.created_by_guardian_id`, que siempre queda nulo.
+  - **Contrato consolidado** en `docs/api/openapi.yaml`:
+    - Ejemplos de 40 operaciones en `saferoute-api/src/main/resources/openapi/examples.json`, que `OpenApiExamples` agrega al documento.
+    - `OpenApiExamplesTest`, una prueba unitaria que valida cada ejemplo contra su DTO, Bean Validation y el catálogo `Errors`.
+    - Correcciones: el registro se publica con `201` (antes `200`) y las respuestas con `application/json` (antes `*/*`).
+    - Discrepancias C-01 a C-13 en la ETS §3.8. Las §3.4 a §3.6 quedan marcadas como diseño pendiente.
+  - **Versiones:** ETS v1.14, SDD v0.19, TRAZABILIDAD v1.13 (observaciones O-04 a O-08) y TREE v1.16.
+- **Archivos afectados:** `docs/sdd/ETS-SafeRoute.md`, `docs/sdd/SDD-SafeRoute.md`, `docs/analysis/TRAZABILIDAD.md`, `TREE.md`, `backend/saferoute-api/src/main/java/mx/saferoute/api/controller/AuthController.java`, `backend/saferoute-api/src/main/java/mx/saferoute/api/openapi/OpenApiConfiguration.java`, `backend/saferoute-api/src/main/java/mx/saferoute/api/openapi/OpenApiExamples.java`, `backend/saferoute-api/src/main/resources/application.yml`, `backend/saferoute-api/src/main/resources/openapi/examples.json`, `backend/saferoute-api/src/test/java/mx/saferoute/api/openapi/OpenApiExamplesTest.java`
+
+```text
+Audita los DER del SDD y la especificación técnica frente al DDL de Flyway y entidades JPA. Genera un único diagrama entidad-relación (Mermaid) con PK, FK y cardinalidades del MVP (1 tutor, 1 menor, vínculo, destino, eventos, notificaciones, cola) y consolida los fragmentos OpenAPI 3.1 en docs/api/openapi.yaml con ejemplos válidos. Señala discrepancias detectadas. Realiza el analisis completo para que sea un sólo entidad-relación
+```
+
+## 32. Validación y atención de los pendientes de la auditoría
+
+- **Fecha:** 2026-12-21
+- **Descripción:** Con el JDK instalado y Docker activo se validó el trabajo del prompt 31 y se atendieron los pendientes que no cambian el comportamiento de la aplicación.
+  - **Validación de `OpenApiExamplesTest`:** 6 de 6 en verde. Una prueba de mutación confirmó que detecta un radio inválido, un código HTTP incorrecto y un `title` distinto del catálogo.
+  - **D-11 corregido:** se guarda el tutor que genera el código de vinculación (`pairing_code.created_by_guardian_id`). La prueba de integración falló antes del arreglo.
+  - **C-10 corregido:** los valores permitidos se publican como `enum`.
+  - **C-11 corregido:** los esquemas de respuesta marcan sus campos obligatorios con `ResponseSchemaRequirements` y su prueba.
+  - **`openapi.yaml` regenerado:** `201` en el registro, `application/json`, 35 respuestas y 23 peticiones con ejemplo, y 19 ejemplos de error.
+  - **Sin cambios, por requerir una decisión o porque cambiarían el comportamiento:**
+    - `failed_task`: hoy los reintentos son indefinidos.
+    - `audit_log`: los eventos no incluyen al actor.
+    - `safety_event_daily_stat`: depende de la purga de 30 días, no implementada.
+    - `data_export`: depende de RF-062.
+    - C-09 (vigencia del token del dispositivo) y C-12 (`Idempotency-Key` y `X-App-Version`).
+  - **Versiones:** ETS v1.15, TRAZABILIDAD v1.14 (se cierran O-05 y O-08) y TREE v1.17.
+- **Archivos afectados:** `backend/saferoute-domain/.../child/PairingCode.java`, `Child.java`, `DevicePairingServiceTest.java`, `backend/saferoute-application/.../ChildService.java`, `backend/saferoute-infrastructure/.../PairingCodeEntity.java`, `JpaChildRepository.java`, `ChildServiceIntegrationTest.java`, `backend/saferoute-api/.../dto/DestinationRequest.java`, `ScheduleRequest.java`, `DestinationStatusRequest.java`, `HeartbeatRequest.java`, `openapi/OpenApiConfiguration.java`, `openapi/ResponseSchemaRequirements.java`, `ResponseSchemaRequirementsTest.java`, `docs/api/openapi.yaml`, `docs/sdd/ETS-SafeRoute.md`, `docs/analysis/TRAZABILIDAD.md`, `TREE.md`
+
+```text
+ya se ha instalado JDK, realiza las validaciones y adecuaciones para la atención de los puntos que dejaste abierto siempre y cuando no afecte la funcionalidad del aplicativo
+```
+
+## 33. Tickets accionables del MVP
+
+- **Fecha:** 2026-12-21
+- **Descripción:** Se crearon en `docs/tickets/` tres tickets accionables para el MVP.
+  - **Enfoque:** la migración del modelo base (V1–V8) y `POST /api/v1/device/events` ya existen. El usuario eligió «Brechas reales» para los tickets 1 y 2, así que cada ticket atiende lo que falta, con evidencia del código:
+    - **T-001:** migración `V9__retention_purge.sql` y tarea `retention-purge`. Cubre la purga de 30 días de `location_sample` y `device_event` (particiones), y de `safety_event`, `location_request` y `watch_session`, con el agregado anónimo en `safety_event_daily_stat` (RNF-PRI-03, ETS §4.5, SDD §4.12). `DETACH PARTITION … CONCURRENTLY` va fuera de transacción.
+    - **T-002:** RF-035. `handleArrivalDeadline` decide hoy con la última lectura reutilizable y nunca pide una ubicación fresca. El ticket diseña la `location_request` `arrival_deadline`, el `LOCATION_REQUEST` por FCM, la decisión al recibir `POST /device/locations` y el plazo de 2 min (SDD §8.5, CA-05).
+    - **T-003:** editor de destino con MapLibre (ya declarado en `libs.versions.toml` y sin usar), búsqueda con Photon vía `GET /api/v1/geocoding/*` (no implementado; `GEO-001` ya existe) y vista previa del radio (RF-020, RF-021, SDD §11).
+  - **Contenido de cada ticket:** contexto con evidencia, alcance, fuera de alcance, criterios Dado/Cuando/Entonces, pruebas que se escriben primero, capas, documentación por actualizar, definición de terminado y preguntas abiertas marcadas `[PENDIENTE DE CONFIRMAR]`.
+  - **Versiones:** TRAZABILIDAD v1.15 (O-09 y enlaces de RF-020, RF-035 y O-04), matriz QA v1.2 y TREE v1.18. No cambia ningún estado de RF.
+- **Archivos afectados:** `docs/tickets/README.md`, `docs/tickets/T-001-retencion-30-dias.md`, `docs/tickets/T-002-rf035-ubicacion-fresca-no-llegada.md`, `docs/tickets/T-003-editor-destino-mapa.md`, `docs/README.md`, `docs/analysis/TRAZABILIDAD.md`, `docs/qa/MATRIZ-TRAZABILIDAD-QA.md`, `TREE.md`, `docs/ai/prompts-history.md`, `docs/ai/generation-logs.md`
+
+```text
+Crea en docs/tickets/ tres tickets accionables para el MVP de SafeRoute: (1) migración Flyway de tablas de menor, destino y evento; (2) endpoint en Spring Boot que reciba eventos del dispositivo y decida notificaciones; (3) pantalla en Android (Java/XML) para crear el destino sobre el mapa.
+```
+
+## 34. Simulador de eventos de geocerca
+
+- **Fecha:** 2026-12-21
+- **Descripción:** Script en Python, solo con la biblioteca estándar, que simula la app del menor contra el API de SafeRoute.
+  - **Comandos:**
+    - `setup`: registra un tutor sintético, toma el token de verificación de Mailpit y da el consentimiento.
+    - `run <escenario>`: crea un menor, un dispositivo vinculado y un destino nuevos con la ventana abierta, y espera a que el Worker abra la sesión.
+    - `flush` y `status`.
+  - **Simulación del dispositivo:**
+    - `GEOFENCE_DWELL` tras 60 s y `GEOFENCE_EXIT` al cruzar radio + 50 m.
+    - Cola persistente (0600) con lotes de 100, espera exponencial con *jitter*, `Retry-After`, renovación del token ante un 401 y deduplicación.
+    - Fallas simuladas: sin conexión, 503 y respuesta perdida.
+  - **Validación local antes de enviar:** ventana (con horario de verano), antigüedad de 7 días, reloj adelantado y clasificación `INSIDE`/`OUTSIDE`/`AMBIGUOUS`/`INSUFFICIENT_ACCURACY` con margen e histéresis (ETS §1.4.3).
+  - **Verificación final:** compara el historial del tutor con el PRD.
+  - **Escenarios:** `full`, `offline`, `edge-jitter`, `outside-window` y `brief-exit`. Hay modo `--replay` (horas pasadas, sin esperas) y tiempo real.
+  - **Discrepancia (O-10):** el servidor registra la salida por geocerca sin la confirmación de 3 min que el SDD §5.5 le asigna. `brief-exit` lo reproduce.
+  - **Versiones:** SDD v0.20 (§5.5 y §15.4), TRAZABILIDAD v1.16 y TREE v1.19.
+- **Archivos afectados:** `infrastructure/local/scenarios/simulate_geofence.py`, `infrastructure/local/scenarios/test_simulate_geofence.py`, `infrastructure/local/scenarios/README.md`, `.gitignore`, `CLAUDE.md`, `docs/sdd/SDD-SafeRoute.md`, `docs/analysis/TRAZABILIDAD.md`, `TREE.md`, `docs/ai/prompts-history.md`, `docs/ai/generation-logs.md`
+
+```text
+Genera un script (curl o Python) que simule eventos de entrada y salida de geocerca contra el endpoint de SafeRoute, incluyendo cola offline/reintentos y validación de ventana horaria y margen de histéresis.
+```
+
+## 35. Instalación en el teléfono físico para pruebas reales
+
+- **Fecha:** 2026-12-21
+- **Descripción:** Se instaló la app en un Samsung SM-S948B con Android 17 (API 37) y Play Services.
+  - **Decisiones del usuario:** activar la depuración USB y publicar el backend local con un túnel HTTPS temporal, para probar geocercas lejos de la computadora.
+  - **Backend:** API y Worker desde los JAR de `clean verify` con el perfil `dev`, más PostgreSQL y Mailpit de compose. El túnel es `cloudflared` 2026.12.2 (Apache 2.0, SHA-256 verificado contra el release) hacia el puerto 8080.
+  - **APK:** variante `qaDebug` con `-Psaferoute.qa.apiBaseUrl=<URL del túnel>`, sin cambiar código. Se compiló con Gradle 9.9 y el JBR de Android Studio en una copia en `%TEMP%\saferoute-android-s26`, porque Gradle de Windows no compila sobre `\\wsl.localhost`. Se instala como `mx.saferoute.app.qa`, junto a la 1.0.0 `prod` que ya estaba instalada.
+  - **Límites:** sin `google-services.json` no hay FCM, así que no llegan notificaciones push ni solicitudes de ubicación. La URL del túnel cambia si se reinicia, y entonces hay que recompilar. Por el túnel, `/actuator/prometheus` responde sin autenticación.
+- **Archivos afectados:** ninguno del código. Fuera del repositorio: `~/.local/bin/cloudflared` y `%TEMP%\saferoute-android-s26`. Registro: `docs/ai/prompts-history.md`, `docs/ai/generation-logs.md`.
+
+```text
+instala la app en el s26 conectado para realizar pruebas reales
+```
+
+## 36. Cuenta, destino y código de vinculación para la prueba real
+
+- **Fecha:** 2026-12-21
+- **Descripción:** Se preparó en el backend local, que el S26 alcanza por el túnel, todo lo necesario para la prueba de campo.
+  - **Tutor:** correo sintético `@example.test`, verificado con el token de Mailpit y con consentimiento `child_location`.
+  - **Menor:** «Menor de prueba».
+  - **Destino:** «Prueba S26» en el punto indicado por el usuario, radio de 150 m, ventana diaria de 06:00 a 22:00 en `America/Mexico_City` y sin hora esperada, para no generar alertas de no llegada.
+  - **Código de vinculación:** vigencia de 15 min.
+  - **Sesión:** la de hoy quedó abierta; el tablero muestra `offline` porque aún no hay un dispositivo vinculado.
+  - **Datos sensibles:** la contraseña y los identificadores están solo en un archivo 0600 del scratchpad de la sesión. Las coordenadas del lugar de prueba se omiten en este registro (RNF-SEG-08).
+- **Archivos afectados:** ninguno del código. Registro: `docs/ai/prompts-history.md`, `docs/ai/generation-logs.md`.
+
+```text
+Crea la cuenta, un destino en el lugar donde vas a probar y el código de vinculación; la dirección es [coordenadas omitidas en el registro]
+```

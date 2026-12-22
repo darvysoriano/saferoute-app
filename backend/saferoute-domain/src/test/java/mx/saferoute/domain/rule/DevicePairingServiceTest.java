@@ -9,11 +9,13 @@ import mx.saferoute.domain.common.Result;
 import mx.saferoute.domain.model.child.Child;
 import mx.saferoute.domain.model.device.DeviceInfo;
 import mx.saferoute.domain.model.family.FamilyGroupId;
+import mx.saferoute.domain.model.guardian.GuardianId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class DevicePairingServiceTest {
 
+  private static final GuardianId GUARDIAN = GuardianId.newId();
   private final Instant now = Instant.parse("2026-11-09T12:00:00Z");
   private final DeviceInfo info = new DeviceInfo("motorola", "moto g54", "14", "1.0.0");
   private Child child;
@@ -21,15 +23,24 @@ class DevicePairingServiceTest {
   @BeforeEach
   void setUp() {
     child = Child.register(FamilyGroupId.newId(), new DisplayName("Sofía"), null, now);
-    child.issuePairingCode("code-hash", now);
+    child.issuePairingCode("code-hash", GUARDIAN, now);
+  }
+
+  @Test
+  void issuePairingCode_tutorEmisor_quedaRegistradoEnElCodigo() {
+    GuardianId laura = GuardianId.newId();
+
+    var code = child.issuePairingCode("issued-by-laura", laura, now);
+
+    org.assertj.core.api.Assertions.assertThat(code.createdBy()).contains(laura);
   }
 
   @Test
   void pair_codigoVigenteConDispositivoPrevio_desvinculaElAnterior() {
-    child.issuePairingCode("first", now);
+    child.issuePairingCode("first", GUARDIAN, now);
     PairingOutcome first =
         DevicePairingService.pair(child, null, "first", info, null, true, now).orElseThrow();
-    child.issuePairingCode("second", now);
+    child.issuePairingCode("second", GUARDIAN, now);
 
     PairingOutcome second =
         DevicePairingService.pair(child, first.pairedDevice(), "second", info, null, true, now)

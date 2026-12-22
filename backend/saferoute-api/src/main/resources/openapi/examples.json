@@ -1,0 +1,1017 @@
+{
+  "registerGuardian": {
+    "request": {
+      "email": "laura.martinez@example.com",
+      "password": "Escuela2026",
+      "displayName": "Laura",
+      "phoneNumber": "+5215512345678",
+      "acceptedPrivacyNoticeVersion": "2026-10"
+    },
+    "responses": {
+      "201": {
+        "guardian": {
+          "guardianId": "0192f3a0-6b1c-7d2e-9f40-1a2b3c4d5e6f",
+          "email": "laura.martinez@example.com",
+          "displayName": "Laura",
+          "isEmailVerified": false
+        },
+        "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
+        "isNewAccount": true,
+        "tokens": {
+          "tokenType": "Bearer",
+          "accessToken": "eyJhbGciOiJFUzI1NiIsImtpZCI6IjIwMjYtMTIifQ.eyJzdWIiOiIwMTkyZjNhMC02YjFjIn0.c2lnbmF0dXJh",
+          "accessTokenExpiresAt": "2026-12-14T16:15:00Z",
+          "refreshToken": "q8Zt3Xv1mN0pR5sW7yA9cE2gI4kL6oQ8uB1dF3hJ5lN",
+          "refreshTokenExpiresAt": "2027-01-13T16:00:00Z"
+        }
+      }
+    },
+    "errors": {
+      "VAL-001": {
+        "type": "https://api.saferoute.example/errors/VAL-001",
+        "title": "Validation failed",
+        "status": 400,
+        "detail": "Datos de entrada inválidos",
+        "code": "VAL-001",
+        "correlationId": "c4d19e77-2b8f-4a51-b7e3-90d64c2f8a15",
+        "errors": [
+          { "field": "password", "message": "Debe tener al menos 8 caracteres con letras y números" }
+        ]
+      },
+      "AUT-004": {
+        "type": "https://api.saferoute.example/errors/AUT-004",
+        "title": "Email already registered",
+        "status": 409,
+        "code": "AUT-004",
+        "correlationId": "1b7e4c20-93d5-4f6a-8e01-2c3d4e5f6a7b"
+      }
+    }
+  },
+  "loginGuardian": {
+    "request": { "email": "laura.martinez@example.com", "password": "Escuela2026" },
+    "responses": {
+      "200": {
+        "guardian": {
+          "guardianId": "0192f3a0-6b1c-7d2e-9f40-1a2b3c4d5e6f",
+          "email": "laura.martinez@example.com",
+          "displayName": "Laura",
+          "isEmailVerified": true
+        },
+        "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
+        "isNewAccount": false,
+        "tokens": {
+          "tokenType": "Bearer",
+          "accessToken": "eyJhbGciOiJFUzI1NiIsImtpZCI6IjIwMjYtMTIifQ.eyJzdWIiOiIwMTkyZjNhMC02YjFjIn0.c2lnbmF0dXJh",
+          "accessTokenExpiresAt": "2026-12-14T16:30:00Z",
+          "refreshToken": "Pz81kLqW3eR5tY7uI9oP1aS3dF5gH7jK9lZ1xC3vB5n",
+          "refreshTokenExpiresAt": "2027-01-13T16:15:00Z"
+        }
+      }
+    },
+    "errors": {
+      "AUT-001": {
+        "type": "https://api.saferoute.example/errors/AUT-001",
+        "title": "Invalid credentials",
+        "status": 401,
+        "code": "AUT-001",
+        "correlationId": "5e2c7d90-1f4a-4c6b-8d23-7a9b0e3f6c48"
+      },
+      "AUT-005": {
+        "type": "https://api.saferoute.example/errors/AUT-005",
+        "title": "Too many attempts",
+        "status": 429,
+        "code": "AUT-005",
+        "correlationId": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d"
+      }
+    }
+  },
+  "loginWithGoogle": {
+    "request": {
+      "idToken": "eyJhbGciOiJSUzI1NiIsImtpZCI6Imdvb2dsZSJ9.eyJzdWIiOiIxMTAyMzQ1Njc4OTAifQ.c2lnbmF0dXJh",
+      "acceptedPrivacyNoticeVersion": "2026-10"
+    },
+    "responses": {
+      "200": {
+        "guardian": {
+          "guardianId": "0192f3a5-1d2e-7f30-8a41-5b6c7d8e9f01",
+          "email": "carlos.ruiz@example.com",
+          "displayName": "Carlos",
+          "isEmailVerified": true
+        },
+        "familyGroupId": "0192f3a5-1d2f-7a40-9b52-6c7d8e9f0a12",
+        "isNewAccount": true,
+        "tokens": {
+          "tokenType": "Bearer",
+          "accessToken": "eyJhbGciOiJFUzI1NiIsImtpZCI6IjIwMjYtMTIifQ.eyJzdWIiOiIwMTkyZjNhNS0xZDJlIn0.c2lnbmF0dXJh",
+          "accessTokenExpiresAt": "2026-12-14T16:30:00Z",
+          "refreshToken": "Gk2mN4bV6cX8zL0kJ2hG4fD6sA8pO0iU2yT4rE6wQ8a",
+          "refreshTokenExpiresAt": "2027-01-13T16:15:00Z"
+        }
+      }
+    },
+    "errors": {
+      "PRV-001": {
+        "type": "https://api.saferoute.example/errors/PRV-001",
+        "title": "Consent required",
+        "status": 403,
+        "code": "PRV-001",
+        "correlationId": "2f3e4d5c-6b7a-4980-a1b2-c3d4e5f6a7b8"
+      }
+    }
+  },
+  "refreshTokens": {
+    "request": { "refreshToken": "Pz81kLqW3eR5tY7uI9oP1aS3dF5gH7jK9lZ1xC3vB5n" },
+    "responses": {
+      "200": {
+        "tokenType": "Bearer",
+        "accessToken": "eyJhbGciOiJFUzI1NiIsImtpZCI6IjIwMjYtMTIifQ.eyJzdWIiOiIwMTkyZjNhMC02YjFjIn0.bmV3LXNpZ25hdHVyZQ",
+        "accessTokenExpiresAt": "2026-12-14T16:45:00Z",
+        "refreshToken": "Hy7uJ9iK1oL3pM5nB7vC9xZ1aS3dF5gH7jK9lQ1wE3r",
+        "refreshTokenExpiresAt": "2027-01-13T16:15:00Z"
+      }
+    },
+    "errors": {
+      "AUT-003": {
+        "type": "https://api.saferoute.example/errors/AUT-003",
+        "title": "Session revoked",
+        "status": 401,
+        "code": "AUT-003",
+        "correlationId": "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f"
+      }
+    }
+  },
+  "logout": {
+    "request": { "refreshToken": "Hy7uJ9iK1oL3pM5nB7vC9xZ1aS3dF5gH7jK9lQ1wE3r" }
+  },
+  "verifyEmail": {
+    "request": { "token": "Vf3bN5mK7jH9gF1dS3aQ5wE7rT9yU1iO3pL5kJ7hG9f" },
+    "errors": {
+      "AUT-006": {
+        "type": "https://api.saferoute.example/errors/AUT-006",
+        "title": "Invalid or expired token",
+        "status": 400,
+        "detail": "Token de un solo uso inválido, usado o vencido",
+        "code": "AUT-006",
+        "correlationId": "4d5e6f7a-8b9c-4d0e-9f1a-2b3c4d5e6f7a"
+      }
+    }
+  },
+  "forgotPassword": {
+    "request": { "email": "laura.martinez@example.com" }
+  },
+  "resetPassword": {
+    "request": {
+      "token": "Rp4cV6bN8mL0kJ2hG4fD6sA8qW0eR2tY4uI6oP8aS0d",
+      "newPassword": "Primaria2027"
+    }
+  },
+  "listChildren": {
+    "responses": {
+      "200": [
+        {
+          "childId": "0192f3a8-0c4d-7e5f-a061-728394a5b6c7",
+          "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
+          "displayName": "Sofía",
+          "birthYear": 2015,
+          "photoUrl": null
+        }
+      ]
+    }
+  },
+  "createChild": {
+    "request": { "displayName": "Sofía", "birthYear": 2015 },
+    "responses": {
+      "201": {
+        "childId": "0192f3a8-0c4d-7e5f-a061-728394a5b6c7",
+        "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
+        "displayName": "Sofía",
+        "birthYear": 2015,
+        "photoUrl": null
+      }
+    },
+    "errors": {
+      "FAM-004": {
+        "type": "https://api.saferoute.example/errors/FAM-004",
+        "title": "Not a guardian of this family",
+        "status": 403,
+        "code": "FAM-004",
+        "correlationId": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b"
+      }
+    }
+  },
+  "getChild": {
+    "responses": {
+      "200": {
+        "childId": "0192f3a8-0c4d-7e5f-a061-728394a5b6c7",
+        "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
+        "displayName": "Sofía",
+        "birthYear": 2015,
+        "photoUrl": null
+      }
+    },
+    "errors": {
+      "CHD-001": {
+        "type": "https://api.saferoute.example/errors/CHD-001",
+        "title": "Child not found",
+        "status": 404,
+        "code": "CHD-001",
+        "correlationId": "6f7a8b9c-0d1e-4f2a-9b3c-4d5e6f7a8b9c"
+      }
+    }
+  },
+  "updateChild": {
+    "request": { "displayName": "Sofi", "birthYear": null, "clearBirthYear": true },
+    "responses": {
+      "200": {
+        "childId": "0192f3a8-0c4d-7e5f-a061-728394a5b6c7",
+        "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
+        "displayName": "Sofi",
+        "birthYear": null,
+        "photoUrl": null
+      }
+    }
+  },
+  "issuePairingCode": {
+    "responses": {
+      "201": {
+        "pairingCode": "482913",
+        "expiresAt": "2026-12-14T16:15:00Z",
+        "qrContent": "saferoute://pair?code=482913",
+        "qrImage": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+      }
+    }
+  },
+  "getDashboard": {
+    "responses": {
+      "200": {
+        "date": "2026-12-14",
+        "timeZone": "America/Mexico_City",
+        "today": {
+          "total": 2,
+          "arrivals": 1,
+          "lateArrivals": 0,
+          "departures": 1,
+          "noArrivals": 0,
+          "reEntries": 0,
+          "deviceAlerts": 0
+        },
+        "children": [
+          {
+            "childId": "0192f3a8-0c4d-7e5f-a061-728394a5b6c7",
+            "displayName": "Sofía",
+            "status": "at_destination",
+            "currentDestinationId": "0192f3c1-2e3f-7a40-b152-6374859a0b1c",
+            "nextDestinationId": "0192f3c9-4a5b-7c6d-9e7f-8091a2b3c4d5",
+            "nextWindowStartsAt": "2026-12-14T22:00:00Z",
+            "device": {
+              "locationPermission": "always",
+              "isPreciseLocation": true,
+              "isBatteryOptimizationExempt": true,
+              "pairingStatus": "complete",
+              "batteryLevel": 78,
+              "lastSeenAt": "2026-12-14T15:52:10Z"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "getStatistics": {
+    "responses": {
+      "200": {
+        "period": "day",
+        "timeZone": "America/Mexico_City",
+        "availableFrom": "2026-11-14T06:00:00Z",
+        "buckets": [
+          {
+            "periodStart": "2026-12-14",
+            "counts": {
+              "total": 2,
+              "arrivals": 1,
+              "lateArrivals": 0,
+              "departures": 1,
+              "noArrivals": 0,
+              "reEntries": 0,
+              "deviceAlerts": 0
+            }
+          },
+          {
+            "periodStart": "2026-12-15",
+            "counts": {
+              "total": 3,
+              "arrivals": 1,
+              "lateArrivals": 1,
+              "departures": 1,
+              "noArrivals": 0,
+              "reEntries": 0,
+              "deviceAlerts": 1
+            }
+          }
+        ]
+      }
+    }
+  },
+  "listDestinations": {
+    "responses": {
+      "200": [
+        {
+          "destinationId": "0192f3c1-2e3f-7a40-b152-6374859a0b1c",
+          "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
+          "name": "Escuela",
+          "icon": "school",
+          "address": "Av. Insurgentes Sur 1234, Ciudad de México",
+          "latitude": 19.371234,
+          "longitude": -99.178456,
+          "radiusMeters": 150,
+          "timeZoneId": "America/Mexico_City",
+          "childIds": ["0192f3a8-0c4d-7e5f-a061-728394a5b6c7"],
+          "schedules": [
+            {
+              "scheduleId": "0192f3c1-2e40-7b51-8c63-7485960a1b2d",
+              "recurrenceType": "weekly",
+              "specificDate": null,
+              "daysOfWeek": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
+              "windowStartTime": "07:00",
+              "windowEndTime": "14:00",
+              "expectedArrivalTime": "07:30",
+              "toleranceMinutes": 15,
+              "nextWindowStartsAt": "2026-12-15T13:00:00Z",
+              "nextWindowEndsAt": "2026-12-15T20:00:00Z"
+            }
+          ],
+          "status": "active",
+          "configVersion": 3,
+          "syncStatus": [{ "childId": "0192f3a8-0c4d-7e5f-a061-728394a5b6c7", "status": "synced" }],
+          "createdAt": "2026-12-10T16:58:12Z"
+        }
+      ]
+    }
+  },
+  "createDestination": {
+    "request": {
+      "name": "Escuela",
+      "icon": "school",
+      "address": "Av. Insurgentes Sur 1234, Ciudad de México",
+      "latitude": 19.371234,
+      "longitude": -99.178456,
+      "radiusMeters": 150,
+      "timeZoneId": "America/Mexico_City",
+      "childIds": ["0192f3a8-0c4d-7e5f-a061-728394a5b6c7"],
+      "schedules": [
+        {
+          "recurrenceType": "weekly",
+          "daysOfWeek": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
+          "windowStartTime": "07:00",
+          "windowEndTime": "14:00",
+          "expectedArrivalTime": "07:30",
+          "toleranceMinutes": 15
+        }
+      ]
+    },
+    "responses": {
+      "201": {
+        "destinationId": "0192f3c1-2e3f-7a40-b152-6374859a0b1c",
+        "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
+        "name": "Escuela",
+        "icon": "school",
+        "address": "Av. Insurgentes Sur 1234, Ciudad de México",
+        "latitude": 19.371234,
+        "longitude": -99.178456,
+        "radiusMeters": 150,
+        "timeZoneId": "America/Mexico_City",
+        "childIds": ["0192f3a8-0c4d-7e5f-a061-728394a5b6c7"],
+        "schedules": [
+          {
+            "scheduleId": "0192f3c1-2e40-7b51-8c63-7485960a1b2d",
+            "recurrenceType": "weekly",
+            "specificDate": null,
+            "daysOfWeek": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
+            "windowStartTime": "07:00",
+            "windowEndTime": "14:00",
+            "expectedArrivalTime": "07:30",
+            "toleranceMinutes": 15,
+            "nextWindowStartsAt": "2026-12-15T13:00:00Z",
+            "nextWindowEndsAt": "2026-12-15T20:00:00Z"
+          }
+        ],
+        "status": "active",
+        "configVersion": 1,
+        "syncStatus": [{ "childId": "0192f3a8-0c4d-7e5f-a061-728394a5b6c7", "status": "pending" }],
+        "createdAt": "2026-12-14T16:58:12Z"
+      }
+    },
+    "errors": {
+      "VAL-001": {
+        "type": "https://api.saferoute.example/errors/VAL-001",
+        "title": "Validation failed",
+        "status": 400,
+        "detail": "Datos de entrada inválidos",
+        "code": "VAL-001",
+        "correlationId": "9a0b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d",
+        "errors": [{ "field": "radiusMeters", "message": "Entre 100 y 1000 metros" }]
+      },
+      "DST-002": {
+        "type": "https://api.saferoute.example/errors/DST-002",
+        "title": "Active destination limit reached",
+        "status": 422,
+        "code": "DST-002",
+        "correlationId": "0b1c2d3e-4f5a-4b6c-9d7e-8f9a0b1c2d3e"
+      },
+      "DST-003": {
+        "type": "https://api.saferoute.example/errors/DST-003",
+        "title": "Expected arrival time is outside the watch window",
+        "status": 422,
+        "code": "DST-003",
+        "correlationId": "8f3a91c2-6d2e-4b3a-9c01-2f5d8e7a1b4c"
+      }
+    }
+  },
+  "getDestination": {
+    "responses": {
+      "200": {
+        "destinationId": "0192f3c9-4a5b-7c6d-9e7f-8091a2b3c4d5",
+        "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
+        "name": "Casa de la abuela",
+        "icon": "family",
+        "address": null,
+        "latitude": 19.402315,
+        "longitude": -99.155874,
+        "radiusMeters": 200,
+        "timeZoneId": "America/Mexico_City",
+        "childIds": ["0192f3a8-0c4d-7e5f-a061-728394a5b6c7"],
+        "schedules": [
+          {
+            "scheduleId": "0192f3c9-4a5c-7d7e-8f80-91a2b3c4d5e6",
+            "recurrenceType": "once",
+            "specificDate": "2026-12-14",
+            "daysOfWeek": null,
+            "windowStartTime": "16:00",
+            "windowEndTime": "20:00",
+            "expectedArrivalTime": null,
+            "toleranceMinutes": 15,
+            "nextWindowStartsAt": "2026-12-14T22:00:00Z",
+            "nextWindowEndsAt": "2026-12-15T02:00:00Z"
+          }
+        ],
+        "status": "active",
+        "configVersion": 3,
+        "syncStatus": [{ "childId": "0192f3a8-0c4d-7e5f-a061-728394a5b6c7", "status": "synced" }],
+        "createdAt": "2026-12-12T18:20:45Z"
+      }
+    },
+    "errors": {
+      "DST-001": {
+        "type": "https://api.saferoute.example/errors/DST-001",
+        "title": "Destination not found",
+        "status": 404,
+        "code": "DST-001",
+        "correlationId": "1c2d3e4f-5a6b-4c7d-8e8f-9a0b1c2d3e4f"
+      }
+    }
+  },
+  "replaceDestination": {
+    "request": {
+      "name": "Escuela",
+      "icon": "school",
+      "address": "Av. Insurgentes Sur 1234, Ciudad de México",
+      "latitude": 19.371234,
+      "longitude": -99.178456,
+      "radiusMeters": 200,
+      "timeZoneId": "America/Mexico_City",
+      "childIds": ["0192f3a8-0c4d-7e5f-a061-728394a5b6c7"],
+      "schedules": [
+        {
+          "recurrenceType": "weekly",
+          "daysOfWeek": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
+          "windowStartTime": "07:00",
+          "windowEndTime": "14:30",
+          "expectedArrivalTime": "07:30",
+          "toleranceMinutes": 20
+        }
+      ]
+    },
+    "responses": {
+      "200": {
+        "destinationId": "0192f3c1-2e3f-7a40-b152-6374859a0b1c",
+        "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
+        "name": "Escuela",
+        "icon": "school",
+        "address": "Av. Insurgentes Sur 1234, Ciudad de México",
+        "latitude": 19.371234,
+        "longitude": -99.178456,
+        "radiusMeters": 200,
+        "timeZoneId": "America/Mexico_City",
+        "childIds": ["0192f3a8-0c4d-7e5f-a061-728394a5b6c7"],
+        "schedules": [
+          {
+            "scheduleId": "0192f3e2-7b8c-7d9e-8fa0-b1c2d3e4f5a6",
+            "recurrenceType": "weekly",
+            "specificDate": null,
+            "daysOfWeek": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
+            "windowStartTime": "07:00",
+            "windowEndTime": "14:30",
+            "expectedArrivalTime": "07:30",
+            "toleranceMinutes": 20,
+            "nextWindowStartsAt": "2026-12-15T13:00:00Z",
+            "nextWindowEndsAt": "2026-12-15T20:30:00Z"
+          }
+        ],
+        "status": "active",
+        "configVersion": 4,
+        "syncStatus": [{ "childId": "0192f3a8-0c4d-7e5f-a061-728394a5b6c7", "status": "pending" }],
+        "createdAt": "2026-12-10T16:58:12Z"
+      }
+    }
+  },
+  "changeDestinationStatus": {
+    "request": { "status": "paused" },
+    "responses": {
+      "200": {
+        "destinationId": "0192f3c1-2e3f-7a40-b152-6374859a0b1c",
+        "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
+        "name": "Escuela",
+        "icon": "school",
+        "address": "Av. Insurgentes Sur 1234, Ciudad de México",
+        "latitude": 19.371234,
+        "longitude": -99.178456,
+        "radiusMeters": 150,
+        "timeZoneId": "America/Mexico_City",
+        "childIds": ["0192f3a8-0c4d-7e5f-a061-728394a5b6c7"],
+        "schedules": [
+          {
+            "scheduleId": "0192f3c1-2e40-7b51-8c63-7485960a1b2d",
+            "recurrenceType": "weekly",
+            "specificDate": null,
+            "daysOfWeek": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
+            "windowStartTime": "07:00",
+            "windowEndTime": "14:00",
+            "expectedArrivalTime": "07:30",
+            "toleranceMinutes": 15,
+            "nextWindowStartsAt": null,
+            "nextWindowEndsAt": null
+          }
+        ],
+        "status": "paused",
+        "configVersion": 4,
+        "syncStatus": [{ "childId": "0192f3a8-0c4d-7e5f-a061-728394a5b6c7", "status": "pending" }],
+        "createdAt": "2026-12-10T16:58:12Z"
+      }
+    }
+  },
+  "sendDeviceLocation": {
+    "request": {
+      "locationRequestId": "0192ec50-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
+      "latitude": 19.371301,
+      "longitude": -99.17839,
+      "accuracyMeters": 18.5,
+      "capturedAt": "2026-12-14T13:41:44Z",
+      "isMock": false
+    }
+  },
+  "getDeviceGeofences": {
+    "responses": {
+      "200": {
+        "configVersion": 3,
+        "geofences": [
+          {
+            "destinationId": "0192f3c1-2e3f-7a40-b152-6374859a0b1c",
+            "name": "Escuela",
+            "icon": "school",
+            "address": "Av. Insurgentes Sur 1234, Ciudad de México",
+            "latitude": 19.371234,
+            "longitude": -99.178456,
+            "radiusMeters": 150,
+            "timeZoneId": "America/Mexico_City",
+            "schedules": [
+              {
+                "scheduleId": "0192f3c1-2e40-7b51-8c63-7485960a1b2d",
+                "recurrenceType": "weekly",
+                "specificDate": null,
+                "daysOfWeek": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
+                "windowStartTime": "07:00",
+                "windowEndTime": "14:00",
+                "expectedArrivalTime": "07:30",
+                "toleranceMinutes": 15,
+                "nextWindowStartsAt": "2026-12-15T13:00:00Z",
+                "nextWindowEndsAt": "2026-12-15T20:00:00Z"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "errors": {
+      "DEV-002": {
+        "type": "https://api.saferoute.example/errors/DEV-002",
+        "title": "Device not paired",
+        "status": 401,
+        "code": "DEV-002",
+        "correlationId": "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f6a"
+      }
+    }
+  },
+  "sendDeviceEvents": {
+    "request": {
+      "events": [
+        {
+          "eventId": "0192ec41-3a00-7b11-8c22-d3e4f5a6b7c8",
+          "type": "GEOFENCE_DWELL",
+          "destinationId": "0192f3c1-2e3f-7a40-b152-6374859a0b1c",
+          "occurredAt": "2026-12-14T13:21:44Z",
+          "location": {
+            "latitude": 19.371301,
+            "longitude": -99.17839,
+            "accuracyMeters": 18.5,
+            "isMock": false
+          },
+          "batteryLevel": 81
+        },
+        {
+          "eventId": "0192ee10-9a01-7b22-8c33-44d55e66f770",
+          "type": "GEOFENCE_EXIT",
+          "destinationId": "0192f3c1-2e3f-7a40-b152-6374859a0b1c",
+          "occurredAt": "2026-12-14T20:04:31Z",
+          "location": {
+            "latitude": 19.37441,
+            "longitude": -99.178012,
+            "accuracyMeters": 14.0,
+            "isMock": false
+          },
+          "batteryLevel": 64
+        }
+      ]
+    },
+    "responses": {
+      "202": {
+        "accepted": ["0192ee10-9a01-7b22-8c33-44d55e66f770"],
+        "duplicates": ["0192ec41-3a00-7b11-8c22-d3e4f5a6b7c8"],
+        "rejected": []
+      }
+    }
+  },
+  "sendHeartbeat": {
+    "request": {
+      "locationPermission": "always",
+      "isPreciseLocation": true,
+      "isBatteryOptimizationExempt": true,
+      "batteryLevel": 78,
+      "appliedConfigVersion": 3
+    },
+    "responses": {
+      "200": { "configVersion": 3 }
+    }
+  },
+  "pairDevice": {
+    "request": {
+      "pairingCode": "482913",
+      "device": {
+        "manufacturer": "motorola",
+        "model": "moto g54",
+        "osVersion": "14",
+        "appVersion": "1.0.0",
+        "pushToken": "dX3kR7pQ9mN1:APA91bH5tK8wL2vC6xZ0aS4dF7gJ9hY3uI6oP1qE5rT8yW2",
+        "hasGooglePlayServices": true
+      }
+    },
+    "responses": {
+      "200": {
+        "deviceId": "0192f3b2-11aa-7bcd-8e01-23456789abcd",
+        "child": {
+          "childId": "0192f3a8-0c4d-7e5f-a061-728394a5b6c7",
+          "displayName": "Sofía"
+        },
+        "tokens": {
+          "tokenType": "Bearer",
+          "accessToken": "eyJhbGciOiJFUzI1NiIsImtpZCI6IjIwMjYtMTIifQ.eyJzdWIiOiIwMTkyZjNiMi0xMWFhIn0.c2lnbmF0dXJh",
+          "accessTokenExpiresAt": "2026-12-14T16:30:00Z",
+          "refreshToken": "Lm4QzX8cV2bN6mK0jH4gF8dS2aP6oI0uY4tR8eW2qA6"
+        },
+        "geofenceConfigVersion": 3
+      }
+    },
+    "errors": {
+      "DEV-001": {
+        "type": "https://api.saferoute.example/errors/DEV-001",
+        "title": "Invalid or expired pairing code",
+        "status": 400,
+        "detail": "Código de vinculación inválido, usado o vencido",
+        "code": "DEV-001",
+        "correlationId": "3e4f5a6b-7c8d-4e9f-8a0b-2c3d4e5f6a7b"
+      },
+      "DEV-004": {
+        "type": "https://api.saferoute.example/errors/DEV-004",
+        "title": "Device not supported",
+        "status": 422,
+        "code": "DEV-004",
+        "correlationId": "4f5a6b7c-8d9e-4f0a-9b1c-3d4e5f6a7b8c"
+      }
+    }
+  },
+  "refreshDeviceTokens": {
+    "request": { "refreshToken": "Lm4QzX8cV2bN6mK0jH4gF8dS2aP6oI0uY4tR8eW2qA6" },
+    "responses": {
+      "200": {
+        "tokenType": "Bearer",
+        "accessToken": "eyJhbGciOiJFUzI1NiIsImtpZCI6IjIwMjYtMTIifQ.eyJzdWIiOiIwMTkyZjNiMi0xMWFhIn0.bmV3LXNpZ25hdHVyZQ",
+        "accessTokenExpiresAt": "2026-12-14T16:45:00Z",
+        "refreshToken": "Nb5vC7xZ9aS1dF3gH5jK7lQ9wE1rT3yU5iO7pA9sD1f",
+        "refreshTokenExpiresAt": "2036-12-11T16:30:00Z"
+      }
+    }
+  },
+  "listFamilyGroups": {
+    "responses": {
+      "200": [
+        {
+          "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
+          "name": "Familia Martínez",
+          "role": "owner",
+          "ownerGuardianId": "0192f3a0-6b1c-7d2e-9f40-1a2b3c4d5e6f",
+          "memberCount": 2
+        }
+      ]
+    }
+  },
+  "getFamilyGroup": {
+    "responses": {
+      "200": {
+        "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
+        "name": "Familia Martínez",
+        "ownerGuardianId": "0192f3a0-6b1c-7d2e-9f40-1a2b3c4d5e6f",
+        "members": [
+          {
+            "guardianId": "0192f3a0-6b1c-7d2e-9f40-1a2b3c4d5e6f",
+            "displayName": "Laura",
+            "role": "owner",
+            "joinedAt": "2026-12-10T16:00:00Z"
+          },
+          {
+            "guardianId": "0192f3a5-1d2e-7f30-8a41-5b6c7d8e9f01",
+            "displayName": "Carlos",
+            "role": "member",
+            "joinedAt": "2026-12-11T02:14:09Z"
+          }
+        ],
+        "children": [
+          {
+            "childId": "0192f3a8-0c4d-7e5f-a061-728394a5b6c7",
+            "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
+            "displayName": "Sofía",
+            "birthYear": 2015,
+            "photoUrl": null
+          }
+        ]
+      }
+    },
+    "errors": {
+      "FAM-001": {
+        "type": "https://api.saferoute.example/errors/FAM-001",
+        "title": "Family group not found",
+        "status": 404,
+        "code": "FAM-001",
+        "correlationId": "5a6b7c8d-9e0f-4a1b-8c2d-4e5f6a7b8c9d"
+      }
+    }
+  },
+  "renameFamilyGroup": {
+    "request": { "name": "Familia Martínez Ruiz" },
+    "responses": {
+      "200": {
+        "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
+        "name": "Familia Martínez Ruiz",
+        "ownerGuardianId": "0192f3a0-6b1c-7d2e-9f40-1a2b3c4d5e6f",
+        "members": [
+          {
+            "guardianId": "0192f3a0-6b1c-7d2e-9f40-1a2b3c4d5e6f",
+            "displayName": "Laura",
+            "role": "owner",
+            "joinedAt": "2026-12-10T16:00:00Z"
+          }
+        ],
+        "children": []
+      }
+    }
+  },
+  "createInvitation": {
+    "request": { "email": "carlos.ruiz@example.com" },
+    "responses": {
+      "201": {
+        "invitationId": "0192f3d0-5e6f-7a81-9b92-a3b4c5d6e7f8",
+        "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
+        "token": "In7vB9nM1kL3jH5gF7dS9aQ1wE3rT5yU7iO9pL1kJ3h",
+        "inviteUrl": "saferoute://invitations/accept?token=In7vB9nM1kL3jH5gF7dS9aQ1wE3rT5yU7iO9pL1kJ3h",
+        "expiresAt": "2026-12-21T16:00:00Z"
+      }
+    }
+  },
+  "listGroupEvents": {
+    "responses": {
+      "200": {
+        "items": [
+          {
+            "safetyEventId": "0192ee10-9a7f-7c01-9d12-3e4f5a6b7c8d",
+            "type": "DEPARTURE",
+            "childId": "0192f3a8-0c4d-7e5f-a061-728394a5b6c7",
+            "destinationId": "0192f3c1-2e3f-7a40-b152-6374859a0b1c",
+            "occurredAt": "2026-12-14T20:04:31Z",
+            "detectedBy": "geofence_exit",
+            "isLocationUnverified": false,
+            "hasLocation": true,
+            "actorGuardianId": null
+          },
+          {
+            "safetyEventId": "0192ec41-3b9e-7f00-a111-2b3c4d5e6f70",
+            "type": "ARRIVAL",
+            "childId": "0192f3a8-0c4d-7e5f-a061-728394a5b6c7",
+            "destinationId": "0192f3c1-2e3f-7a40-b152-6374859a0b1c",
+            "occurredAt": "2026-12-14T13:21:44Z",
+            "detectedBy": "geofence_dwell",
+            "isLocationUnverified": false,
+            "hasLocation": true,
+            "actorGuardianId": null
+          }
+        ],
+        "nextCursor": null,
+        "availableFrom": "2026-11-14T16:00:00Z",
+        "isRangeTruncated": false
+      }
+    }
+  },
+  "listChildEvents": {
+    "responses": {
+      "200": {
+        "items": [
+          {
+            "safetyEventId": "0192ec41-3b9e-7f00-a111-2b3c4d5e6f70",
+            "type": "ARRIVAL",
+            "childId": "0192f3a8-0c4d-7e5f-a061-728394a5b6c7",
+            "destinationId": "0192f3c1-2e3f-7a40-b152-6374859a0b1c",
+            "occurredAt": "2026-12-14T13:21:44Z",
+            "detectedBy": "geofence_dwell",
+            "isLocationUnverified": false,
+            "hasLocation": true,
+            "actorGuardianId": null
+          }
+        ],
+        "nextCursor": "MjAyNi0xMi0xNFQxMzoyMTo0NFp8MDE5MmVjNDEtM2I5ZQ",
+        "availableFrom": "2026-11-14T16:00:00Z",
+        "isRangeTruncated": false
+      }
+    }
+  },
+  "acceptInvitation": {
+    "responses": {
+      "200": {
+        "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
+        "name": "Familia Martínez",
+        "role": "member",
+        "ownerGuardianId": "0192f3a0-6b1c-7d2e-9f40-1a2b3c4d5e6f",
+        "memberCount": 2
+      }
+    },
+    "errors": {
+      "FAM-002": {
+        "type": "https://api.saferoute.example/errors/FAM-002",
+        "title": "Invitation expired",
+        "status": 410,
+        "code": "FAM-002",
+        "correlationId": "6b7c8d9e-0f1a-4b2c-9d3e-5f6a7b8c9d0e"
+      }
+    }
+  },
+  "getProfile": {
+    "responses": {
+      "200": {
+        "guardianId": "0192f3a0-6b1c-7d2e-9f40-1a2b3c4d5e6f",
+        "email": "laura.martinez@example.com",
+        "displayName": "Laura",
+        "phoneNumber": "+5215512345678",
+        "isEmailVerified": true,
+        "currentPrivacyNoticeVersion": "2026-10",
+        "consents": [
+          { "scope": "terms", "privacyNoticeVersion": "2026-10", "grantedAt": "2026-12-10T16:00:00Z" }
+        ],
+        "pendingConsents": ["child_location"]
+      }
+    }
+  },
+  "updateProfile": {
+    "request": { "displayName": "Laura M.", "phoneNumber": "+5215587654321" },
+    "responses": {
+      "200": {
+        "guardianId": "0192f3a0-6b1c-7d2e-9f40-1a2b3c4d5e6f",
+        "email": "laura.martinez@example.com",
+        "displayName": "Laura M.",
+        "phoneNumber": "+5215587654321",
+        "isEmailVerified": true,
+        "currentPrivacyNoticeVersion": "2026-10",
+        "consents": [
+          { "scope": "terms", "privacyNoticeVersion": "2026-10", "grantedAt": "2026-12-10T16:00:00Z" },
+          { "scope": "child_location", "privacyNoticeVersion": "2026-10", "grantedAt": "2026-12-10T16:05:00Z" }
+        ],
+        "pendingConsents": []
+      }
+    }
+  },
+  "grantConsents": {
+    "request": { "privacyNoticeVersion": "2026-10", "scopes": ["child_location"] },
+    "responses": {
+      "200": {
+        "guardianId": "0192f3a0-6b1c-7d2e-9f40-1a2b3c4d5e6f",
+        "email": "laura.martinez@example.com",
+        "displayName": "Laura",
+        "phoneNumber": "+5215512345678",
+        "isEmailVerified": true,
+        "currentPrivacyNoticeVersion": "2026-10",
+        "consents": [
+          { "scope": "terms", "privacyNoticeVersion": "2026-10", "grantedAt": "2026-12-10T16:00:00Z" },
+          { "scope": "child_location", "privacyNoticeVersion": "2026-10", "grantedAt": "2026-12-14T16:05:00Z" }
+        ],
+        "pendingConsents": []
+      }
+    },
+    "errors": {
+      "PRV-001": {
+        "type": "https://api.saferoute.example/errors/PRV-001",
+        "title": "Consent required",
+        "status": 403,
+        "code": "PRV-001",
+        "correlationId": "7c8d9e0f-1a2b-4c3d-8e4f-6a7b8c9d0e1f"
+      }
+    }
+  },
+  "getNotificationPreferences": {
+    "responses": {
+      "200": {
+        "preferences": [
+          { "destinationId": null, "eventType": "ARRIVAL", "isEnabled": true, "isPriority": false, "isDefault": true },
+          { "destinationId": null, "eventType": "NO_ARRIVAL", "isEnabled": true, "isPriority": true, "isDefault": true },
+          {
+            "destinationId": "0192f3c1-2e3f-7a40-b152-6374859a0b1c",
+            "eventType": "DEPARTURE",
+            "isEnabled": true,
+            "isPriority": true,
+            "isDefault": false
+          }
+        ]
+      }
+    }
+  },
+  "updateNotificationPreferences": {
+    "request": {
+      "preferences": [
+        {
+          "destinationId": "0192f3c1-2e3f-7a40-b152-6374859a0b1c",
+          "eventType": "DEPARTURE",
+          "isEnabled": true,
+          "isPriority": true
+        },
+        { "destinationId": null, "eventType": "BATTERY_LOW", "isEnabled": false, "isPriority": false }
+      ]
+    },
+    "responses": {
+      "200": {
+        "preferences": [
+          {
+            "destinationId": "0192f3c1-2e3f-7a40-b152-6374859a0b1c",
+            "eventType": "DEPARTURE",
+            "isEnabled": true,
+            "isPriority": true,
+            "isDefault": false
+          },
+          { "destinationId": null, "eventType": "BATTERY_LOW", "isEnabled": false, "isPriority": false, "isDefault": false }
+        ]
+      }
+    }
+  },
+  "listNotifications": {
+    "responses": {
+      "200": {
+        "items": [
+          {
+            "notificationId": "0192ec41-3c10-7a22-b333-4c5d6e7f8091",
+            "safetyEventId": "0192ec41-3b9e-7f00-a111-2b3c4d5e6f70",
+            "type": "ARRIVAL",
+            "childId": "0192f3a8-0c4d-7e5f-a061-728394a5b6c7",
+            "destinationId": "0192f3c1-2e3f-7a40-b152-6374859a0b1c",
+            "occurredAt": "2026-12-14T13:21:44Z",
+            "priority": "normal",
+            "status": "sent",
+            "isLocationUnverified": false,
+            "readAt": null
+          }
+        ],
+        "nextCursor": null
+      }
+    }
+  },
+  "getPrivacyNotice": {
+    "responses": {
+      "200": {
+        "version": "2026-10",
+        "publishedAt": "2026-10-01T06:00:00Z",
+        "url": "https://saferoute.example/privacidad/2026-10"
+      }
+    }
+  }
+}

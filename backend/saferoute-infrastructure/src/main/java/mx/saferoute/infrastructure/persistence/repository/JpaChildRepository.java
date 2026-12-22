@@ -12,6 +12,7 @@ import mx.saferoute.domain.model.child.Child;
 import mx.saferoute.domain.model.child.ChildId;
 import mx.saferoute.domain.model.child.PairingCode;
 import mx.saferoute.domain.model.family.FamilyGroupId;
+import mx.saferoute.domain.model.guardian.GuardianId;
 import mx.saferoute.infrastructure.persistence.entity.ChildEntity;
 import mx.saferoute.infrastructure.persistence.entity.PairingCodeEntity;
 
@@ -106,6 +107,7 @@ public final class JpaChildRepository implements ChildRepository {
       entity.setChildId(childId.value());
       entity.setCodeHash(code.codeHash());
       entity.setExpiresAt(code.expiresAt());
+      entity.setCreatedByGuardianId(code.createdBy().map(GuardianId::value).orElse(null));
       entityManager.persist(entity);
     }
     entity.setRedeemedAt(code.redeemedAt().orElse(null));
@@ -125,6 +127,9 @@ public final class JpaChildRepository implements ChildRepository {
                     p.getPairingCodeId(),
                     p.getCodeHash(),
                     p.getExpiresAt(),
+                    p.getCreatedByGuardianId() == null
+                        ? null
+                        : new GuardianId(p.getCreatedByGuardianId()),
                     p.getRedeemedAt(),
                     p.isActive()))
             .toList();

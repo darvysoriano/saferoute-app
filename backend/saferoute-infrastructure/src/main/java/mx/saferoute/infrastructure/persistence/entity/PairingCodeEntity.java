@@ -26,6 +26,9 @@ public class PairingCodeEntity {
   @Column(name = "expires_at", nullable = false, updatable = false)
   private Instant expiresAt;
 
+  @Column(name = "created_by_guardian_id", updatable = false)
+  private @Nullable UUID createdByGuardianId;
+
   @Column(name = "redeemed_at")
   private @Nullable Instant redeemedAt;
 
@@ -62,6 +65,14 @@ public class PairingCodeEntity {
 
   public void setExpiresAt(Instant expiresAt) {
     this.expiresAt = expiresAt;
+  }
+
+  public @Nullable UUID getCreatedByGuardianId() {
+    return createdByGuardianId;
+  }
+
+  public void setCreatedByGuardianId(@Nullable UUID createdByGuardianId) {
+    this.createdByGuardianId = createdByGuardianId;
   }
 
   public @Nullable Instant getRedeemedAt() {

@@ -41,6 +41,7 @@ public class AuthController {
   }
 
   @PostMapping("/register")
+  @ResponseStatus(HttpStatus.CREATED)
   @SecurityRequirements
   @Operation(
       operationId = "registerGuardian",

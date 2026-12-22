@@ -44,6 +44,8 @@ logging:
 springdoc:
   # Orden estable del documento: la copia versionada en docs/api/openapi.yaml se compara en una prueba.
   writer-with-order-by-keys: true
+  # Los controladores no declaran produces; sin esto el documento publica las respuestas como */*.
+  default-produces-media-type: application/json
   api-docs:
     enabled: false
   swagger-ui:

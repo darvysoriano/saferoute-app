@@ -6,12 +6,12 @@
 |---|---|
 | Producto | SafeRoute (aplicación móvil) |
 | Documento | Especificación Técnica del Sistema: requisitos, arquitectura, contratos, modelo de datos y plan de QA |
-| Versión | 1.13 |
+| Versión | 1.15 |
 | Estado | Borrador para revisión |
-| Fecha | 2026-11-23 |
+| Fecha | 2026-12-21 |
 | Responsable | Darvy |
-| Documentos base | [PRD-SafeRoute.md](../prd/PRD-SafeRoute.md) v0.5 · [SDD-SafeRoute.md](SDD-SafeRoute.md) v0.15 |
-| Documento relacionado | [TRAZABILIDAD.md](../analysis/TRAZABILIDAD.md) v1.9 |
+| Documentos base | [PRD-SafeRoute.md](../prd/PRD-SafeRoute.md) v0.5 · [SDD-SafeRoute.md](SDD-SafeRoute.md) v0.19 |
+| Documento relacionado | [TRAZABILIDAD.md](../analysis/TRAZABILIDAD.md) v1.13 |
 
 ### Historial de cambios
 
@@ -21,6 +21,8 @@
 | 1.1 | 2026-11-09 | Corrección de los hallazgos de la matriz de trazabilidad: casos de prueba `QA-AUT`, `QA-FAM`, `QA-DST`, `QA-EVT`, `QA-NTF`, `QA-DEV`, `QA-HIS` y `QA-PRV` (§5.6 a §5.13; el plan de QA pasa a §5.14) (H-02); tabla `account_token` (H-03); retención de eventos a 30 días con agregado anónimo `safety_event_daily_stat` (H-06); se retira el origen `heartbeat` de `location_sample` (H-08); endpoint de reportes de fallos (§3.6, H-07); códigos `AUT-006` y `AUT-007`. |
 | 1.1.1 | 2026-11-09 | Ajuste editorial: JUnit Jupiter 6, la versión que gestiona Spring Boot 4.1 (antes "JUnit 5"). |
 | 1.1.2 | 2026-11-09 | Ajuste editorial: el perfil local se llama `dev` (SDD v0.5 §2.4). |
+| 1.15 | 2026-12-21 | Atención de pendientes de la auditoría v1.14 sin cambio de comportamiento. D-11: se guarda el tutor que genera el código de vinculación. C-10: valores permitidos como `enum`. C-11: `required` en los esquemas de respuesta (`ResponseSchemaRequirements`). `openapi.yaml` regenerado con ejemplos, `201` en el registro y `application/json`. Siguen pendientes, porque cambiarían el comportamiento: D-10 (`audit_log`, `failed_task`, `safety_event_daily_stat`, `data_export`), C-09 y C-12 (§3.8, §4.6.1). |
+| 1.14 | 2026-12-21 | Auditoría del modelo y del contrato frente al DDL de `V0_1` a `V8`, las entidades JPA y los controladores. **§4.6:** un diagrama entidad-relación único con las 29 tablas, PK, FK, únicas y cardinalidades; sustituye al de esta sección y al del SDD §6.2. **§4.6.1:** discrepancias D-01 a D-13. **§4.2:** cifras corregidas y migraciones V5 a V8. **§4.3:** describe las 17 entidades reales y retira los fragmentos de clases que no existen. **§3.1 a §3.3:** los fragmentos OpenAPI se consolidan en `docs/api/openapi.yaml`, con ejemplos validados por `OpenApiExamplesTest`. **§3.4 a §3.6:** marcadas como diseño pendiente. **§3.8:** discrepancias C-01 a C-13. |
 | 1.13 | 2026-11-24 | App Android completa: pruebas nuevas `InboxViewModelTest`, `AccountLinkViewModelTest`, `GeofenceDataTest`, contratos HTTP de los endpoints nuevos (`RemotesHttpTest`, `ChildModeHttpTest`), deep links en `MainActivityTest` y `NavigationEspressoTest` en el emulador. Todos los endpoints del API tienen cliente en la app. |
 | 1.12 | 2026-11-23 | Preparación para producción: RF-017, RF-018 y RF-044 implementados con pruebas automatizadas (`VerificationServiceTest`, E2E-VER-01, E2E-CHD-02, E2E-OPS-01, `ChildModeAndroidTest`, `ChildModeHttpTest`, `ChildModeEspressoTest`); la regla de bloqueo de la §5.14.8 ya no aplica a ningún Must. Contratos nuevos `POST /device/token/refresh` y `PUT /device/push-token/{token}`; `429 AUT-005` en los endpoints de autenticación. Hallazgos y correcciones en [`REPORTE-TECNICO-PRODUCCION.md`](../analysis/REPORTE-TECNICO-PRODUCCION.md). |
 | 1.11 | 2026-11-23 | Validación QA de RF-001 a RF-046: plan, estrategia, matriz y reporte en `docs/qa/`; la §5.14 agrega las suites E2E del API (RestAssured sobre HTTP real con Testcontainers y Mockito) y de interfaz (Espresso con Hilt en el emulador). |
@@ -976,469 +978,63 @@ public void onMessageReceived(@NonNull RemoteMessage message) {
 
 ### 3.1 Convenciones comunes
 
-Según el SDD §7.1: base `/api/v1`, JSON `camelCase`, fechas ISO 8601 UTC, errores `application/problem+json` con `code` y `correlationId`, `X-Correlation-Id` y `X-App-Version` en cada petición. Los contratos se publican como OpenAPI 3.1 generado por springdoc-openapi; los fragmentos siguientes son la especificación de referencia.
+Según el SDD §7.1:
 
-**Esquemas comunes**
+- **Formato:** base `/api/v1`, JSON en `camelCase` y fechas ISO 8601 en UTC.
+- **Errores:** `application/problem+json` con `code` y `correlationId`.
+- **Correlación:** cabecera `X-Correlation-Id`, aceptada y devuelta.
 
-```yaml
-openapi: 3.1.0
-info:
-  title: SafeRoute API
-  version: 1.0.0
-servers:
-  - url: https://api.saferoute.example/api/v1   # dominio pendiente (PT-06)
-  - url: http://10.0.2.2:8080/api/v1            # local desde el emulador
-components:
-  securitySchemes:
-    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
-  schemas:
-    Problem:
-      type: object
-      required: [type, title, status, code, correlationId]
-      properties:
-        type: { type: string, format: uri, example: "https://api.saferoute.example/errors/VAL-001" }
-        title: { type: string, example: "Validation failed" }
-        status: { type: integer, example: 400 }
-        detail: { type: string }
-        code: { type: string, pattern: "^[A-Z]{3}-\\d{3}$", example: "VAL-001" }
-        correlationId: { type: string, format: uuid }
-        errors:
-          type: array
-          items:
-            type: object
-            required: [field, message]
-            properties:
-              field: { type: string, example: "password" }
-              message: { type: string, example: "Debe tener al menos 8 caracteres con letras y números" }
-    TokenPair:
-      type: object
-      required: [tokenType, accessToken, accessTokenExpiresAt, refreshToken]
-      properties:
-        tokenType: { type: string, const: Bearer }
-        accessToken: { type: string }
-        accessTokenExpiresAt: { type: string, format: date-time }
-        refreshToken: { type: string }
-    Guardian:
-      type: object
-      required: [guardianId, email, displayName, isEmailVerified]
-      properties:
-        guardianId: { type: string, format: uuid }
-        email: { type: string, format: email }
-        displayName: { type: string, maxLength: 50 }
-        isEmailVerified: { type: boolean }
-```
+**Contrato único.** Desde la v1.14 el contrato de todas las operaciones implementadas está solo en [`docs/api/openapi.yaml`](../api/openapi.yaml) (OpenAPI 3.1). Esta especificación ya no copia fragmentos YAML: los fragmentos anteriores de las §3.1 a §3.3 se consolidaron en ese archivo y sus diferencias con el código están en la §3.8. Se construye así:
+
+| Pieza | Dónde | Qué garantiza |
+|---|---|---|
+| Esquemas y operaciones | springdoc los genera desde los controladores y los DTO de `saferoute-api` | El contrato describe lo que el código hace |
+| Campos obligatorios de las respuestas | `ResponseSchemaRequirements`, desde la nulabilidad JSpecify de los DTO | `required` en cada esquema de respuesta; los demás campos pueden ser `null` |
+| Respuesta de error común | `OpenApiConfiguration`: respuesta `default` con el esquema `Problem` en cada operación | Todo error sigue el RFC 9457 |
+| Ejemplos | [`openapi/examples.json`](../../backend/saferoute-api/src/main/resources/openapi/examples.json), agregados por `OpenApiExamples`. Cubren la petición, la respuesta exitosa y los errores del catálogo, por `operationId`. | Un ejemplo de una operación, respuesta o cuerpo inexistente detiene la generación |
+| Validez de los ejemplos | `OpenApiExamplesTest`, prueba unitaria sin Docker | Cada petición se deserializa en su DTO y pasa Bean Validation. Cada respuesta se deserializa completa en el tipo que devuelve la operación, con su código HTTP y sin nulos en campos obligatorios. Cada error coincide con el catálogo `Errors` (`type`, `title`, `status` y `detail`). Toda operación con cuerpo tiene ejemplo. |
+| Copia versionada | `OpenApiDocumentTest` | Compara `openapi.yaml` con el documento generado; se regenera con `-Dopenapi.update=true` |
+
+**Esquemas comunes en `openapi.yaml`:**
+
+| Esquema | Uso |
+|---|---|
+| `Problem` | Error con `type`, `title`, `status`, `code`, `correlationId`, y `detail` y `errors[]` solo en validación |
+| `AuthResponse`, `Guardian`, `AuthTokens` | Registro e inicio de sesión del tutor; `AuthTokens` también en `refreshTokens` y `refreshDeviceTokens` |
+| `DevicePairingResponse`, `DeviceTokens` | Vinculación del dispositivo del menor |
+| `DestinationRequest`, `DestinationResponse`, `ScheduleRequest`, `ScheduleResponse`, `SyncStatus` | Destinos y horarios |
 
 ### 3.2 Autenticación de tutor y vinculación del menor
 
 El tutor tiene cuenta (registro e inicio de sesión). El menor **no** tiene cuenta ni contraseña: su "inicio de sesión" es la vinculación del dispositivo con un código generado por el tutor (RF-015), que emite credenciales del principal `device`.
 
-#### 3.2.1 `POST /api/v1/auth/register` — registro del tutor
+| Operación | `operationId` | Éxito | Petición → respuesta | Errores del catálogo |
+|---|---|---|---|---|
+| `POST /api/v1/auth/register` | `registerGuardian` | `201` | `Register` → `AuthResponse` con `familyGroupId` del grupo creado e `isNewAccount: true` | `VAL-001`, `AUT-004`, `PRV-001` |
+| `POST /api/v1/auth/login` | `loginGuardian` | `200` | `Login` → `AuthResponse` | `VAL-001`, `AUT-001` (no distingue si el correo existe), `AUT-005` |
+| `POST /api/v1/auth/google` | `loginWithGoogle` | `200` | `Google` (`idToken`; `acceptedPrivacyNoticeVersion` obligatorio si la cuenta es nueva) → `AuthResponse` | `AUT-001`, `PRV-001` |
+| `POST /api/v1/device/pair` | `pairDevice` | `200` | `PairDeviceRequest` → `DevicePairingResponse` | `VAL-001`, `DEV-001`, `DEV-003`, `DEV-004` |
 
-```yaml
-paths:
-  /auth/register:
-    post:
-      tags: [auth]
-      summary: Register a guardian with email and password
-      operationId: registerGuardian
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [email, password, displayName, acceptedPrivacyNoticeVersion]
-              properties:
-                email: { type: string, format: email, maxLength: 500 }
-                password: { type: string, minLength: 8, maxLength: 128 }
-                displayName: { type: string, minLength: 1, maxLength: 50 }
-                phoneNumber: { type: string, pattern: "^\\+[1-9]\\d{7,14}$" }
-                acceptedPrivacyNoticeVersion: { type: string }
-      responses:
-        "201":
-          description: Guardian created; email verification pending
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  guardian: { $ref: "#/components/schemas/Guardian" }
-                  familyGroupId: { type: string, format: uuid }
-                  tokens: { $ref: "#/components/schemas/TokenPair" }
-        "400": { description: Invalid input (VAL-001), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
-        "409": { description: Email already registered (AUT-004), content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
-```
+Reglas que el esquema no expresa:
 
-Petición:
-
-```http
-POST /api/v1/auth/register
-Content-Type: application/json
-X-App-Version: 1.0.0
-```
-
-```json
-{
-  "email": "laura.martinez@example.com",
-  "password": "Escuela2026",
-  "displayName": "Laura",
-  "phoneNumber": "+5215512345678",
-  "acceptedPrivacyNoticeVersion": "2026-10"
-}
-```
-
-Respuesta `201 Created`:
-
-```json
-{
-  "guardian": {
-    "guardianId": "0192f3a0-6b1c-7d2e-9f40-1a2b3c4d5e6f",
-    "email": "laura.martinez@example.com",
-    "displayName": "Laura",
-    "isEmailVerified": false
-  },
-  "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
-  "tokens": {
-    "tokenType": "Bearer",
-    "accessToken": "eyJhbGciOiJFUzI1NiIsImtpZCI6IjIwMjYtMTAifQ...",
-    "accessTokenExpiresAt": "2026-10-22T17:15:00Z",
-    "refreshToken": "rt_7Qm9b2Xc...c41"
-  }
-}
-```
-
-Respuesta `400` (validación):
-
-```json
-{
-  "type": "https://api.saferoute.example/errors/VAL-001",
-  "title": "Validation failed",
-  "status": 400,
-  "code": "VAL-001",
-  "correlationId": "c4d19e77-2b8f-4a51-b7e3-90d64c2f8a15",
-  "errors": [
-    { "field": "password", "message": "Debe tener al menos 8 caracteres con letras y números" }
-  ]
-}
-```
-
-#### 3.2.2 `POST /api/v1/auth/login` — inicio de sesión del tutor
-
-```yaml
-  /auth/login:
-    post:
-      tags: [auth]
-      summary: Authenticate a guardian
-      operationId: loginGuardian
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [email, password]
-              properties:
-                email: { type: string, format: email }
-                password: { type: string }
-      responses:
-        "200":
-          description: Authenticated
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  guardian: { $ref: "#/components/schemas/Guardian" }
-                  tokens: { $ref: "#/components/schemas/TokenPair" }
-        "401": { description: Invalid credentials (AUT-001) }
-        "429": { description: Too many attempts (AUT-005) }
-```
-
-Petición:
-
-```json
-{ "email": "laura.martinez@example.com", "password": "Escuela2026" }
-```
-
-Respuesta `200 OK`:
-
-```json
-{
-  "guardian": {
-    "guardianId": "0192f3a0-6b1c-7d2e-9f40-1a2b3c4d5e6f",
-    "email": "laura.martinez@example.com",
-    "displayName": "Laura",
-    "isEmailVerified": true
-  },
-  "tokens": {
-    "tokenType": "Bearer",
-    "accessToken": "eyJhbGciOiJFUzI1NiIsImtpZCI6IjIwMjYtMTAifQ...",
-    "accessTokenExpiresAt": "2026-10-22T17:30:00Z",
-    "refreshToken": "rt_Pz81kLq...9ad"
-  }
-}
-```
-
-Respuesta `401 Unauthorized` (el mensaje no distingue si el correo existe):
-
-```json
-{
-  "type": "https://api.saferoute.example/errors/AUT-001",
-  "title": "Invalid credentials",
-  "status": 401,
-  "code": "AUT-001",
-  "correlationId": "5e2c7d90-1f4a-4c6b-8d23-7a9b0e3f6c48"
-}
-```
-
-El acceso con Google (`POST /api/v1/auth/google`, cuerpo `{ "idToken": "..." }`) devuelve la misma respuesta que el login.
-
-#### 3.2.3 `POST /api/v1/device/pair` — vinculación ("login") del dispositivo del menor
-
-```yaml
-  /device/pair:
-    post:
-      tags: [device]
-      summary: Redeem a pairing code and obtain device credentials
-      operationId: pairDevice
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [pairingCode, device]
-              properties:
-                pairingCode: { type: string, pattern: "^\\d{6}$" }
-                device:
-                  type: object
-                  required: [manufacturer, model, osVersion, appVersion, hasGooglePlayServices]
-                  properties:
-                    manufacturer: { type: string, maxLength: 50 }
-                    model: { type: string, maxLength: 50 }
-                    osVersion: { type: string, maxLength: 50 }
-                    appVersion: { type: string, maxLength: 50 }
-                    pushToken: { type: string, maxLength: 500 }
-                    hasGooglePlayServices: { type: boolean }
-      responses:
-        "200":
-          description: Device paired
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  deviceId: { type: string, format: uuid }
-                  child:
-                    type: object
-                    properties:
-                      childId: { type: string, format: uuid }
-                      displayName: { type: string }
-                  tokens: { $ref: "#/components/schemas/TokenPair" }
-                  geofenceConfigVersion: { type: integer }
-        "400": { description: Invalid or expired code (DEV-001) }
-        "422": { description: Device without Google Play Services (DEV-004) }
-        "429": { description: Too many attempts (DEV-003) }
-```
-
-Petición (el código llega por QR o se escribe):
-
-```json
-{
-  "pairingCode": "482913",
-  "device": {
-    "manufacturer": "motorola",
-    "model": "moto g54",
-    "osVersion": "14",
-    "appVersion": "1.0.0",
-    "pushToken": "fcm_dX3k...Q9",
-    "hasGooglePlayServices": true
-  }
-}
-```
-
-Respuesta `200 OK`:
-
-```json
-{
-  "deviceId": "0192f3b2-11aa-7bcd-8e01-23456789abcd",
-  "child": {
-    "childId": "0192f3a8-0c4d-7e5f-a061-728394a5b6c7",
-    "displayName": "Sofía"
-  },
-  "tokens": {
-    "tokenType": "Bearer",
-    "accessToken": "eyJhbGciOiJFUzI1NiIsImtpZCI6IjIwMjYtMTAifQ...",
-    "accessTokenExpiresAt": "2026-10-22T17:30:00Z",
-    "refreshToken": "drt_Lm4Q...7e"
-  },
-  "geofenceConfigVersion": 3
-}
-```
-
-Tras la vinculación, el dispositivo descarga su configuración con `GET /api/v1/device/geofences` y renueva sus tokens con `POST /api/v1/auth/refresh`. El objeto `tokens` del dispositivo no incluye `refreshTokenExpiresAt`: su token de refresco no vence mientras siga vinculado. La respuesta lleva `Cache-Control: no-store`.
+- **Formato del código de vinculación:** el `pairingCode` debe tener 6 dígitos, pero el DTO no lo restringe. El servicio responde `DEV-001` y cuenta el intento fallido para el límite de `DEV-003`; un `@Pattern` en el DTO respondería `VAL-001` sin contar el intento.
+- **Sin caché:** las respuestas con tokens llevan `Cache-Control: no-store`.
+- **Tras vincularse:** el dispositivo descarga su configuración con `GET /api/v1/device/geofences` y renueva sus tokens con `POST /api/v1/device/token/refresh`.
+- **Vigencia del refresco del dispositivo:** `DeviceTokens` no incluye `refreshTokenExpiresAt` porque el token de refresco del dispositivo no vence mientras siga vinculado. La renovación sí lo devuelve, con un plazo técnico de 10 años (§3.8, C-09).
 
 ### 3.3 `POST /api/v1/family-groups/{familyGroupId}/destinations` — creación de geocerca
 
-La geocerca pertenece a un grupo familiar; por eso la ruta validada en el SDD incluye el grupo.
+La geocerca pertenece a un grupo familiar; por eso la ruta incluye el grupo. Operación `createDestination`: `DestinationRequest` → `201` con `DestinationResponse` y cabecera `Location`.
 
-```yaml
-  /family-groups/{familyGroupId}/destinations:
-    post:
-      tags: [destinations]
-      summary: Create a destination (circular geofence) with schedules
-      operationId: createDestination
-      security: [{ bearerAuth: [] }]
-      parameters:
-        - { name: familyGroupId, in: path, required: true, schema: { type: string, format: uuid } }
-        - { name: Idempotency-Key, in: header, required: false, schema: { type: string, format: uuid } }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/DestinationRequest" }
-      responses:
-        "201":
-          description: Destination created
-          headers:
-            Location: { schema: { type: string } }
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Destination" }
-        "400": { description: Invalid input (VAL-001) }
-        "403": { description: Not a member of the family group (FAM-004) }
-        "422": { description: Business rule violated (DST-002, DST-003) }
-components:
-  schemas:
-    DestinationRequest:
-      type: object
-      required: [name, icon, latitude, longitude, radiusMeters, timeZoneId, childIds, schedules]
-      properties:
-        name: { type: string, minLength: 1, maxLength: 50 }
-        icon: { type: string, enum: [school, home, sports, music, family, other] }
-        address: { type: string, maxLength: 500 }
-        latitude: { type: number, minimum: -90, maximum: 90 }
-        longitude: { type: number, minimum: -180, maximum: 180 }
-        radiusMeters: { type: integer, minimum: 100, maximum: 1000, default: 150 }
-        timeZoneId: { type: string, example: America/Mexico_City }
-        childIds: { type: array, minItems: 1, items: { type: string, format: uuid } }
-        schedules:
-          type: array
-          minItems: 1
-          items: { $ref: "#/components/schemas/Schedule" }
-    Schedule:
-      type: object
-      required: [recurrenceType, windowStartTime, windowEndTime]
-      properties:
-        recurrenceType: { type: string, enum: [once, weekly] }
-        specificDate: { type: string, format: date, description: "Required when recurrenceType = once" }
-        daysOfWeek:
-          type: array
-          description: "Required when recurrenceType = weekly"
-          items: { type: string, enum: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY] }
-        windowStartTime: { type: string, pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" }
-        windowEndTime: { type: string, pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" }
-        expectedArrivalTime: { type: string, pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" }
-        toleranceMinutes: { type: integer, minimum: 5, maximum: 60, default: 15 }
-    Destination:
-      allOf:
-        - $ref: "#/components/schemas/DestinationRequest"
-        - type: object
-          properties:
-            destinationId: { type: string, format: uuid }
-            familyGroupId: { type: string, format: uuid }
-            status: { type: string, enum: [active, paused] }
-            configVersion: { type: integer }
-            syncStatus:
-              type: array
-              items:
-                type: object
-                properties:
-                  childId: { type: string, format: uuid }
-                  status: { type: string, enum: [pending, synced] }
-            createdAt: { type: string, format: date-time }
-```
-
-Petición:
-
-```http
-POST /api/v1/family-groups/0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c/destinations
-Authorization: Bearer eyJhbGciOiJFUzI1NiIs...
-Content-Type: application/json
-Idempotency-Key: 0192f3c0-7d1e-7a8b-9c2d-1e3f4a5b6c7d
-```
-
-```json
-{
-  "name": "Escuela",
-  "icon": "school",
-  "address": "Av. Insurgentes Sur 1234, Ciudad de México",
-  "latitude": 19.371234,
-  "longitude": -99.178456,
-  "radiusMeters": 150,
-  "timeZoneId": "America/Mexico_City",
-  "childIds": ["0192f3a8-0c4d-7e5f-a061-728394a5b6c7"],
-  "schedules": [
-    {
-      "recurrenceType": "weekly",
-      "daysOfWeek": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
-      "windowStartTime": "07:00",
-      "windowEndTime": "14:00",
-      "expectedArrivalTime": "07:30",
-      "toleranceMinutes": 15
-    }
-  ]
-}
-```
-
-Respuesta `201 Created`:
-
-```json
-{
-  "destinationId": "0192f3c1-2e3f-7a40-b152-6374859a0b1c",
-  "familyGroupId": "0192f3a0-6b1d-7a11-8c22-3d4e5f6a7b8c",
-  "name": "Escuela",
-  "icon": "school",
-  "address": "Av. Insurgentes Sur 1234, Ciudad de México",
-  "latitude": 19.371234,
-  "longitude": -99.178456,
-  "radiusMeters": 150,
-  "timeZoneId": "America/Mexico_City",
-  "childIds": ["0192f3a8-0c4d-7e5f-a061-728394a5b6c7"],
-  "schedules": [
-    {
-      "recurrenceType": "weekly",
-      "daysOfWeek": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
-      "windowStartTime": "07:00",
-      "windowEndTime": "14:00",
-      "expectedArrivalTime": "07:30",
-      "toleranceMinutes": 15
-    }
-  ],
-  "status": "active",
-  "configVersion": 1,
-  "syncStatus": [
-    { "childId": "0192f3a8-0c4d-7e5f-a061-728394a5b6c7", "status": "pending" }
-  ],
-  "createdAt": "2026-10-22T16:58:12Z"
-}
-```
-
-Además de los campos del esquema `Destination`, cada horario de la respuesta implementada lleva `scheduleId` y la próxima ventana en UTC (`nextWindowStartsAt`, `nextWindowEndsAt`), calculada con la zona del destino; ambas son nulas si el destino está pausado. `timeZoneId` solo acepta identificadores IANA (`America/Mexico_City`), no desfases fijos. El contrato completo y vigente de todos los endpoints está en [docs/api/openapi.yaml](../api/openapi.yaml), generado desde los controladores y verificado en cada build.
-
-Respuesta `422` (regla de negocio):
-
-```json
-{
-  "type": "https://api.saferoute.example/errors/DST-003",
-  "title": "Expected arrival time is outside the watch window",
-  "status": 422,
-  "code": "DST-003",
-  "correlationId": "8f3a91c2-6d2e-4b3a-9c01-2f5d8e7a1b4c"
-}
-```
+- **Errores:** `VAL-001` (datos, menor ajeno o zona no IANA), `FAM-001`, `FAM-004`, `DST-002` (menor con 10 destinos activos) y `DST-003` (hora esperada fuera de la ventana).
+- **Horarios en la respuesta:** cada horario lleva `scheduleId` y la próxima ventana en UTC (`nextWindowStartsAt`, `nextWindowEndsAt`), calculada con la zona del destino. Ambas son nulas si el destino está pausado.
+- **Zona horaria:** `timeZoneId` solo acepta identificadores IANA (`America/Mexico_City`), no desfases fijos.
+- **Valores por defecto:** el radio es 150 m y la tolerancia, 15 minutos.
+- **Sincronización:** `syncStatus` indica por menor si su teléfono ya aplicó la versión `configVersion` (`pending` o `synced`).
 
 ### 3.4 `GET /api/v1/locations/history/{childId}` — historial de ubicaciones puntuales
+
+> **Diseño pendiente (RF-046).** Esta operación no está implementada y no forma parte de `openapi.yaml`. El fragmento se conserva como especificación de diseño hasta que se implemente; entonces se retirará de aquí y su contrato pasará al archivo generado.
 
 Devuelve las ubicaciones asociadas a **eventos** (llegada, salida, reingreso, no llegada) y a **consultas bajo demanda** de los últimos 30 días. No incluye las lecturas de verificación periódica ni reconstruye trayectos: SafeRoute no hace rastreo continuo (W-01, RNF-PRI-04). Cada consulta del historial queda registrada como acceso en el log de auditoría.
 
@@ -1541,6 +1137,8 @@ Respuesta `200 OK`:
 ```
 
 ### 3.5 Protocolo WebSocket
+
+> **Diseño pendiente (RF-045).** No está implementado. OpenAPI no describe canales WebSocket, así que este protocolo seguirá documentado aquí.
 
 #### 3.5.1 Alcance
 
@@ -1825,6 +1423,8 @@ El `NOTIFY` se emite dentro de la misma transacción que el evento, así que sol
 
 ### 3.6 `POST /api/v1/crash-reports` — reportes de fallos
 
+> **Diseño pendiente.** El endpoint no existe en el API y no forma parte de `openapi.yaml` (§3.8, C-13).
+
 Recibe los informes que ACRA envía desde la app (RNF-FIA-05; SDD §13.2), en lugar de usar un servicio de terceros.
 
 | Aspecto | Especificación |
@@ -1853,6 +1453,45 @@ Contrato completo en [`docs/api/openapi.yaml`](../api/openapi.yaml) (operaciones
 | Datos personales | El historial no lleva nombres ni coordenadas; el panel solo el nombre visible del menor, que el tutor ya conoce (RNF-PRI-07). |
 | Errores | `400` con `VAL-001` por `sort`, `limit`, `type`, fechas, cursor, `period` o `timeZone` inválidos. |
 
+
+### 3.8 Auditoría del contrato OpenAPI (v1.14)
+
+Se compararon los fragmentos que tenían las §3.1 a §3.3 hasta la v1.13 con el documento que genera el código y con los controladores y DTO.
+
+**Resultado de la consolidación:**
+
+- **Ejemplos:** `openapi.yaml` tiene ejemplos para las 40 operaciones con cuerpo: 23 peticiones, 35 respuestas exitosas y 19 errores de 17 códigos del catálogo.
+- **Operaciones sin ejemplo:** las 10 restantes de las 50 no tienen cuerpo de petición ni de respuesta (`204` y `202` sin contenido).
+- **Origen de los ejemplos:** son los de los fragmentos anteriores, ajustados al código, más los nuevos de las demás operaciones.
+
+**Corregido en el código y en el contrato:**
+
+| # | Discrepancia | Corrección |
+|---|---|---|
+| C-01 | El registro responde `201`, pero el contrato publicaba `200`: springdoc no infiere el código de un `ResponseEntity`. | `@ResponseStatus(HttpStatus.CREATED)` en `AuthController.register`. El comportamiento no cambia. |
+| C-02 | Las respuestas exitosas se publicaban como `*/*`, porque los controladores no declaran `produces`. | `springdoc.default-produces-media-type: application/json` en `application.yml`. |
+| C-03 | El contrato generado solo tenía ejemplos en `Problem`. | `OpenApiExamples` con `openapi/examples.json`, validados por `OpenApiExamplesTest`. |
+| C-10 | En `DestinationRequest.icon`, `ScheduleRequest.recurrenceType`, `DestinationStatusRequest.status` y `HeartbeatRequest.locationPermission`, el `@Pattern` se publicaba como `pattern` sin anclas (`school\|home\|…`). En JSON Schema eso admite valores que el API rechaza, como `schoolbus`. | v1.15: `@Schema(allowableValues = …)` en esos campos publica un `enum`. La validación del servidor no cambia. |
+| C-11 | Los esquemas de respuesta no marcaban `required`: todo campo parecía opcional. | v1.15: `ResponseSchemaRequirements` marca como obligatorios los componentes de los records de respuesta que no son `@Nullable` (JSpecify). Un campo fuera de `required` puede venir `null`. Los esquemas de petición conservan el `required` de Bean Validation. Lo prueba `ResponseSchemaRequirementsTest`. |
+
+**Diferencias de los fragmentos anteriores frente al código; el código es el vigente:**
+
+| # | Fragmento anterior | Contrato generado |
+|---|---|---|
+| C-04 | Esquemas `TokenPair`, `Destination` (que extendía la petición) y `Schedule` | `AuthTokens` (agrega `refreshTokenExpiresAt`), `DeviceTokens`, `DestinationResponse` y `ScheduleRequest` y `ScheduleResponse`, este último con `scheduleId` y la próxima ventana |
+| C-05 | `AuthResponse` sin `isNewAccount`; el login sin `familyGroupId` | Ambos campos existen en las dos respuestas |
+| C-06 | Servidores con `/api/v1` en la URL y rutas relativas (`/auth/register`) | Servidores sin prefijo y rutas completas (`/api/v1/auth/register`) |
+| C-07 | Respuestas de error explícitas por estado (`400`, `401`, `409`, `422`, `429`) | Una respuesta `default` con `Problem`. Los códigos posibles están en la descripción de cada operación y los ejemplos de error, nombrados por código, en `application/problem+json`. |
+| C-08 | `Problem.correlationId` con `format: uuid` | Texto: el API acepta el `X-Correlation-Id` del cliente si tiene un formato seguro, aunque no sea UUID |
+| C-09 | El token de refresco del dispositivo no vence | `pairDevice` no devuelve `refreshTokenExpiresAt`, pero `refreshDeviceTokens` reutiliza `AuthTokens` y devuelve uno a 10 años. `[PENDIENTE DE CONFIRMAR]`: unificar en `DeviceTokens` cambiaría el contrato de la app. |
+
+**Pendientes (requieren una decisión, porque cambiarían el comportamiento):**
+
+| # | Discrepancia | Propuesta |
+|---|---|---|
+| C-12 | El SDD §7.1 exige `Idempotency-Key` en los `POST` de creación y `X-App-Version` con `426`/`VAL-002`. El código no implementa ninguno de los dos, y el PRD no los pide (la idempotencia de RF-037 se cumple con el `eventId` del dispositivo). | `[PENDIENTE DE CONFIRMAR]`: implementarlos o retirarlos del SDD. |
+| C-13 | Las §3.4 (RF-046), §3.5 (RF-045, WebSocket) y §3.6 (`crash-reports`) describen operaciones que no existen. La app tampoco llama a `crash-reports`. | Se conservan como diseño, marcadas como pendientes; no pueden estar en `openapi.yaml`, que se genera desde el código. |
+
 ---
 
 ## 4. Modelo de datos detallado
@@ -1875,13 +1514,17 @@ El DDL vigente vive en las migraciones del módulo de infraestructura y **no se 
 | Archivo | Contenido |
 |---|---|
 | `V0_1__scheduled_tasks.sql` | Tabla de la cola de tareas de db-scheduler, con el esquema que define la librería. |
-| `V1__initial_schema.sql` | 28 tablas con columnas, tipos, nulabilidad, valores por defecto, claves primarias y comentarios; particiones iniciales de `device_event` y `location_sample` (mes en curso y dos siguientes, límites en UTC). |
+| `V1__initial_schema.sql` | 27 tablas con columnas, tipos, nulabilidad, valores por defecto, claves primarias y comentarios; particiones iniciales de `device_event` y `location_sample` (mes en curso y dos siguientes, límites en UTC). |
 | `V2__indexes.sql` | Un índice por cada clave foránea (PostgreSQL no los crea) e índices de las consultas principales, parciales cuando la consulta mira un subconjunto (pendientes, activos). |
 | `V3__constraints.sql` | Claves foráneas con su política de borrado, restricciones de unicidad (incluidas dos únicas parciales) y de verificación, todas con nombre explícito. |
 | `V4__audit.sql` | Mantenimiento de `updated_at` por disparador en todas las tablas y registro de auditoría `audit_log` de solo inserción. |
+| `V5__refresh_token_authenticated_at.sql` | `refresh_token.authenticated_at`: último inicio de sesión con credenciales, que se conserva al rotar (RF-006). |
+| `V6__pairing_code_active_hash.sql` | Sustituye la única `uq_pairing_code_code_hash` por el índice único parcial `uq_pairing_code_code_hash_active` (activo y sin canjear). |
+| `V7__geofence_config_version.sql` | `child.geofence_config_version` y `destination_child.config_version`, con sus dos `ck_` (RF-027). |
+| `V8__partition_maintenance.sql` | Función `ensure_monthly_partitions` que la tarea `partition-maintenance` llama a diario. |
 | `R__cat_event_type.sql` | Catálogo de tipos de evento, identificado por `code`; repetible. |
 
-Resultado sobre PostgreSQL 18.6: 29 tablas, 6 particiones, 44 claves foráneas (todas con índice), 16 restricciones únicas más 2 índices únicos parciales, 58 restricciones de verificación, 54 índices y 28 disparadores. La prueba `FlywayMigrationsTest` aplica las migraciones en un contenedor y verifica las reglas principales.
+Resultado de `V0_1` a `V8` sobre PostgreSQL 18.6: 29 tablas (27 de V1, `audit_log` de V4 y `scheduled_tasks` de V0_1), 6 particiones iniciales, 44 claves foráneas (todas con índice), 15 restricciones únicas más 3 índices únicos parciales, 60 restricciones de verificación, 54 índices y 28 disparadores. La prueba `FlywayMigrationsTest` aplica las migraciones en un contenedor y verifica las reglas principales.
 
 Decisiones del modelo físico:
 
@@ -1895,849 +1538,35 @@ Decisiones del modelo físico:
 
 ### 4.3 Entidades JPA
 
-Las entidades JPA viven en `saferoute-infrastructure/.../persistence/entity` y se mapean a las entidades de dominio a mano en cada repositorio, con `Agregado.rehydrate(...)` (SDD §4.2). Los valores enumerados se guardan como texto en minúsculas desde el repositorio, sin convertidor JPA: los fragmentos con `PersistableEnum` de esta sección quedan solo como referencia.
-
-`persistence/converter/PersistableEnum.java` y su convertidor base
-
-```java
-package mx.saferoute.infrastructure.persistence.converter;
-
-import jakarta.persistence.AttributeConverter;
-import java.util.Arrays;
-
-/** Enumeración con un valor estable en base de datos, independiente del nombre Java. */
-public interface PersistableEnum {
-  String dbValue();
-
-  /** Convierte entre la enumeración y su valor en base de datos. */
-  abstract class Converter<E extends Enum<E> & PersistableEnum>
-      implements AttributeConverter<E, String> {
-
-    private final Class<E> type;
-
-    protected Converter(Class<E> type) {
-      this.type = type;
-    }
-
-    @Override
-    public String convertToDatabaseColumn(E value) {
-      return value == null ? null : value.dbValue();
-    }
-
-    @Override
-    public E convertToEntityAttribute(String dbValue) {
-      if (dbValue == null) {
-        return null;
-      }
-      return Arrays.stream(type.getEnumConstants())
-          .filter(constant -> constant.dbValue().equals(dbValue))
-          .findFirst()
-          .orElseThrow(() -> new IllegalStateException("Valor desconocido para " + type + ": " + dbValue));
-    }
-  }
-}
-```
-
-`persistence/entity/AuditedEntity.java`
-
-```java
-package mx.saferoute.infrastructure.persistence.entity;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.MappedSuperclass;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
-import java.time.Instant;
-
-/** Campos de control comunes a toda tabla. */
-@MappedSuperclass
-public abstract class AuditedEntity {
-
-  @Column(name = "created_at", nullable = false, updatable = false)
-  private Instant createdAt;
-
-  @Column(name = "updated_at", nullable = false)
-  private Instant updatedAt;
-
-  @Column(name = "is_active", nullable = false)
-  private boolean isActive = true;
-
-  @PrePersist
-  void onCreate() {
-    Instant now = Instant.now();
-    createdAt = now;
-    updatedAt = now;
-  }
-
-  @PreUpdate
-  void onUpdate() {
-    updatedAt = Instant.now();
-  }
-
-  public Instant getCreatedAt() { return createdAt; }
-  public Instant getUpdatedAt() { return updatedAt; }
-  public boolean isActive() { return isActive; }
-
-  /** Baja lógica: actualiza la fecha junto con el indicador. */
-  public void deactivate() {
-    isActive = false;
-  }
-}
-```
-
-Las marcas de tiempo de auditoría usan el reloj del servidor en el ciclo de vida de JPA; las horas de negocio (`occurredAt`, `capturedAt`, ventanas) vienen siempre del `Clock` inyectado o del dispositivo.
-
-`persistence/entity/GuardianEntity.java` (rol TUTOR)
-
-```java
-package mx.saferoute.infrastructure.persistence.entity;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import java.time.Instant;
-import java.util.UUID;
-
-@Entity
-@Table(name = "guardian")
-public class GuardianEntity extends AuditedEntity {
-
-  @Id
-  @Column(name = "guardian_id", nullable = false, updatable = false)
-  private UUID guardianId;
-
-  @Column(name = "email", nullable = false, length = 500)
-  private String email;
-
-  @Column(name = "password_hash", length = 500)
-  private String passwordHash;
-
-  @Column(name = "display_name", nullable = false, length = 50)
-  private String displayName;
-
-  @Column(name = "phone_number", length = 50)
-  private String phoneNumber;
-
-  @Column(name = "photo_url", length = 500)
-  private String photoUrl;
-
-  @Column(name = "is_email_verified", nullable = false)
-  private boolean isEmailVerified;
-
-  @Column(name = "deletion_requested_at")
-  private Instant deletionRequestedAt;
-
-  protected GuardianEntity() {}
-
-  public GuardianEntity(UUID guardianId, String email, String passwordHash, String displayName) {
-    this.guardianId = guardianId;
-    this.email = email;
-    this.passwordHash = passwordHash;
-    this.displayName = displayName;
-  }
-
-  public UUID getGuardianId() { return guardianId; }
-  public String getEmail() { return email; }
-  public String getPasswordHash() { return passwordHash; }
-  public String getDisplayName() { return displayName; }
-  public String getPhoneNumber() { return phoneNumber; }
-  public String getPhotoUrl() { return photoUrl; }
-  public boolean isEmailVerified() { return isEmailVerified; }
-  public Instant getDeletionRequestedAt() { return deletionRequestedAt; }
-
-  public void markEmailVerified() { isEmailVerified = true; }
-  public void changePasswordHash(String newPasswordHash) { passwordHash = newPasswordHash; }
-  public void updateProfile(String newDisplayName, String newPhoneNumber, String newPhotoUrl) {
-    displayName = newDisplayName;
-    phoneNumber = newPhoneNumber;
-    photoUrl = newPhotoUrl;
-  }
-  public void requestDeletion(Instant requestedAt) { deletionRequestedAt = requestedAt; }
-}
-```
-
-`persistence/entity/ChildEntity.java` y `DeviceEntity.java` (rol CHILD)
-
-```java
-package mx.saferoute.infrastructure.persistence.entity;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import java.util.UUID;
-
-@Entity
-@Table(name = "child")
-public class ChildEntity extends AuditedEntity {
-
-  @Id
-  @Column(name = "child_id", nullable = false, updatable = false)
-  private UUID childId;
-
-  @Column(name = "family_group_id", nullable = false, updatable = false)
-  private UUID familyGroupId;
-
-  @Column(name = "display_name", nullable = false, length = 50)
-  private String displayName;
-
-  @Column(name = "birth_year")
-  private Short birthYear;
-
-  @Column(name = "photo_url", length = 500)
-  private String photoUrl;
-
-  protected ChildEntity() {}
-
-  public ChildEntity(UUID childId, UUID familyGroupId, String displayName, Short birthYear) {
-    this.childId = childId;
-    this.familyGroupId = familyGroupId;
-    this.displayName = displayName;
-    this.birthYear = birthYear;
-  }
-
-  public UUID getChildId() { return childId; }
-  public UUID getFamilyGroupId() { return familyGroupId; }
-  public String getDisplayName() { return displayName; }
-  public Short getBirthYear() { return birthYear; }
-  public String getPhotoUrl() { return photoUrl; }
-
-  public void updateProfile(String newDisplayName, Short newBirthYear, String newPhotoUrl) {
-    displayName = newDisplayName;
-    birthYear = newBirthYear;
-    photoUrl = newPhotoUrl;
-  }
-}
-```
-
-```java
-package mx.saferoute.infrastructure.persistence.entity;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import java.time.Instant;
-import java.util.UUID;
-import mx.saferoute.infrastructure.persistence.converter.PersistableEnum;
-
-@Entity
-@Table(name = "device")
-public class DeviceEntity extends AuditedEntity {
-
-  public enum LocationPermission implements PersistableEnum {
-    ALWAYS("always"), WHILE_IN_USE("while_in_use"), DENIED("denied");
-    private final String dbValue;
-    LocationPermission(String dbValue) { this.dbValue = dbValue; }
-    @Override public String dbValue() { return dbValue; }
-    @jakarta.persistence.Converter(autoApply = true)
-    public static class Converter extends PersistableEnum.Converter<LocationPermission> {
-      public Converter() { super(LocationPermission.class); }
-    }
-  }
-
-  public enum PairingStatus implements PersistableEnum {
-    COMPLETE("complete"), INCOMPLETE("incomplete");
-    private final String dbValue;
-    PairingStatus(String dbValue) { this.dbValue = dbValue; }
-    @Override public String dbValue() { return dbValue; }
-    @jakarta.persistence.Converter(autoApply = true)
-    public static class Converter extends PersistableEnum.Converter<PairingStatus> {
-      public Converter() { super(PairingStatus.class); }
-    }
-  }
-
-  @Id
-  @Column(name = "device_id", nullable = false, updatable = false)
-  private UUID deviceId;
-
-  @Column(name = "child_id", nullable = false, updatable = false)
-  private UUID childId;
-
-  @Column(name = "manufacturer", nullable = false, length = 50)
-  private String manufacturer;
-
-  @Column(name = "model", nullable = false, length = 50)
-  private String model;
-
-  @Column(name = "os_version", nullable = false, length = 50)
-  private String osVersion;
-
-  @Column(name = "app_version", nullable = false, length = 50)
-  private String appVersion;
-
-  @Column(name = "push_token", length = 500)
-  private String pushToken;
-
-  @Convert(converter = LocationPermission.Converter.class)
-  @Column(name = "location_permission", nullable = false, length = 50)
-  private LocationPermission locationPermission;
-
-  @Column(name = "is_precise_location", nullable = false)
-  private boolean isPreciseLocation;
-
-  @Column(name = "is_battery_optimization_exempt", nullable = false)
-  private boolean isBatteryOptimizationExempt;
-
-  @Convert(converter = PairingStatus.Converter.class)
-  @Column(name = "pairing_status", nullable = false, length = 50)
-  private PairingStatus pairingStatus;
-
-  @Column(name = "battery_level")
-  private Short batteryLevel;
-
-  @Column(name = "applied_config_version", nullable = false)
-  private int appliedConfigVersion;
-
-  @Column(name = "last_seen_at")
-  private Instant lastSeenAt;
-
-  @Column(name = "paired_at", nullable = false, updatable = false)
-  private Instant pairedAt;
-
-  @Column(name = "unpaired_at")
-  private Instant unpairedAt;
-
-  protected DeviceEntity() {}
-
-  public DeviceEntity(
-      UUID deviceId, UUID childId, String manufacturer, String model, String osVersion,
-      String appVersion, String pushToken, Instant pairedAt) {
-    this.deviceId = deviceId;
-    this.childId = childId;
-    this.manufacturer = manufacturer;
-    this.model = model;
-    this.osVersion = osVersion;
-    this.appVersion = appVersion;
-    this.pushToken = pushToken;
-    this.locationPermission = LocationPermission.DENIED;
-    this.pairingStatus = PairingStatus.INCOMPLETE;
-    this.pairedAt = pairedAt;
-  }
-
-  public UUID getDeviceId() { return deviceId; }
-  public UUID getChildId() { return childId; }
-  public String getManufacturer() { return manufacturer; }
-  public String getModel() { return model; }
-  public String getOsVersion() { return osVersion; }
-  public String getAppVersion() { return appVersion; }
-  public String getPushToken() { return pushToken; }
-  public LocationPermission getLocationPermission() { return locationPermission; }
-  public boolean isPreciseLocation() { return isPreciseLocation; }
-  public boolean isBatteryOptimizationExempt() { return isBatteryOptimizationExempt; }
-  public PairingStatus getPairingStatus() { return pairingStatus; }
-  public Short getBatteryLevel() { return batteryLevel; }
-  public int getAppliedConfigVersion() { return appliedConfigVersion; }
-  public Instant getLastSeenAt() { return lastSeenAt; }
-  public Instant getPairedAt() { return pairedAt; }
-  public Instant getUnpairedAt() { return unpairedAt; }
-
-  /** Aplica el estado reportado en un latido o un cambio de permisos. */
-  public void applyStatus(
-      LocationPermission permission, boolean isPrecise, boolean isExempt, Short battery,
-      int configVersion, Instant seenAt) {
-    locationPermission = permission;
-    isPreciseLocation = isPrecise;
-    isBatteryOptimizationExempt = isExempt;
-    batteryLevel = battery;
-    appliedConfigVersion = configVersion;
-    lastSeenAt = seenAt;
-    pairingStatus =
-        permission == LocationPermission.ALWAYS && isPrecise ? PairingStatus.COMPLETE : PairingStatus.INCOMPLETE;
-  }
-
-  public void updatePushToken(String newPushToken) { pushToken = newPushToken; }
-
-  public void unpair(Instant at) {
-    unpairedAt = at;
-    deactivate();
-  }
-}
-```
-
-`persistence/entity/DestinationEntity.java` y `DestinationScheduleEntity.java`
-
-```java
-package mx.saferoute.infrastructure.persistence.entity;
-
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
-import jakarta.persistence.Version;
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-import mx.saferoute.infrastructure.persistence.converter.PersistableEnum;
-
-@Entity
-@Table(name = "destination")
-public class DestinationEntity extends AuditedEntity {
-
-  public enum Status implements PersistableEnum {
-    ACTIVE("active"), PAUSED("paused");
-    private final String dbValue;
-    Status(String dbValue) { this.dbValue = dbValue; }
-    @Override public String dbValue() { return dbValue; }
-    @jakarta.persistence.Converter(autoApply = true)
-    public static class Converter extends PersistableEnum.Converter<Status> {
-      public Converter() { super(Status.class); }
-    }
-  }
-
-  @Id
-  @Column(name = "destination_id", nullable = false, updatable = false)
-  private UUID destinationId;
-
-  @Column(name = "family_group_id", nullable = false, updatable = false)
-  private UUID familyGroupId;
-
-  @Column(name = "name", nullable = false, length = 50)
-  private String name;
-
-  @Column(name = "icon", nullable = false, length = 50)
-  private String icon;
-
-  @Column(name = "address", length = 500)
-  private String address;
-
-  @Column(name = "latitude", nullable = false, precision = 9, scale = 6)
-  private BigDecimal latitude;
-
-  @Column(name = "longitude", nullable = false, precision = 9, scale = 6)
-  private BigDecimal longitude;
-
-  @Column(name = "radius_meters", nullable = false)
-  private int radiusMeters;
-
-  @Column(name = "time_zone_id", nullable = false, length = 50)
-  private String timeZoneId;
-
-  @Convert(converter = Status.Converter.class)
-  @Column(name = "status", nullable = false, length = 50)
-  private Status status = Status.ACTIVE;
-
-  @Column(name = "config_version", nullable = false)
-  private int configVersion = 1;
-
-  @Version
-  @Column(name = "version", nullable = false)
-  private long version;
-
-  // Sin orphanRemoval: un horario reemplazado se desactiva, porque sus sesiones lo referencian (ETS §4.2).
-  @OneToMany(mappedBy = "destination", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-  private List<DestinationScheduleEntity> schedules = new ArrayList<>();
-
-  protected DestinationEntity() {}
-
-  public DestinationEntity(
-      UUID destinationId, UUID familyGroupId, String name, String icon, String address,
-      BigDecimal latitude, BigDecimal longitude, int radiusMeters, String timeZoneId) {
-    this.destinationId = destinationId;
-    this.familyGroupId = familyGroupId;
-    this.name = name;
-    this.icon = icon;
-    this.address = address;
-    this.latitude = latitude;
-    this.longitude = longitude;
-    this.radiusMeters = radiusMeters;
-    this.timeZoneId = timeZoneId;
-  }
-
-  public UUID getDestinationId() { return destinationId; }
-  public UUID getFamilyGroupId() { return familyGroupId; }
-  public String getName() { return name; }
-  public String getIcon() { return icon; }
-  public String getAddress() { return address; }
-  public BigDecimal getLatitude() { return latitude; }
-  public BigDecimal getLongitude() { return longitude; }
-  public int getRadiusMeters() { return radiusMeters; }
-  public String getTimeZoneId() { return timeZoneId; }
-  public Status getStatus() { return status; }
-  public int getConfigVersion() { return configVersion; }
-  public List<DestinationScheduleEntity> getActiveSchedules() {
-    return schedules.stream().filter(DestinationScheduleEntity::isActive).toList();
-  }
-
-  /** Reemplaza los datos y horarios del destino e incrementa la versión de configuración. */
-  public void replace(
-      String newName, String newIcon, String newAddress, BigDecimal newLatitude,
-      BigDecimal newLongitude, int newRadiusMeters, String newTimeZoneId,
-      List<DestinationScheduleEntity> newSchedules) {
-    name = newName;
-    icon = newIcon;
-    address = newAddress;
-    latitude = newLatitude;
-    longitude = newLongitude;
-    radiusMeters = newRadiusMeters;
-    timeZoneId = newTimeZoneId;
-    getActiveSchedules().forEach(DestinationScheduleEntity::deactivate);
-    newSchedules.forEach(this::addSchedule);
-    configVersion++;
-  }
-
-  public void addSchedule(DestinationScheduleEntity schedule) {
-    schedule.attachTo(this);
-    schedules.add(schedule);
-  }
-
-  public void changeStatus(Status newStatus) {
-    status = newStatus;
-    configVersion++;
-  }
-}
-```
-
-```java
-package mx.saferoute.infrastructure.persistence.entity;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.util.UUID;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
-
-@Entity
-@Table(name = "destination_schedule")
-public class DestinationScheduleEntity extends AuditedEntity {
-
-  @Id
-  @Column(name = "destination_schedule_id", nullable = false, updatable = false)
-  private UUID destinationScheduleId;
-
-  @ManyToOne(fetch = FetchType.LAZY, optional = false)
-  @JoinColumn(name = "destination_id", nullable = false, updatable = false)
-  private DestinationEntity destination;
-
-  @Column(name = "recurrence_type", nullable = false, length = 50)
-  private String recurrenceType;
-
-  @Column(name = "specific_date")
-  private LocalDate specificDate;
-
-  /** Días ISO 8601: 1 = lunes … 7 = domingo. */
-  @JdbcTypeCode(SqlTypes.ARRAY)
-  @Column(name = "days_of_week", columnDefinition = "smallint[]")
-  private Short[] daysOfWeek;
-
-  @Column(name = "window_start_time", nullable = false)
-  private LocalTime windowStartTime;
-
-  @Column(name = "window_end_time", nullable = false)
-  private LocalTime windowEndTime;
-
-  @Column(name = "expected_arrival_time")
-  private LocalTime expectedArrivalTime;
-
-  @Column(name = "tolerance_minutes", nullable = false)
-  private short toleranceMinutes;
-
-  protected DestinationScheduleEntity() {}
-
-  public DestinationScheduleEntity(
-      UUID destinationScheduleId, String recurrenceType, LocalDate specificDate, Short[] daysOfWeek,
-      LocalTime windowStartTime, LocalTime windowEndTime, LocalTime expectedArrivalTime,
-      short toleranceMinutes) {
-    this.destinationScheduleId = destinationScheduleId;
-    this.recurrenceType = recurrenceType;
-    this.specificDate = specificDate;
-    this.daysOfWeek = daysOfWeek == null ? null : daysOfWeek.clone();
-    this.windowStartTime = windowStartTime;
-    this.windowEndTime = windowEndTime;
-    this.expectedArrivalTime = expectedArrivalTime;
-    this.toleranceMinutes = toleranceMinutes;
-  }
-
-  void attachTo(DestinationEntity owner) { destination = owner; }
-
-  public UUID getDestinationScheduleId() { return destinationScheduleId; }
-  public String getRecurrenceType() { return recurrenceType; }
-  public LocalDate getSpecificDate() { return specificDate; }
-  public Short[] getDaysOfWeek() { return daysOfWeek == null ? null : daysOfWeek.clone(); }
-  public LocalTime getWindowStartTime() { return windowStartTime; }
-  public LocalTime getWindowEndTime() { return windowEndTime; }
-  public LocalTime getExpectedArrivalTime() { return expectedArrivalTime; }
-  public short getToleranceMinutes() { return toleranceMinutes; }
-}
-```
-
-`persistence/entity/LocationSampleEntity.java` (historial de ubicaciones)
-
-```java
-package mx.saferoute.infrastructure.persistence.entity;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
-import jakarta.persistence.Embeddable;
-import jakarta.persistence.EmbeddedId;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
-import java.io.Serializable;
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.util.Objects;
-import java.util.UUID;
-import mx.saferoute.infrastructure.persistence.converter.PersistableEnum;
-
-@Entity
-@Table(name = "location_sample")
-public class LocationSampleEntity extends AuditedEntity {
-
-  /** Clave compuesta: la tabla está particionada por captured_at. */
-  @Embeddable
-  public static class Key implements Serializable {
-    @Column(name = "location_sample_id", nullable = false, updatable = false)
-    private UUID locationSampleId;
-
-    @Column(name = "captured_at", nullable = false, updatable = false)
-    private Instant capturedAt;
-
-    protected Key() {}
-
-    public Key(UUID locationSampleId, Instant capturedAt) {
-      this.locationSampleId = locationSampleId;
-      this.capturedAt = capturedAt;
-    }
-
-    public UUID getLocationSampleId() { return locationSampleId; }
-    public Instant getCapturedAt() { return capturedAt; }
-
-    @Override
-    public boolean equals(Object other) {
-      return other instanceof Key key
-          && locationSampleId.equals(key.locationSampleId)
-          && capturedAt.equals(key.capturedAt);
-    }
-
-    @Override
-    public int hashCode() { return Objects.hash(locationSampleId, capturedAt); }
-  }
-
-  public enum Source implements PersistableEnum {
-    ON_DEMAND("on_demand"), VERIFICATION("verification"), EVENT("event");
-    private final String dbValue;
-    Source(String dbValue) { this.dbValue = dbValue; }
-    @Override public String dbValue() { return dbValue; }
-    @jakarta.persistence.Converter(autoApply = true)
-    public static class Converter extends PersistableEnum.Converter<Source> {
-      public Converter() { super(Source.class); }
-    }
-  }
-
-  @EmbeddedId
-  private Key key;
-
-  @Column(name = "device_id", nullable = false, updatable = false)
-  private UUID deviceId;
-
-  @Column(name = "child_id", nullable = false, updatable = false)
-  private UUID childId;
-
-  @Column(name = "location_request_id", updatable = false)
-  private UUID locationRequestId;
-
-  @Convert(converter = Source.Converter.class)
-  @Column(name = "source", nullable = false, updatable = false, length = 50)
-  private Source source;
-
-  @Column(name = "latitude", nullable = false, updatable = false, precision = 9, scale = 6)
-  private BigDecimal latitude;
-
-  @Column(name = "longitude", nullable = false, updatable = false, precision = 9, scale = 6)
-  private BigDecimal longitude;
-
-  @Column(name = "accuracy_meters", nullable = false, updatable = false, precision = 7, scale = 1)
-  private BigDecimal accuracyMeters;
-
-  @Column(name = "is_mock", nullable = false, updatable = false)
-  private boolean isMock;
-
-  protected LocationSampleEntity() {}
-
-  public LocationSampleEntity(
-      Key key, UUID deviceId, UUID childId, UUID locationRequestId, Source source,
-      BigDecimal latitude, BigDecimal longitude, BigDecimal accuracyMeters, boolean isMock) {
-    this.key = key;
-    this.deviceId = deviceId;
-    this.childId = childId;
-    this.locationRequestId = locationRequestId;
-    this.source = source;
-    this.latitude = latitude;
-    this.longitude = longitude;
-    this.accuracyMeters = accuracyMeters;
-    this.isMock = isMock;
-  }
-
-  public Key getKey() { return key; }
-  public UUID getDeviceId() { return deviceId; }
-  public UUID getChildId() { return childId; }
-  public UUID getLocationRequestId() { return locationRequestId; }
-  public Source getSource() { return source; }
-  public BigDecimal getLatitude() { return latitude; }
-  public BigDecimal getLongitude() { return longitude; }
-  public BigDecimal getAccuracyMeters() { return accuracyMeters; }
-  public boolean isMock() { return isMock; }
-}
-```
-
-Las muestras son inmutables: todas sus columnas son `updatable = false`.
-
-`persistence/entity/SafetyEventEntity.java` (alertas y eventos)
-
-```java
-package mx.saferoute.infrastructure.persistence.entity;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.util.UUID;
-
-@Entity
-@Table(name = "safety_event")
-public class SafetyEventEntity extends AuditedEntity {
-
-  @Id
-  @Column(name = "safety_event_id", nullable = false, updatable = false)
-  private UUID safetyEventId;
-
-  @Column(name = "child_id", nullable = false, updatable = false)
-  private UUID childId;
-
-  @ManyToOne(fetch = FetchType.EAGER, optional = false)
-  @JoinColumn(name = "event_type_id", nullable = false, updatable = false)
-  private CatEventTypeEntity eventType;
-
-  @Column(name = "watch_session_id", updatable = false)
-  private UUID watchSessionId;
-
-  @Column(name = "destination_id", updatable = false)
-  private UUID destinationId;
-
-  @Column(name = "location_sample_id", updatable = false)
-  private UUID locationSampleId;
-
-  @Column(name = "occurred_at", nullable = false, updatable = false)
-  private Instant occurredAt;
-
-  @Column(name = "latitude", precision = 9, scale = 6)
-  private BigDecimal latitude;
-
-  @Column(name = "longitude", precision = 9, scale = 6)
-  private BigDecimal longitude;
-
-  @Column(name = "accuracy_meters", precision = 7, scale = 1)
-  private BigDecimal accuracyMeters;
-
-  @Column(name = "is_location_unverified", nullable = false, updatable = false)
-  private boolean isLocationUnverified;
-
-  @Column(name = "detected_by", updatable = false, length = 50)
-  private String detectedBy;
-
-  @Column(name = "actor_guardian_id", updatable = false)
-  private UUID actorGuardianId;
-
-  @Column(name = "dedup_key", nullable = false, updatable = false, length = 500)
-  private String dedupKey;
-
-  protected SafetyEventEntity() {}
-
-  public SafetyEventEntity(
-      UUID safetyEventId, UUID childId, CatEventTypeEntity eventType, UUID watchSessionId,
-      UUID destinationId, UUID locationSampleId, Instant occurredAt, BigDecimal latitude,
-      BigDecimal longitude, BigDecimal accuracyMeters, boolean isLocationUnverified,
-      String detectedBy, UUID actorGuardianId, String dedupKey) {
-    this.safetyEventId = safetyEventId;
-    this.childId = childId;
-    this.eventType = eventType;
-    this.watchSessionId = watchSessionId;
-    this.destinationId = destinationId;
-    this.locationSampleId = locationSampleId;
-    this.occurredAt = occurredAt;
-    this.latitude = latitude;
-    this.longitude = longitude;
-    this.accuracyMeters = accuracyMeters;
-    this.isLocationUnverified = isLocationUnverified;
-    this.detectedBy = detectedBy;
-    this.actorGuardianId = actorGuardianId;
-    this.dedupKey = dedupKey;
-  }
-
-  public UUID getSafetyEventId() { return safetyEventId; }
-  public UUID getChildId() { return childId; }
-  public CatEventTypeEntity getEventType() { return eventType; }
-  public UUID getWatchSessionId() { return watchSessionId; }
-  public UUID getDestinationId() { return destinationId; }
-  public UUID getLocationSampleId() { return locationSampleId; }
-  public Instant getOccurredAt() { return occurredAt; }
-  public BigDecimal getLatitude() { return latitude; }
-  public BigDecimal getLongitude() { return longitude; }
-  public BigDecimal getAccuracyMeters() { return accuracyMeters; }
-  public boolean isLocationUnverified() { return isLocationUnverified; }
-  public String getDetectedBy() { return detectedBy; }
-  public UUID getActorGuardianId() { return actorGuardianId; }
-  public String getDedupKey() { return dedupKey; }
-}
-```
-
-`persistence/entity/CatEventTypeEntity.java`
-
-```java
-package mx.saferoute.infrastructure.persistence.entity;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import java.util.UUID;
-import org.hibernate.annotations.Immutable;
-
-/** Catálogo de tipos de evento; se llena con la migración repetible R__cat_event_type.sql. */
-@Entity
-@Immutable
-@Table(name = "cat_event_type")
-public class CatEventTypeEntity extends AuditedEntity {
-
-  @Id
-  @Column(name = "event_type_id", nullable = false, updatable = false)
-  private UUID eventTypeId;
-
-  @Column(name = "code", nullable = false, length = 50)
-  private String code;
-
-  @Column(name = "description", nullable = false, length = 500)
-  private String description;
-
-  @Column(name = "is_priority_by_default", nullable = false)
-  private boolean isPriorityByDefault;
-
-  protected CatEventTypeEntity() {}
-
-  public UUID getEventTypeId() { return eventTypeId; }
-  public String getCode() { return code; }
-  public String getDescription() { return description; }
-  public boolean isPriorityByDefault() { return isPriorityByDefault; }
-}
-```
+Las entidades JPA viven en `saferoute-infrastructure/.../persistence/entity` y cada repositorio las mapea a mano a las entidades de dominio con `Agregado.rehydrate(...)` (SDD §4.2). Desde la v1.14 esta sección describe el código real; los fragmentos anteriores (`AuditedEntity`, `PersistableEnum`, asociaciones `@OneToMany` y `@ManyToOne`, y las clases `LocationSampleEntity`, `SafetyEventEntity` y `CatEventTypeEntity`) nunca existieron en el código y se retiraron (§4.6.1, D-09).
+
+**Convenciones del mapeo:**
+
+- **Claves foráneas:** son columnas `UUID` sin asociaciones JPA. Cada agregado se carga con su repositorio y no hay carga perezosa entre agregados.
+- **Valores enumerados:** son `String` en minúsculas y los convierte el repositorio, sin `AttributeConverter`.
+- **Control de concurrencia:** `@Version` en `DestinationEntity` y `WatchSessionEntity`, las tablas con transiciones de estado.
+- **Campos de control:** la entidad no mapea `created_at` ni `updated_at`; los llenan el valor por defecto y el disparador de V4. La excepción es `FamilyMembershipEntity.created_at`, que el API muestra como `joinedAt`.
+- **SQL nativo:** las tablas particionadas o de escritura masiva se acceden así, sin entidad.
+
+| Tabla | Entidad JPA | Repositorio | Columnas sin mapear |
+|---|---|---|---|
+| `guardian`, `consent`, `privacy_notice` | `GuardianEntity`, `ConsentEntity`, `PrivacyNoticeEntity` | `JpaGuardianRepository`, `JpaPrivacyNoticeRepository` (con `CachedPrivacyNotices`) | — |
+| `external_login` | `ExternalLoginEntity` | `JpaExternalLoginRepository` | — |
+| `account_token` | `AccountTokenEntity` | `JpaAccountTokenStore` | — |
+| `refresh_token` | `RefreshTokenEntity` | `JpaRefreshTokenStore` | — |
+| `family_group`, `family_membership`, `invitation` | `FamilyGroupEntity`, `FamilyMembershipEntity`, `InvitationEntity` | `JpaFamilyGroupRepository` | — |
+| `child`, `pairing_code` | `ChildEntity`, `PairingCodeEntity` | `JpaChildRepository` | `child.geofence_config_version` (la escribe `JpaGeofenceSyncStore`) |
+| `device` | `DeviceEntity` | `JpaDeviceRepository` | — |
+| `destination`, `destination_schedule`, `destination_child` | `DestinationEntity`, `DestinationScheduleEntity`, `DestinationChildEntity` | `JpaDestinationRepository` | `destination_child.config_version` (la escribe `JpaGeofenceSyncStore`) |
+| `watch_session` | `WatchSessionEntity` | `JpaWatchSessionRepository` | — |
+| `notification` | `NotificationEntity` | `JpaNotificationRepository` | — |
+| `safety_event`, `cat_event_type` | — | `JpaSafetyEventRepository` y `JpaSafetyEventQueries` (SQL nativo) | — |
+| `device_event`, `location_sample` | — | `JpaDeviceEventStore` y `JpaLocationSampleStore` (SQL nativo, tablas particionadas) | — |
+| `location_request` | — | `JpaLocationRequestStore` (SQL nativo) | — |
+| `guardian_push_token` | — | `JpaPushTokenRepository` (SQL nativo) | — |
+| `notification_preference` | — | `JpaNotificationPreferenceRepository` (SQL nativo) | — |
+| `scheduled_tasks` | — | db-scheduler (`DbScheduler*TaskScheduler`) | — |
+| `safety_event_daily_stat`, `data_export`, `failed_task`, `audit_log` | — | Sin código que las use (D-10) | — |
 
 ### 4.4 Índice espacial: por qué no hace falta
 
@@ -2807,28 +1636,386 @@ DELETE FROM watch_session
 
 En operación, cada `DELETE` se ejecuta por lotes de 5 000 filas, con el agregado del mismo lote en la misma transacción, para no bloquear tablas.
 
-### 4.6 Diagrama del modelo
+### 4.6 Diagrama entidad-relación
+
+Diagrama único del modelo: sustituye los dos diagramas parciales que tenían esta sección y el SDD §6.2 (v1.14). Está tomado del esquema efectivo de las migraciones `V0_1` a `V8` y de las entidades JPA, no de documentos anteriores. Cubre las 29 tablas.
+
+**Cómo leerlo:**
+
+- **Atributos:** se muestran la clave primaria (`PK`), las claves foráneas (`FK`), las columnas con restricción única (`UK`) y las que usan las reglas del MVP. Los campos de control `created_at`, `updated_at` e `is_active` están en todas las tablas salvo `scheduled_tasks` y se omiten.
+- **Línea continua:** clave foránea declarada en `V3__constraints.sql`. El lado del padre es `||` si la columna es `NOT NULL` y `|o` si admite nulos.
+- **Línea punteada:** referencia lógica sin clave foránea. Son cuatro casos:
+  - `safety_event.location_sample_id`: la clave de `location_sample` incluye `captured_at` por la partición.
+  - `refresh_token.principal_id`: referencia polimórfica a un tutor o a un dispositivo.
+  - `scheduled_tasks.task_instance`: identificador de la tarea de db-scheduler.
+  - `failed_task`: copia de la tarea que agotó sus reintentos.
+- **Tipos:** `numeric` es `numeric(9,6)` en coordenadas y `numeric(7,1)` en precisión. `smallint_array` es `smallint[]`.
+
+**Flujo de referencia del MVP:** el núcleo es un tutor, un menor, su dispositivo y un destino con horario. Recorre `guardian` → `family_membership` → `family_group` → `child` → `device`, luego `destination_child` → `destination` → `destination_schedule` → `watch_session` → `safety_event` → `notification`, con la cola en `scheduled_tasks`.
 
 ```mermaid
 erDiagram
-    guardian ||--o{ family_membership : "pertenece"
+    %% ── Cuenta del tutor ──────────────────────────────────────────────
+    guardian {
+        uuid guardian_id PK
+        varchar email UK
+        varchar password_hash "nulo si solo usa Google"
+        varchar display_name
+        varchar phone_number
+        boolean is_email_verified
+        timestamptz deletion_requested_at
+    }
+    external_login {
+        uuid external_login_id PK
+        uuid guardian_id FK
+        varchar provider UK "uq con subject"
+        varchar subject UK
+    }
+    account_token {
+        uuid account_token_id PK
+        uuid guardian_id FK
+        varchar purpose
+        varchar token_hash UK
+        timestamptz expires_at
+        timestamptz used_at
+    }
+    refresh_token {
+        uuid refresh_token_id PK
+        varchar principal_type "guardian o device"
+        uuid principal_id "sin FK: tutor o dispositivo"
+        varchar token_hash UK
+        uuid family_id "familia de rotación"
+        uuid replaced_by_token_id FK
+        timestamptz authenticated_at
+        timestamptz expires_at
+        timestamptz revoked_at
+    }
+    privacy_notice {
+        uuid privacy_notice_id PK
+        varchar version UK
+        timestamptz published_at
+        varchar url
+    }
+    consent {
+        uuid consent_id PK
+        uuid guardian_id FK
+        uuid privacy_notice_id FK
+        varchar scope "terms, child_location"
+        timestamptz granted_at
+        timestamptz revoked_at
+    }
+    guardian_push_token {
+        uuid guardian_push_token_id PK
+        uuid guardian_id FK
+        varchar token UK
+        timestamptz invalidated_at
+    }
+
+    %% ── Grupo familiar ─────────────────────────────────────────────────
+    family_group {
+        uuid family_group_id PK
+        varchar name
+        uuid owner_guardian_id FK
+    }
+    family_membership {
+        uuid family_membership_id PK
+        uuid family_group_id FK "uq con guardian_id"
+        uuid guardian_id FK
+        varchar role "owner, member; un owner activo"
+    }
+    invitation {
+        uuid invitation_id PK
+        uuid family_group_id FK
+        uuid invited_by_guardian_id FK
+        uuid accepted_by_guardian_id FK
+        varchar token_hash UK
+        timestamptz expires_at
+        timestamptz accepted_at
+    }
+    data_export {
+        uuid data_export_id PK
+        uuid family_group_id FK
+        uuid requested_by_guardian_id FK
+        varchar status
+    }
+
+    %% ── Menor y vínculo con su teléfono ───────────────────────────────
+    child {
+        uuid child_id PK
+        uuid family_group_id FK
+        varchar display_name
+        smallint birth_year
+        integer geofence_config_version "V7"
+    }
+    device {
+        uuid device_id PK
+        uuid child_id FK "UK parcial: un activo por menor"
+        varchar push_token
+        varchar location_permission
+        varchar pairing_status
+        smallint battery_level
+        integer applied_config_version
+        timestamptz last_seen_at
+        timestamptz unpaired_at
+    }
+    pairing_code {
+        uuid pairing_code_id PK
+        uuid child_id FK
+        uuid created_by_guardian_id FK
+        varchar code_hash UK "parcial: activo y sin canjear"
+        timestamptz expires_at
+        timestamptz redeemed_at
+    }
+
+    %% ── Destino y horario ──────────────────────────────────────────────
+    destination {
+        uuid destination_id PK
+        uuid family_group_id FK
+        varchar name
+        numeric latitude
+        numeric longitude
+        integer radius_meters "100 a 1000, 150 por defecto"
+        varchar time_zone_id
+        varchar status "active, paused"
+        integer config_version
+        bigint version "bloqueo optimista"
+    }
+    destination_child {
+        uuid destination_child_id PK
+        uuid destination_id FK "uq con child_id"
+        uuid child_id FK
+        integer config_version "V7"
+    }
+    destination_schedule {
+        uuid destination_schedule_id PK
+        uuid destination_id FK
+        varchar recurrence_type "once, weekly"
+        date specific_date
+        smallint_array days_of_week
+        time window_start_time
+        time window_end_time
+        time expected_arrival_time
+        smallint tolerance_minutes "5 a 60, 15 por defecto"
+    }
+
+    %% ── Vigilancia y eventos ───────────────────────────────────────────
+    watch_session {
+        uuid watch_session_id PK
+        uuid destination_schedule_id FK "uq con child_id y session_date"
+        uuid destination_id FK
+        uuid child_id FK
+        date session_date
+        timestamptz window_starts_at
+        timestamptz window_ends_at
+        timestamptz arrival_deadline_at
+        varchar status
+        timestamptz arrived_at
+        timestamptz pending_departure_since
+        integer verification_cycle
+        bigint version "bloqueo optimista"
+    }
+    cat_event_type {
+        uuid event_type_id PK
+        varchar code UK
+        boolean is_priority_by_default
+    }
+    safety_event {
+        uuid safety_event_id PK
+        uuid child_id FK
+        uuid event_type_id FK
+        uuid watch_session_id FK
+        uuid destination_id FK
+        uuid actor_guardian_id FK
+        uuid location_sample_id "sin FK: tabla particionada"
+        timestamptz occurred_at
+        varchar detected_by
+        boolean is_location_unverified
+        varchar dedup_key UK "una llegada por sesión"
+    }
+    safety_event_daily_stat {
+        uuid safety_event_daily_stat_id PK
+        date stat_date UK "uq con event_type_id"
+        uuid event_type_id FK
+        integer event_count
+    }
+
+    %% ── Ubicación (eventos, no rastreo) ───────────────────────────────
+    device_event {
+        uuid device_event_id PK "PK con occurred_at"
+        timestamptz occurred_at PK "partición mensual"
+        uuid device_id FK
+        uuid destination_id FK
+        varchar type
+        timestamptz effective_occurred_at
+        numeric accuracy_meters
+        varchar processing_status
+    }
+    location_request {
+        uuid location_request_id PK
+        uuid child_id FK
+        uuid requested_by_guardian_id FK
+        uuid watch_session_id FK
+        varchar reason
+        varchar status
+    }
+    location_sample {
+        uuid location_sample_id PK "PK con captured_at"
+        timestamptz captured_at PK "partición mensual"
+        uuid device_id FK
+        uuid child_id FK
+        uuid location_request_id FK
+        varchar source
+        numeric latitude
+        numeric longitude
+        numeric accuracy_meters
+    }
+
+    %% ── Avisos ─────────────────────────────────────────────────────────
+    notification {
+        uuid notification_id PK
+        uuid safety_event_id FK "uq con guardian_id"
+        uuid guardian_id FK
+        varchar priority
+        varchar status
+        smallint attempts
+        timestamptz sent_at
+        timestamptz read_at
+    }
+    notification_preference {
+        uuid notification_preference_id PK
+        uuid guardian_id FK
+        uuid destination_id FK "nulo: preferencia global"
+        uuid event_type_id FK
+        boolean is_enabled
+        boolean is_priority
+    }
+
+    %% ── Cola y operación ───────────────────────────────────────────────
+    scheduled_tasks {
+        text task_name PK
+        text task_instance PK "id de la sesión, del aviso o del menor"
+        timestamptz execution_time
+        boolean picked
+        bigint version
+    }
+    failed_task {
+        uuid failed_task_id PK
+        varchar task_name
+        text task_instance
+        varchar error_code
+    }
+    audit_log {
+        uuid audit_log_id PK
+        varchar actor_type
+        uuid actor_id "sin FK: sobrevive al borrado"
+        varchar action
+        uuid subject_id
+        uuid family_group_id
+    }
+
+    %% ── Relaciones con clave foránea ──────────────────────────────────
+    guardian ||--o{ external_login : "se autentica con"
     guardian ||--o{ account_token : "recibe por correo"
+    refresh_token |o--o{ refresh_token : "reemplazado por"
+    guardian ||--o{ consent : "otorga"
+    privacy_notice ||--o{ consent : "versión aceptada"
+    guardian ||--o{ guardian_push_token : "registra"
+    guardian ||--o{ family_group : "es dueño de"
     family_group ||--o{ family_membership : "tiene"
+    guardian ||--o{ family_membership : "pertenece"
+    family_group ||--o{ invitation : "emite"
+    guardian |o--o{ invitation : "invita / acepta"
+    family_group ||--o{ data_export : "exporta"
+    guardian |o--o{ data_export : "solicita"
     family_group ||--o{ child : "agrupa"
+    child ||--o{ device : "usa (uno activo)"
+    child ||--o{ pairing_code : "se vincula con"
+    guardian |o--o{ pairing_code : "genera"
     family_group ||--o{ destination : "define"
-    child ||--o| device : "usa (rol CHILD)"
-    destination ||--o{ destination_schedule : "horarios"
-    destination ||--o{ destination_child : "asignado a"
-    child ||--o{ destination_child : ""
+    destination ||--o{ destination_child : "se asigna"
+    child ||--o{ destination_child : "tiene asignado"
+    destination ||--o{ destination_schedule : "tiene horario"
+    destination_schedule ||--o{ watch_session : "materializa"
+    destination ||--o{ watch_session : "vigila"
+    child ||--o{ watch_session : "es vigilado en"
+    child ||--o{ safety_event : "protagoniza"
+    cat_event_type ||--o{ safety_event : "clasifica"
+    watch_session |o--o{ safety_event : "produce"
+    destination |o--o{ safety_event : "ocurre en"
+    guardian |o--o{ safety_event : "actúa en"
+    cat_event_type ||--o{ safety_event_daily_stat : "agrega"
+    device ||--o{ device_event : "reporta"
+    destination |o--o{ device_event : "geocerca de"
+    child ||--o{ location_request : "se consulta"
+    guardian |o--o{ location_request : "pide"
+    watch_session |o--o{ location_request : "verifica"
     device ||--o{ location_sample : "captura"
-    child ||--o{ location_sample : ""
-    child ||--o{ safety_event : "alertas"
-    cat_event_type ||--o{ safety_event : "tipo"
-    cat_event_type ||--o{ safety_event_daily_stat : "agregado anónimo"
-    destination ||--o{ safety_event : ""
-    safety_event ||--o{ notification : "notifica"
+    child ||--o{ location_sample : "ubica a"
+    location_request |o--o{ location_sample : "se responde con"
+    safety_event ||--o{ notification : "se avisa con"
     guardian ||--o{ notification : "recibe"
+    guardian ||--o{ notification_preference : "configura"
+    destination |o--o{ notification_preference : "por destino"
+    cat_event_type ||--o{ notification_preference : "por tipo"
+
+    %% ── Referencias lógicas sin clave foránea ─────────────────────────
+    location_sample |o..o{ safety_event : "location_sample_id"
+    guardian |o..o{ refresh_token : "principal guardian"
+    device |o..o{ refresh_token : "principal device"
+    watch_session ||..o{ scheduled_tasks : "ventana, plazo, verificación, salida"
+    notification ||..o{ scheduled_tasks : "dispatch-notification"
+    scheduled_tasks ||..o{ failed_task : "agotó reintentos"
 ```
+
+**Cardinalidades que fija la base, además de las del diagrama:**
+
+| Regla | Restricción |
+|---|---|
+| Un tutor pertenece una sola vez a cada grupo, y cada grupo tiene un solo dueño activo | `uq_family_membership_family_group_id_guardian_id` y el índice único parcial `uq_family_membership_family_group_id_owner` |
+| Un menor tiene un historial de dispositivos, pero solo uno activo | Índice único parcial `uq_device_child_id_active` |
+| Un código de vinculación activo y sin canjear es único | Índice único parcial `uq_pairing_code_code_hash_active` (V6) |
+| Un destino se asigna una sola vez a cada menor | `uq_destination_child_destination_id_child_id` |
+| Una sesión por horario, menor y día | `uq_watch_session_schedule_child_date` |
+| Una llegada por destino, menor y ventana (RF-031) | `uq_safety_event_dedup_key` |
+| Un aviso por evento y tutor | `uq_notification_safety_event_id_guardian_id` |
+| Una tarea por nombre e instancia | PK `(task_name, task_instance)` de `scheduled_tasks` |
+
+**Tareas de la cola y su referencia** (`task_instance`):
+
+| Tarea | Instancia |
+|---|---|
+| `window-opened`, `arrival-deadline`, `window-closed`, `departure-confirmation` | `watch_session_id` |
+| `verification-due`, `verification-timeout` | `watch_session_id:ciclo[:location_request_id]` |
+| `dispatch-notification` | `notification_id` |
+| `data-erasure` | `child:<child_id>` y equivalentes por grupo o tutor |
+| `session-materializer`, `device-silence-check`, `partition-maintenance` | Recurrentes, sin entidad |
+
+#### 4.6.1 Auditoría del modelo (v1.14)
+
+Comparación de los diagramas anteriores (SDD §6.2 y esta sección) y de la §4.2–4.3 con el DDL de `V0_1` a `V8` y las 17 entidades JPA.
+
+**Diagramas anteriores frente al DDL (corregido en el diagrama único):**
+
+| # | Discrepancia | Fuente | Esquema real |
+|---|---|---|---|
+| D-01 | `child \|\|--o\| device` (a lo sumo un dispositivo) | SDD §6.2 y ETS §4.6 | `\|\|--o{`: el historial guarda dispositivos desvinculados y solo uno puede estar activo (`uq_device_child_id_active`). |
+| D-02 | `location_request \|\|--o\| location_sample` | SDD §6.2 | `\|o--o{`: `location_sample.location_request_id` admite nulos y no es única. |
+| D-03 | Faltaban 15 tablas, entre ellas `watch_session`, `device_event`, `location_request` y la cola `scheduled_tasks` | ETS §4.6 | El diagrama único tiene las 29 tablas. |
+| D-04 | Faltaban `refresh_token`, `data_export`, `failed_task`, `audit_log` y `scheduled_tasks` | SDD §6.2 | Incluidas. |
+| D-05 | Faltaban 14 claves foráneas: dueño del grupo, invitación–tutor (2), código–tutor, destino–sesión, menor–evento, destino–evento, tutor actor–evento, destino–`device_event`, menor–`location_sample`, `location_request`–tutor y –sesión, y `data_export`–grupo y –tutor | SDD §6.2 | Las 44 claves foráneas están en el diagrama. |
+| D-06 | Se mostraba `location_sample → safety_event` como relación sin indicar que no hay clave foránea | — | Referencia lógica punteada: la clave de `location_sample` incluye `captured_at`. |
+| D-07 | `notification_preference` sin relación con `destination` ni con `cat_event_type` | SDD §6.2 | Agregadas. |
+
+**Documentación frente al código:**
+
+| # | Discrepancia | Estado real |
+|---|---|---|
+| D-08 | Corregido en la §4.2. Decía que V1 crea 28 tablas y que el esquema tiene 16 únicas, 2 índices únicos parciales y 58 `ck_`. | V1 crea 27 tablas; con `V4__audit` (`audit_log`) y `V0_1` (`scheduled_tasks`) son 29. Tras V6 hay 15 restricciones únicas, 3 índices únicos parciales y 60 `ck_` (V7 agrega 2). La tabla de migraciones de la §4.2 no lista V5 a V8. |
+| D-09 | Corregido en la §4.3. Mostraba `AuditedEntity`, `PersistableEnum`, `@OneToMany`/`@ManyToOne` y las entidades `LocationSampleEntity`, `SafetyEventEntity` y `CatEventTypeEntity`. | No existen. Las 17 entidades mapean las FK como `UUID` sin asociaciones JPA, y los estados como `String`. Doce tablas no tienen entidad: siete se acceden con SQL nativo desde los repositorios (`cat_event_type`, `device_event`, `location_request`, `location_sample`, `safety_event`, `guardian_push_token` y `notification_preference`), `scheduled_tasks` la administra db-scheduler y cuatro no se usan (D-10). |
+| D-10 | La §4.1 y la §4.7 dicen que `audit_log` registra cada consulta del historial de ubicaciones. | Ningún código escribe en `audit_log`, `safety_event_daily_stat`, `data_export` ni `failed_task`. Dependen de RF pendientes (RF-046, RF-050, RF-062) o de tareas no implementadas (estadística anónima, registro de tareas fallidas). `[PENDIENTE DE CONFIRMAR]` si `failed_task` debe llenarse ya en el MVP. Revisado en la v1.15 y sin cambios, porque no se puede llenar sin cambiar el comportamiento o sin definir reglas: `failed_task` exige limitar los reintentos de las tareas de vigilancia, que hoy son indefinidos. `audit_log` exige decidir el actor de cada acción, porque eventos como `DeviceUnpaired` no lo incluyen. `safety_event_daily_stat` depende de la purga de 30 días, y `data_export` de RF-062. |
+| D-11 | — | Corregido en la v1.15. `PairingCodeEntity` no mapeaba `created_by_guardian_id` y la columna quedaba siempre nula. Ahora `Child.issuePairingCode` registra al tutor que genera el código y `JpaChildRepository` lo persiste. Los códigos anteriores conservan el nulo, que la columna ya admitía. Lo prueban `ChildServiceIntegrationTest.issuePairingCode_tutorDelGrupo_registraQuienGeneroElCodigo` y `DevicePairingServiceTest`. |
+| D-12 | — | `ChildEntity` y `DestinationChildEntity` no mapean las columnas de V7 (`geofence_config_version` y `config_version`). Es intencional: las escribe `JpaGeofenceSyncStore` con SQL nativo. |
+| D-13 | — | Las entidades no mapean `created_at` ni `updated_at` (salvo `FamilyMembershipEntity.created_at`). Los mantienen los valores por defecto y el disparador de V4; es coherente con la §4.2. |
 
 ### 4.7 Reglas de integridad que garantiza la base
 

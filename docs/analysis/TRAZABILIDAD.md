@@ -4,9 +4,9 @@
 |---|---|
 | Producto | SafeRoute (aplicación móvil) |
 | Documento | Matriz de trazabilidad de requerimientos funcionales |
-| Versión | 1.12 |
+| Versión | 1.16 |
 | Estado | Borrador para revisión |
-| Fecha | 2026-11-23 |
+| Fecha | 2026-12-21 |
 | Responsable | Darvy |
 
 ### Historial de cambios
@@ -14,6 +14,10 @@
 | Versión | Fecha | Cambio |
 |---|---|---|
 | 1.0 | 2026-11-06 | Versión inicial sobre PRD v0.3, SDD v0.3 y ETS v1.0. Doce hallazgos (H-01 a H-12). |
+| 1.16 | 2026-12-21 | Simulador `infrastructure/local/scenarios/simulate_geofence.py` (prompt #34) para RF-030, RF-032, RF-033, RF-036 y RF-037 contra el API local. Nueva observación O-10: el servidor no confirma los 3 min de una salida por geocerca (RF-032, CA-04). |
+| 1.15 | 2026-12-21 | Tickets del MVP en [`docs/tickets/`](../tickets/README.md) (prompt #33): RF-020 → T-003, RF-035 → T-002 y RNF-PRI-03 con O-04 → T-001. Nueva observación O-09 (la tarea `retention-purge` no existe). No cambia ningún estado. |
+| 1.14 | 2026-12-21 | Se cierran O-05 y O-08. RF-015 suma la prueba `ChildServiceIntegrationTest.issuePairingCode_tutorDelGrupo_registraQuienGeneroElCodigo`. O-04, O-06 y O-07 siguen abiertas: atenderlas cambiaría el comportamiento (ETS v1.15). |
+| 1.13 | 2026-12-21 | Auditoría del modelo y del contrato (prompt #30). La §5 toma como fuente el diagrama entidad-relación único de la ETS v1.14 §4.6, con las 29 tablas de `V0_1` a `V8`. El contrato del API (`openapi.yaml`) tiene ejemplos validados por `OpenApiExamplesTest`. Se agregan las observaciones O-04 a O-08 (§9.1). |
 | 1.12 | 2026-11-24 | App Android completa (prompt #25): Navigation Component con deep links; Eventos (bandeja `/me/notifications`), inicio de sesión con Google, enlaces del correo, renombrar el grupo y aceptar invitaciones; geocercas y cola offline en el modo menor. RF-030, RF-032, RF-036 y RF-038 pasan a Implementado; RF-002, RF-003, RF-004, RF-010 y RF-011 suman las pruebas de Android. Fuente: SDD v0.17. |
 | 1.11 | 2026-11-23 | Preparación para producción: RF-017, RF-018 y RF-044 pasan a Implementado con pruebas automatizadas (servidor, Android y E2E); la matriz QA queda con 22 validados, 18 validados en lo implementado y 2 no validables (RF-045 y RF-046, Should). Hallazgos F-01 a F-20 en [`REPORTE-TECNICO-PRODUCCION.md`](REPORTE-TECNICO-PRODUCCION.md). Fuentes: SDD v0.16 y ETS v1.12. |
 | 1.10 | 2026-11-23 | Validación QA de RF-001 a RF-046 con resultado por RF en [`docs/qa/MATRIZ-TRAZABILIDAD-QA.md`](../qa/MATRIZ-TRAZABILIDAD-QA.md): 19 validados, 18 validados en lo implementado y 5 no validables (RF-017, RF-018, RF-044, RF-045, RF-046). Nuevas pruebas E2E: `SafeRouteE2ETest` (RestAssured, 13 escenarios) y `TutorFlowEspressoTest` (Espresso, 8). Fuente: ETS v1.11. |
@@ -272,7 +276,7 @@ Fuente: PRD §6 (CU-01 a CU-19) y §9 (CA). La columna "Pasos" indica el paso o 
 
 ## 5. RF → Entidades
 
-Fuente: SDD §4.2 (entidades de dominio), SDD §6.3 y ETS §4.2 (tablas, columnas y restricciones). La columna "Entidad de dominio" solo lista las entidades que el SDD nombra en `saferoute-domain`; el resto de los datos vive únicamente como tabla.
+Fuente: SDD §4.2 (entidades de dominio), SDD §6.3, ETS §4.2 (tablas, columnas y restricciones) y el diagrama entidad-relación único de la ETS §4.6 (desde la v1.13). La columna "Entidad de dominio" solo lista las entidades que el SDD nombra en `saferoute-domain`; el resto de los datos vive únicamente como tabla.
 
 ### 5.1 Cuenta y autenticación
 
@@ -294,7 +298,7 @@ Fuente: SDD §4.2 (entidades de dominio), SDD §6.3 y ETS §4.2 (tablas, columna
 | RF-012 | FamilyGroup | `family_membership` | `is_active` (baja lógica) |
 | RF-013 | FamilyGroup | `family_membership` | Único `(family_group_id, guardian_id)`; un tutor en N grupos |
 | RF-014 | Child | `child` | `display_name`, `birth_year` (`ck_child_birth_year`), `photo_url` |
-| RF-015 | Child | `pairing_code` | `code_hash`, `expires_at` (+15 min), `redeemed_at` |
+| RF-015 | Child | `pairing_code` | `code_hash`, `expires_at` (+15 min), `redeemed_at`, `created_by_guardian_id` (tutor que lo genera) |
 | RF-016 | Device | `device` | `uq_device_child_id_active` (índice único parcial) |
 | RF-017 | Device | `device` | `location_permission`, `is_precise_location`, `is_battery_optimization_exempt`, `pairing_status` |
 | RF-018 | — | — | Solo presentación en la app del menor (por diseño) |
@@ -583,7 +587,7 @@ Fuente: ETS §5 (matriz `QA-*` y plan), SDD §15.4 (escenarios locales `ESC`) y 
 
 | RF | Pri. | Criterio PRD | Casos ETS | Pruebas unitarias / escenarios | Estado |
 |---|---|---|---|---|---|
-| RF-020 | M | CA-02 | QA-DST-01, QA-DST-02 | `DestinationServiceTest.Creation`, `DestinationServiceIntegrationTest`, `DestinationApiIntegrationTest` (la búsqueda de direcciones con Photon, `/geocoding/*`, sigue pendiente); Android: `DestinationsRepositoryTest`, `DestinationsViewModelTest`, `MainActivityTest` (por coordenadas; mapa y búsqueda pendientes) | Implementado (parcial) |
+| RF-020 | M | CA-02 | QA-DST-01, QA-DST-02 | `DestinationServiceTest.Creation`, `DestinationServiceIntegrationTest`, `DestinationApiIntegrationTest` (la búsqueda de direcciones con Photon, `/geocoding/*`, sigue pendiente); Android: `DestinationsRepositoryTest`, `DestinationsViewModelTest`, `MainActivityTest` (por coordenadas; mapa y búsqueda pendientes; ticket [T-003](../tickets/T-003-editor-destino-mapa.md)) | Implementado (parcial) |
 | RF-021 | M | CA-02 | QA-DST-03 | `DestinationServiceTest.Creation`, `DestinationApiIntegrationTest`, `FlywayMigrationsTest` (`ck_destination_radius_meters`); Android: `DestinationFormTest` | Implementado |
 | RF-022 | M | — | QA-CYC-10 | `DestinationServiceTest.Creation`, `DestinationServiceIntegrationTest`; Android: `DestinationFormTest` | Implementado |
 | RF-023 | M | — | QA-DST-04 | `DestinationServiceTest.Windows`, `DestinationApiIntegrationTest`; Android: `DestinationFormTest` | Implementado |
@@ -602,7 +606,7 @@ Fuente: ETS §5 (matriz `QA-*` y plan), SDD §15.4 (escenarios locales `ESC`) y 
 | RF-032 | M | CA-04 | QA-GPS-03, QA-GPS-04, QA-GPS-05, QA-GPS-06, QA-GPS-09, QA-NET-08 | `GeofenceEvaluatorTest`, `SafetyEventServiceTest.Departure`, `SafetyEventServiceIntegrationTest`, `VerificationServiceTest` (confirmación de 3 min en el servidor); Android: `GeofenceDataTest` (geocerca EXIT con histéresis de 50 m) | Implementado |
 | RF-033 | S | CA-03 | QA-EVT-03 | `SafetyEventServiceTest.ReEntry`, `SafetyEventServiceIntegrationTest` | Implementado |
 | RF-034 | M | CA-05 | QA-NET-01 | `SafetyEventServiceTest.NoArrival`, `SafetyEventServiceIntegrationTest`, `VigilanceTasksTest`, `WatchSessionServiceTest` | Implementado |
-| RF-035 | M | CA-05 | QA-EVT-04, QA-EVT-05 | `SafetyEventServiceTest.NoArrival` (lectura reciente; la solicitud de ubicación fresca por FCM sigue pendiente) | Implementado (parcial) |
+| RF-035 | M | CA-05 | QA-EVT-04, QA-EVT-05 | `SafetyEventServiceTest.NoArrival` (lectura reciente; la solicitud de ubicación fresca por FCM sigue pendiente; ticket [T-002](../tickets/T-002-rf035-ubicacion-fresca-no-llegada.md)) | Implementado (parcial) |
 | RF-036 | M | CA-03 | QA-NET-01, QA-NET-02, QA-NET-06, QA-NET-08, QA-NET-10 | `SafetyEventServiceTest.Arrival` (evento diferido y corrección de reloj); Android: `GeofenceDataTest` (cola en Room), `ChildModeAndroidTest` (`DeviceEventsWorker`: reintento sin red y sin duplicados), `ChildModeHttpTest` | Implementado |
 | RF-037 | M | — | QA-NET-05, QA-CYC-07, QA-EVT-02 | `SafetyEventServiceTest.Batch`, `SafetyEventServiceIntegrationTest`, `VigilanceApiIntegrationTest` | Implementado |
 | RF-038 | M | — | QA-NTF-01, QA-NTF-02 | `NotificationServiceTest.MessageContract`, `NotificationApiIntegrationTest` (contrato sin datos personales), `AlertTextBuilderTest` y `AlertMessageTest` (Android), bandeja de Eventos: `InboxViewModelTest`, `RemotesHttpTest`, `MainActivityTest`, `NavigationEspressoTest` (deep link de la notificación) | Implementado |
@@ -682,6 +686,13 @@ No son brechas de trazabilidad, pero condicionan la liberación:
 | O-01 | Los casos de prueba están especificados, no implementados. La columna "Estado" de la §8 deberá confirmarse con el reporte de CI cuando exista código (§10). | Desarrollo y QA |
 | O-02 | La retención de 30 días del historial (H-06) y el borrado físico (ADR-010) requieren validación legal (SDD PT-07, PRD PA-01). | Legal |
 | O-03 | Siete RF tienen solo relación parcial con un caso de uso (§3.1). Es suficiente para la trazabilidad, pero conviene detallarlos si cambian sus reglas. | Producto |
+| O-04 | Ningún código escribe en `safety_event_daily_stat` (RF-052, agregado anónimo), `data_export` (RF-062), `audit_log` ni `failed_task` (ETS v1.14 §4.6.1, D-10). Las tablas existen en el esquema. `safety_event_daily_stat` se atiende en [T-001](../tickets/T-001-retencion-30-dias.md). | Desarrollo |
+| O-05 | **Cerrada en la v1.14.** `pairing_code.created_by_guardian_id` quedaba siempre nulo. Ahora se registra el tutor que genera el código (ETS v1.15 §4.6.1, D-11). | Desarrollo |
+| O-06 | El SDD §7.1 exige `Idempotency-Key` y `X-App-Version` (`426`, `VAL-002`), pero no están implementados y el PRD no los pide (ETS v1.14 §3.8, C-12). Hay que decidir si se implementan o se retiran del SDD. | Arquitectura |
+| O-07 | La renovación del token del dispositivo devuelve `refreshTokenExpiresAt` (10 años), pero la vinculación no lo devuelve (ETS v1.14 §3.8, C-09). | Arquitectura |
+| O-08 | **Cerrada en la v1.14.** El contrato publica los valores permitidos como `enum` y marca los campos obligatorios de las respuestas (ETS v1.15 §3.8, C-10 y C-11). | Desarrollo |
+| O-09 | La tarea `retention-purge` (SDD §4.12, ETS §4.5) no existe: ningún código elimina `location_sample` ni `device_event` con más de 30 días, ni el historial de eventos, sesiones y solicitudes. Hoy el sistema incumple RNF-PRI-03. Ticket [T-001](../tickets/T-001-retencion-30-dias.md). | Desarrollo |
+| O-10 | RF-032 (CA-04): ante un `GEOFENCE_EXIT` con lectura `OUTSIDE`, `SafetyEventService.applyExit` registra `DEPARTURE` de inmediato. El SDD §5.5 asigna la confirmación de 3 min al servidor (`departure-confirmation`, §9.6) y la app envía el EXIT al cruzar radio + 50 m: nadie confirma. Una salida de 90 s genera alertas de salida y de reingreso. Se reproduce con `simulate_geofence.py run brief-exit --replay`. Requiere una corrección con una prueba que falle antes. | Desarrollo |
 
 ---
 

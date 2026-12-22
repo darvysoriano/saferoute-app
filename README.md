@@ -1,46 +1,43 @@
 # SafeRoute
 
-Aplicación móvil para que padres, madres y tutores reciban un aviso cuando sus hijos llegan a un destino (la escuela, una clase, la casa de un familiar) y cuando salen de él, dentro de los horarios que la familia define. Si el menor no llega a tiempo, también avisa.
+Aplicación Android para que padres, madres y tutores reciban un aviso cuando sus hijos llegan a un destino (la escuela, una clase, la casa de un familiar) y cuando salen de él, dentro de los horarios que la familia define. Si el menor no llega a tiempo, también avisa.
 
 ## Ficha del proyecto
 
 | Campo | Valor |
 |---|---|
 | Nombre | SafeRoute |
-| Versión | 1.0.0 (app Android `versionCode` 10000) |
-| Estado | MVP construido y probado; listo para piloto, con las condiciones de la sección [Estado del avance](#estado-del-avance) |
-| Plataformas | Android 10 a 17 (API 29–37). iOS está fuera del alcance del MVP. |
+| Descripción | Avisos de llegada, salida y no llegada de un menor a sus destinos, basados en geocercas del dispositivo y sin rastreo continuo |
+| Autor | Darvy Josue Soriano Ursúa |
 | Repositorio | https://github.com/darvysoriano/saferoute-app |
-| Responsable | Darvy Josue Soriano ursuá|
-| Requerimientos | [PRD](docs/prd/PRD-SafeRoute.md) v0.5 · [SDD](docs/sdd/SDD-SafeRoute.md) v0.18 · [ETS](docs/sdd/ETS-SafeRoute.md) v1.13 |
+| Versión | 1.0.0 (app Android `versionCode` 10000) |
+| Estado | MVP construido y probado; listo para piloto, con las condiciones de [Estado del avance](#estado-del-avance) |
+| Plataformas | Android 10 a 17 (API 29–37) con Google Play Services. iOS está fuera del alcance del MVP. |
+| Requerimientos y diseño | [PRD](docs/prd/PRD-SafeRoute.md) v0.5 · [SDD](docs/sdd/SDD-SafeRoute.md) v0.18 · [ETS](docs/sdd/ETS-SafeRoute.md) v1.13 |
 
-## Qué hace
+---
 
-1. **El tutor registra destinos** con su ubicación, un radio de 100 a 1000 m, los días y el horario de vigilancia, la hora esperada de llegada y una tolerancia.
-2. **El teléfono del menor detecta la llegada y la salida** con geocercas del sistema, sin rastrear su ubicación todo el tiempo.
-3. **El servidor decide y avisa:**
-   - Llegada.
-   - Salida (confirmada a los 3 minutos).
-   - Regreso.
-   - No llegada al vencer la tolerancia.
-   - Permiso retirado, batería baja y teléfono sin conexión.
+## Descripción general del producto
 
-   Los avisos llegan por notificación push a todos los tutores del grupo familiar.
-4. **Verificación cada 20 minutos:** durante el horario de vigilancia, el servidor pide al teléfono del menor una lectura puntual para detectar llegadas o salidas que las geocercas no reportaron.
+### Objetivo
 
-Principios de privacidad del diseño:
-- La ubicación solo se usa dentro de los horarios configurados y se conserva 30 días.
-- El teléfono del menor muestra siempre un aviso permanente de que su ubicación se usa.
-- Las notificaciones no llevan datos personales: la app arma el texto con su caché local.
+Dar a las familias un aviso confiable de que el menor llegó a su destino o salió de él, sin vigilar su ubicación todo el tiempo y sin que el menor tenga que hacer nada en su teléfono después de vincularlo.
 
-## Funcionalidades
+### Características principales
+
+- **Eventos, no vigilancia:** la ubicación solo se lee ante una transición de geocerca, en la verificación periódica o en una consulta puntual. No hay trayectos ni envío periódico de ubicación.
+- **Pocas alertas, pero confiables:** una llegada exige 60 s de permanencia dentro del radio y una salida, 3 min fuera del radio más 50 m de margen. Cada llegada se avisa una sola vez por destino, menor y ventana.
+- **Cero fricción para el menor:** tras vincular el teléfono con un código o QR, no requiere interacción.
+- **Privacidad por diseño:** datos mínimos, retención de 30 días, aviso permanente en el teléfono del menor y notificaciones push sin datos personales (la app arma el texto con su caché local).
+
+### Funcionalidades
 
 | Funcionalidad (PRD) | Estado |
 |---|---|
 | F-01 Cuenta del tutor: correo o Google, verificación, recuperación de contraseña, eliminación | Implementada |
 | F-02 Grupo familiar: varios tutores, invitación por enlace, revocación, cambio de grupo | Implementada |
 | F-03 Menores y vinculación del teléfono con código o QR, asistente de permisos | Implementada |
-| F-04 Destinos con horarios, tolerancia, pausa y sincronización al teléfono | Implementada (coordenadas; falta el mapa con búsqueda de dirección) |
+| F-04 Destinos con radio de 100 a 1000 m, horarios, tolerancia, pausa y sincronización al teléfono | Implementada (coordenadas; falta el mapa con búsqueda de dirección) |
 | F-05 Aviso de llegada · F-06 Aviso de salida · F-07 Aviso de no llegada | Implementadas |
 | F-08 Estado del dispositivo: permisos, batería, sin conexión | Implementada |
 | F-09 Ubicación bajo demanda (RF-050) | Pendiente |
@@ -49,15 +46,10 @@ Principios de privacidad del diseño:
 | F-12 Privacidad: aviso, consentimientos, eliminación de cuenta | Implementada (falta la exportación de datos, RF-062) |
 | F-13 Estado en tiempo real por WebSocket (RF-045) | Pendiente |
 
-## Estado del avance
+### Estado del avance
 
 - **Requerimientos:** 47 de los 52 RF del PRD están implementados y con pruebas automatizadas. El detalle por RF está en la [matriz de trazabilidad](docs/analysis/TRAZABILIDAD.md) y en la [matriz QA](docs/qa/MATRIZ-TRAZABILIDAD-QA.md).
-- **Pendientes:**
-  - RF-045: tiempo real.
-  - RF-046: ubicación puntual en el historial.
-  - RF-050: ubicación bajo demanda.
-  - RF-062: exportación de datos.
-  - RF-063: borrado completo en 30 días, incluidas las copias de respaldo.
+- **Pendientes:** RF-045 (tiempo real), RF-046 (ubicación puntual en el historial), RF-050 (ubicación bajo demanda), RF-062 (exportación de datos) y RF-063 (borrado completo en 30 días, incluidas las copias de respaldo).
 - **Pruebas:**
 
 | Parte | Pruebas | Cobertura de instrucciones |
@@ -66,27 +58,22 @@ Principios de privacidad del diseño:
 | App, JVM y Robolectric (verificadas con API 34, 35 y 36) | 206 | 92 % |
 | App, Espresso en el emulador Android 17 | 12 | — |
 
-- **Release 1.0.0:**
-  - APK y AAB generados con R8 y firmados.
-  - Prueba de humo del release contra el backend real en Android 17.
-  - Ver [notas de versión](docs/release/RELEASE_NOTES.md) y [CHANGELOG](CHANGELOG.md).
-- **Antes de publicar** (detalle en la [guía de despliegue](docs/release/DEPLOYMENT_GUIDE.md)):
-  - Llave de firma de producción.
-  - Dominio HTTPS definitivo.
-  - Configuración de Firebase y de Google del ambiente de producción.
-  - Pruebas en dispositivos reales con Android 14, 15 y 16.
-  - Condiciones del backend del [reporte técnico](docs/analysis/REPORTE-TECNICO-PRODUCCION.md) §6.
-  - Prueba de campo de batería con el piloto de 20 familias.
+- **Release 1.0.0:** APK y AAB generados con R8 y firmados, con prueba de humo contra el backend real en Android 17. Ver [notas de versión](docs/release/RELEASE_NOTES.md) y [CHANGELOG](CHANGELOG.md).
+- **Antes de publicar** (detalle en la [guía de despliegue](docs/release/DEPLOYMENT_GUIDE.md)): llave de firma de producción, dominio HTTPS definitivo, Firebase y Google del ambiente de producción, pruebas en dispositivos reales con Android 14 a 16, las condiciones del [reporte técnico](docs/analysis/REPORTE-TECNICO-PRODUCCION.md) §6 y la prueba de campo de batería con el piloto de 20 familias.
 
-## Arquitectura
+---
+
+## Arquitectura del sistema
+
+### Arquitectura general
 
 ```mermaid
 flowchart LR
     T["App Android<br/>modo tutor"] -- "REST + JWT" --> API
-    M["App Android<br/>modo menor"] -- "eventos, latido,<br/>ubicación puntual" --> API
+    M["App Android<br/>modo menor"] -- "eventos de geocerca, latido,<br/>lectura puntual" --> API
     API["API REST<br/>Spring Boot"] --> DB[("PostgreSQL<br/>+ cola de tareas")]
     W["Worker<br/>db-scheduler"] --> DB
-    W -- "avisos y solicitudes<br/>de ubicación" --> FCM["Firebase Cloud<br/>Messaging"]
+    W -- "mensajes de datos:<br/>avisos y solicitudes de lectura" --> FCM["Firebase Cloud<br/>Messaging"]
     FCM --> T
     FCM --> M
 ```
@@ -96,25 +83,42 @@ flowchart LR
 | App Android (una sola app con dos modos) | **Tutor:** inicio, historial, eventos, menores, destinos, ajustes y grupo familiar. **Menor:** vinculación, asistente de permisos, aviso permanente, geocercas, latido cada 15 minutos y respuesta a las verificaciones. |
 | API (`saferoute-api`) | Cuenta, grupo, menores, destinos, eventos del dispositivo, historial, panel y avisos. Contrato en [openapi.yaml](docs/api/openapi.yaml). |
 | Worker (`saferoute-worker`) | Tareas programadas: apertura y cierre de ventanas, plazo de llegada, verificación cada 20 minutos, confirmación de salida, envío de avisos, silencio del dispositivo y mantenimiento de particiones. |
-| PostgreSQL | Datos y cola de tareas (db-scheduler) en la misma base, sin broker aparte. |
+| PostgreSQL | Datos y cola de tareas (db-scheduler) en la misma base, sin broker aparte. La tarea se crea en la misma transacción que el cambio de estado. |
 
-El backend sigue Clean Architecture con DDD en módulos Maven (`domain`, `application`, `infrastructure`, `api` y `worker`); ArchUnit verifica las dependencias entre capas. La app usa MVVM con Hilt, Navigation Component, Room y WorkManager. El diseño completo está en el [SDD](docs/sdd/SDD-SafeRoute.md).
+- **Backend:** monolito modular con **arquitectura hexagonal** (puertos y adaptadores) en módulos Maven: `domain` (agregados y reglas puras) → `application` (casos de uso y puertos) → `infrastructure` (adaptadores JPA, db-scheduler, FCM, JWT, correo) → `api` y `worker` (puntos de entrada). ArchUnit verifica las dependencias entre capas.
+- **App:** Android nativo en Java con vistas XML y ViewBinding, MVVM, Hilt, Navigation Component, Room y WorkManager, organizada en `core/`, `shared/` y `feature/<funcionalidad>/{data,ui}`.
 
-## Tecnologías
+El diseño completo está en el [SDD](docs/sdd/SDD-SafeRoute.md) (§8 llegada, §9 verificación).
 
-Todos los componentes tienen licencia libre (RNF-LIC-03); el análisis está en el SDD §14.
+### Flujo de datos
+
+1. **El tutor registra un destino** (ubicación, radio, días, horario, hora esperada y tolerancia) → el API lo guarda y el teléfono del menor sincroniza sus geocercas.
+2. **Al abrir la ventana de vigilancia**, el Worker crea la sesión del menor y programa el plazo de llegada y la verificación.
+3. **El teléfono del menor detecta la llegada** con una geocerca DWELL (≥ 60 s dentro del radio) y envía el evento con una lectura puntual → el servidor la clasifica (`INSIDE`, `OUTSIDE`, `AMBIGUOUS` o `INSUFFICIENT_ACCURACY`) y, si corresponde, registra la llegada.
+4. **El Worker envía el aviso** por FCM como mensaje de datos, sin nombres ni coordenadas; la app de cada tutor arma el texto con su caché local.
+5. **Salida:** una geocerca EXIT (radio + 50 m) abre una confirmación; si el menor sigue fuera a los 3 minutos, se avisa la salida.
+6. **Verificación cada 20 minutos:** durante la ventana, el servidor pide al teléfono una lectura puntual para detectar llegadas o salidas que las geocercas no reportaron.
+7. **No llegada:** al vencer la hora esperada más la tolerancia (5 a 60 min, 15 por defecto), el servidor pide antes una lectura fresca y solo avisa si el menor no está en el destino.
+
+### Tecnologías
+
+Todos los componentes tienen licencia libre o son servicios gratuitos de Google (RNF-LIC-03); el análisis está en el SDD §14.
 
 | Capa | Tecnologías |
 |---|---|
-| Backend | Java 25, Spring Boot 4.1, Spring Security (JWT ES256), Flyway, db-scheduler, springdoc OpenAPI 3.1, Caffeine |
-| Base de datos | PostgreSQL 18 con particiones mensuales para eventos y ubicaciones |
-| App | Java 17 sobre Android SDK 37 (`minSdk` 29, `targetSdk` 36), Hilt, Retrofit y Moshi, OkHttp, Room, WorkManager, Navigation Component, Material Design 3, Play Services Location, Firebase Messaging, Credential Manager, Tink, ZXing |
-| Pruebas | JUnit 5, Mockito, Testcontainers, RestAssured, ArchUnit, JaCoCo, Robolectric, MockWebServer, Espresso |
+| App | Android nativo en **Java 17** con **vistas XML** y ViewBinding; SDK 37 (`minSdk` 29, `targetSdk` 36), Material Design 3, Hilt, Retrofit y Moshi, OkHttp, Room, WorkManager, Navigation Component, Credential Manager, Tink, ZXing |
+| Ubicación | Geocercas en el dispositivo (`GeofencingClient`) y lecturas puntuales (`FusedLocationProviderClient`) de Play Services Location |
+| Push | **Firebase Cloud Messaging** con mensajes de datos |
+| Backend | **Java 25, Spring Boot 4.1**, Spring Security (JWT ES256), db-scheduler, springdoc OpenAPI 3.1, Caffeine |
+| Base de datos | **PostgreSQL 18** con migraciones **Flyway** y particiones mensuales para eventos y ubicaciones |
+| Pruebas | JUnit 5, Mockito, AssertJ, Testcontainers, RestAssured, ArchUnit, JaCoCo, Robolectric, MockWebServer, Espresso |
 | Ambiente local | Docker Compose: PostgreSQL, Mailpit, Prometheus y Grafana |
+
+---
 
 ## Modelo de datos
 
-El esquema completo está en `backend/saferoute-infrastructure/src/main/resources/db/migration` (migraciones `V0_1` a `V8`) y en la ETS §4.
+El esquema vigente son las migraciones Flyway en [`backend/saferoute-infrastructure/src/main/resources/db/migration`](backend/saferoute-infrastructure/src/main/resources/db/migration) (`V0_1` a `V8` y el catálogo repetible `R__cat_event_type`). El DDL comentado y las entidades están en la [ETS](docs/sdd/ETS-SafeRoute.md) §4.
 
 | Dominio | Tablas principales |
 |---|---|
@@ -127,6 +131,8 @@ El esquema completo está en `backend/saferoute-infrastructure/src/main/resource
 | Avisos | `notification`, `notification_preference`, `guardian_push_token` |
 | Operación | `scheduled_tasks`, `failed_task`, `audit_log`, `data_export` |
 
+---
+
 ## Estructura del repositorio
 
 ```text
@@ -134,7 +140,7 @@ saferoute-app/
 ├── android/          App Android (módulo app: core, shared, feature/*)
 ├── backend/          Maven multimódulo: domain, application, infrastructure, api, worker y pruebas de arquitectura
 ├── infrastructure/   Ambiente local con Docker Compose y observabilidad
-├── testing/          Vectores de geocercas compartidos por backend y app
+├── testing/          Vectores de prueba de geocercas
 ├── docs/             PRD, SDD, ETS, trazabilidad, QA, release, OpenAPI y registro de IA
 ├── CHANGELOG.md      Cambios por versión
 └── TREE.md           Árbol completo con el origen de cada carpeta
@@ -200,7 +206,7 @@ cd android && gradle :app:testLocalDebugUnitTest -ProbolectricSdk=34    # tambi�
 cd android && gradle :app:connectedLocalDebugAndroidTest                # Espresso en dispositivo o emulador
 ```
 
-La estrategia, el plan y el último reporte están en [docs/qa](docs/qa/).
+La [estrategia](docs/qa/ESTRATEGIA-DE-PRUEBAS.md), el [plan](docs/qa/PLAN-DE-PRUEBAS.md) y el [último reporte E2E](docs/qa/REPORTE-E2E.md) están en `docs/qa/`.
 
 ## Release
 
@@ -224,12 +230,14 @@ El procedimiento para versionar, firmar, generar APK y AAB, verificar y publicar
 |---|---|
 | [docs/README.md](docs/README.md) | Índice de toda la documentación |
 | [PRD](docs/prd/PRD-SafeRoute.md) | Producto: visión, funcionalidades, casos de uso y requerimientos |
-| [SDD](docs/sdd/SDD-SafeRoute.md) | Diseño técnico y decisiones de arquitectura |
-| [ETS](docs/sdd/ETS-SafeRoute.md) | Especificación técnica: contratos, modelo de datos y plan de QA |
-| [Trazabilidad](docs/analysis/TRAZABILIDAD.md) | Requerimiento → caso de uso → endpoint → pantalla → prueba |
+| [SDD](docs/sdd/SDD-SafeRoute.md) | Diseño técnico, decisiones de arquitectura (ADR) y estándares |
+| [ETS](docs/sdd/ETS-SafeRoute.md) | Especificación técnica: reglas de geocerca, contratos, modelo de datos y casos de prueba |
+| [Trazabilidad](docs/analysis/TRAZABILIDAD.md) | Requerimiento → caso de uso → entidades → endpoint → pantalla → prueba |
+| [Matriz QA](docs/qa/MATRIZ-TRAZABILIDAD-QA.md) | Estado de las pruebas por requerimiento |
 | [Reporte técnico de producción](docs/analysis/REPORTE-TECNICO-PRODUCCION.md) | Hallazgos de la auditoría y sus correcciones |
 | [Guía de despliegue](docs/release/DEPLOYMENT_GUIDE.md) · [Notas de versión](docs/release/RELEASE_NOTES.md) · [CHANGELOG](CHANGELOG.md) | Release 1.0.0 |
 | [OpenAPI](docs/api/openapi.yaml) | Contrato del API, generado desde el código y verificado en cada build |
+| [CLAUDE.md](CLAUDE.md) | Guía para trabajar en el repositorio con asistentes de IA |
 
 ## Desarrollo asistido por IA
 

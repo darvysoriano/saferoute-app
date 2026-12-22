@@ -270,7 +270,8 @@ public final class ChildService {
           }
           String rawCode = uniquePairingCode();
           Child child = access.orElseThrow().child();
-          PairingCode code = child.issuePairingCode(opaqueTokens.hash(rawCode), clock.instant());
+          PairingCode code =
+              child.issuePairingCode(opaqueTokens.hash(rawCode), guardianId, clock.instant());
           children.save(child);
           events.addAll(child.pullDomainEvents());
           String qrContent = settings.qrContentBase() + rawCode;

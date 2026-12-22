@@ -4,10 +4,10 @@
 |---|---|
 | Producto | SafeRoute (aplicación móvil) |
 | Documento | Estructura de carpetas y archivos base del proyecto |
-| Versión | 1.15 |
-| Fecha | 2026-11-23 |
+| Versión | 1.19 |
+| Fecha | 2026-12-21 |
 | Responsable | Darvy |
-| Arquitectura de referencia | [SDD-SafeRoute.md](docs/sdd/SDD-SafeRoute.md) v0.18 · [ETS-SafeRoute.md](docs/sdd/ETS-SafeRoute.md) v1.13 · [PRD-SafeRoute.md](docs/prd/PRD-SafeRoute.md) v0.5 |
+| Arquitectura de referencia | [SDD-SafeRoute.md](docs/sdd/SDD-SafeRoute.md) v0.20 · [ETS-SafeRoute.md](docs/sdd/ETS-SafeRoute.md) v1.15 · [PRD-SafeRoute.md](docs/prd/PRD-SafeRoute.md) v0.5 |
 
 ### Historial de cambios
 
@@ -30,6 +30,10 @@
 | 1.13 | 2026-11-23 | Preparación para producción: modo menor en `android/.../feature/childmode` (datos, *workers*, asistente de permisos y aviso permanente) y `core/di/ChildModeModule`; `RetryInterceptor` y `TokenHolder`; en el backend, `VerificationService` (RF-044), migración `V8__partition_maintenance.sql`, `CircuitBreakerPushSender`, `CachedPrivacyNotices`, `AuthRateLimitFilter` y los adaptadores de `location_request` y `location_sample`; reporte `docs/analysis/REPORTE-TECNICO-PRODUCCION.md`. |
 | 1.14 | 2026-11-24 | App Android completa: `res/navigation/nav_graph.xml` (Navigation Component), `feature/inbox` (Eventos), `AccountLinkFragment`, `GoogleIdTokenSource` y `core/di/AuthModule`, `FamilyMapper`, geocercas y cola offline del modo menor (`PlayGeofenceRegistrar`, `GeofenceBroadcastReceiver`, `GeofenceSyncWorker`, `DeviceEventsWorker`, `BootReceiver`, `DeviceEventEntity`), `StartupFragment`; pruebas `InboxViewModelTest`, `AccountLinkViewModelTest`, `GeofenceDataTest` y `NavigationEspressoTest`. |
 | 1.15 | 2026-11-24 | Release 1.0.0: `CHANGELOG.md`, `docs/release/` (`DEPLOYMENT_GUIDE.md`, `RELEASE_NOTES.md`), `android/keystore.properties.example`, versión en `android/gradle.properties`, reglas de R8 en `app/proguard-rules.pro` y `RobolectricSdkTest`. Llaves, `keystore.properties`, APK y AAB quedan fuera de git. |
+| 1.16 | 2026-12-21 | Ejemplos del contrato OpenAPI: `OpenApiExamples` y `resources/openapi/examples.json` en `saferoute-api`, y `OpenApiExamplesTest` (ETS v1.14 §3.1). |
+| 1.17 | 2026-12-21 | `ResponseSchemaRequirements` y su prueba en `saferoute-api/openapi` (ETS v1.15 §3.8, C-11). |
+| 1.18 | 2026-12-21 | `docs/tickets/` con el índice y los tickets T-001 (retención de 30 días), T-002 (RF-035) y T-003 (editor de destino sobre mapa) (prompt #33). |
+| 1.19 | 2026-12-21 | `infrastructure/local/scenarios/simulate_geofence.py` y `test_simulate_geofence.py` (prompt #34); `__pycache__/` y `*.pyc` en `.gitignore`. |
 ---
 
 ## 1. Propósito
@@ -43,7 +47,7 @@ Este documento muestra la estructura inicial del repositorio y explica de qué p
 | `backend/` | Proyecto Maven multimódulo en Java 25 + Spring Boot 4.1: dominio, aplicación, infraestructura, API, Worker y pruebas de arquitectura. | SDD §4 |
 | `android/` | Proyecto Gradle de la app Android en Java: un módulo `app` con los paquetes `core`, `shared` y `feature`. | SDD §5 |
 | `infrastructure/` | Ambiente local con contenedores, observabilidad, plantillas de servidores y lista de licencias permitidas. | SDD §3.3, §14.4, §15 |
-| `docs/` | PRD, SDD, ETS, matriz de trazabilidad y registros de IA. | — |
+| `docs/` | PRD, SDD, ETS, matriz de trazabilidad, tickets del MVP y registros de IA. | — |
 | `testing/` | Vectores de prueba compartidos entre backend y app para el cálculo de geocercas. | ETS §1.4.5 |
 
 ## 3. Árbol completo
@@ -548,7 +552,9 @@ saferoute-app/
 │   │   │   │   │               │   └── ProblemDetails.java
 │   │   │   │   │               ├── openapi/
 │   │   │   │   │               │   ├── OpenApiConfiguration.java
-│   │   │   │   │               │   └── package-info.java
+│   │   │   │   │               │   ├── OpenApiExamples.java
+│   │   │   │   │               │   ├── package-info.java
+│   │   │   │   │               │   └── ResponseSchemaRequirements.java
 │   │   │   │   │               ├── realtime/
 │   │   │   │   │               │   └── package-info.java
 │   │   │   │   │               ├── security/
@@ -563,7 +569,9 @@ saferoute-app/
 │   │   │   │       ├── application-prod.yml.example
 │   │   │   │       ├── application-qa.yml.example
 │   │   │   │       ├── application-uat.yml.example
-│   │   │   │       └── application.yml
+│   │   │   │       ├── application.yml
+│   │   │   │       └── openapi/
+│   │   │   │           └── examples.json          Ejemplos del contrato, agregados a openapi.yaml
 │   │   │   └── test/
 │   │   │       ├── java/
 │   │   │       │   └── mx/
@@ -582,7 +590,9 @@ saferoute-app/
 │   │   │       │               ├── e2e/
 │   │   │       │               │   └── SafeRouteE2ETest.java
 │   │   │       │               ├── openapi/
-│   │   │       │               │   └── OpenApiDocumentTest.java
+│   │   │       │               │   ├── OpenApiDocumentTest.java
+│   │   │       │               │   ├── OpenApiExamplesTest.java
+│   │   │       │               │   └── ResponseSchemaRequirementsTest.java
 │   │   │       │               ├── security/
 │   │   │       │               │   └── AuthRateLimitFilterTest.java
 │   │   │       │               └── SafeRouteApiApplicationTests.java
@@ -1116,6 +1126,11 @@ saferoute-app/
 │   ├── sdd/
 │   │   ├── ETS-SafeRoute.md
 │   │   └── SDD-SafeRoute.md
+│   ├── tickets/
+│   │   ├── README.md
+│   │   ├── T-001-retencion-30-dias.md
+│   │   ├── T-002-rf035-ubicacion-fresca-no-llegada.md
+│   │   └── T-003-editor-destino-mapa.md
 │   └── README.md
 ├── infrastructure/
 │   ├── ci/
@@ -1126,7 +1141,9 @@ saferoute-app/
 │   │   ├── photon/
 │   │   │   └── Dockerfile
 │   │   ├── scenarios/
-│   │   │   └── README.md
+│   │   │   ├── README.md
+│   │   │   ├── simulate_geofence.py
+│   │   │   └── test_simulate_geofence.py
 │   │   ├── scripts/
 │   │   │   └── README.md
 │   │   ├── secrets/
@@ -1186,7 +1203,7 @@ saferoute-app/
 |---|---|---|
 | `local/docker-compose.yml` | PostgreSQL, API y Worker construidos con `backend/Dockerfile` y con *healthchecks* encadenados; Martin, Mailpit; Photon con el perfil `geo`; Prometheus y Grafana con el perfil `observability` | SDD §15.2 |
 | `local/photon/Dockerfile` | Imagen de Photon desde el JAR oficial | SDD §11 |
-| `local/scripts/`, `local/scenarios/` | Descripción de los scripts y escenarios que se implementarán | SDD §15.3, §15.4 |
+| `local/scripts/`, `local/scenarios/` | Descripción de los scripts y escenarios. `scenarios/simulate_geofence.py` simula los eventos de geocerca del modo Menor contra el API local, con su prueba `test_simulate_geofence.py`. | SDD §15.3, §15.4 |
 | `observability/prometheus/` | Recolección de métricas del API y el Worker | SDD §4.11 |
 | `server/caddy/`, `server/pgbackrest/` | Plantillas de proxy inverso y respaldos (retención de 21 días) | SDD §3.3, §4.12 |
 | `ci/licenses-allowlist.json` | Licencias permitidas y excepciones de SDK gratuitos de Google | SDD §14.4 |

@@ -1,5 +1,6 @@
 package mx.saferoute.api.controller.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -18,6 +19,7 @@ import org.jspecify.annotations.Nullable;
 public record DestinationRequest(
     @NotBlank(message = "Obligatorio") @Size(max = 50, message = "Hasta 50 caracteres") String name,
     @NotBlank(message = "Obligatorio")
+        @Schema(allowableValues = {"school", "home", "sports", "music", "family", "other"})
         @Pattern(
             regexp = "school|home|sports|music|family|other",
             message = "Debe ser school, home, sports, music, family u other")

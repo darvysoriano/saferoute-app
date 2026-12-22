@@ -784,3 +784,39 @@ Genera un borrador de `CLAUDE.md` en español que incluya estas secciones exacta
 Sé directo, imperativo ("Usa...", "Evita...", "Verifica...") y evita párrafos largos de relleno. Si falta algún dato en los documentos, marca `[PENDIENTE DE CONFIRMAR]` en vez de inventarlo.
 
 Resultado: generación del documento CLAUDE.md, a apartir de la primera revisión relaizada al proyecto en la entrega 1.
+
+# Prompt 27
+### Alinear README.md y ficha del proyecto
+
+Actualiza README.md siguiendo la plantilla oficial del curso para SafeRoute (darvysoriano/saferoute-app), autor: Darvy Josue Soriano. Elimina toda referencia a Flutter, React Native, Node/Express, Firestore o MongoDB. Corrige el bloque de código sin cerrar, resume el stack real (Android nativo Java + XML, Spring Boot, PostgreSQL + Flyway, arquitectura hexagonal, FCM) y enlaza a los archivos vigentes en docs/.
+
+Resultado: Actualización del documento Readme.md y eliminación de referencias erroneas.
+
+# Prompt 28
+### Unificar el modelo ER y consolidar OpenAPI
+
+Audita los DER del SDD y la especificación técnica frente al DDL de Flyway y entidades JPA. Genera un único diagrama entidad-relación (Mermaid) con PK, FK y cardinalidades del MVP (1 tutor, 1 menor, vínculo, destino, eventos, notificaciones, cola) y consolida los fragmentos OpenAPI 3.1 en docs/api/openapi.yaml con ejemplos válidos. Señala discrepancias detectadas.
+
+Resultado: 
+
+# Prompt 29
+### Convertir casos de uso a historias de usuario (MVP acotado)
+
+Convierte los casos de uso del flujo principal de SafeRoute (vincular dispositivo, registrar destino, recibir llegada, recibir salida) al formato «Como tutor, quiero..., para...» con criterios de aceptación basados en el PRD. Marca grupos familiares, Google Sign-In, WebSocket en vivo, mapas/geocodificador autoalojados y réplica/observabilidad como Fase 2.
+
+Resultado: 
+
+# Prompt 30
+### Crear los tickets iniciales del flujo principal
+
+Crea en docs/tickets/ tres tickets accionables para el MVP de SafeRoute: (1) migración Flyway de tablas de menor, destino y evento; (2) endpoint en Spring Boot que reciba eventos del dispositivo y decida notificaciones; (3) pantalla en Android (Java/XML) para crear el destino sobre el mapa.
+
+
+Resultado: 
+
+# Prompt 31
+### Probar el núcleo sin depender de salir a la calle
+
+Genera un script (curl o Python) que simule eventos de entrada y salida de geocerca contra el endpoint de SafeRoute, incluyendo cola offline/reintentos y validación de ventana horaria y margen de histéresis.
+
+Resultado: 

@@ -176,6 +176,21 @@ class ChildServiceIntegrationTest {
 
   @Test
   @Tag("RF-015")
+  void issuePairingCode_tutorDelGrupo_registraQuienGeneroElCodigo() {
+    ChildView sofia = createChild("Sofía");
+
+    childService.issuePairingCode(laura.id(), sofia.childId()).orElseThrow();
+
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT created_by_guardian_id FROM pairing_code WHERE child_id = ?",
+                java.util.UUID.class,
+                sofia.childId().value()))
+        .isEqualTo(laura.id().value());
+  }
+
+  @Test
+  @Tag("RF-015")
   @Tag("RF-016")
   void vinculacion_segundoDispositivo_reemplazaAlPrimeroEnLaBase() {
     ChildView sofia = createChild("Sofía");

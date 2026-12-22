@@ -4,12 +4,12 @@
 |---|---|
 | Producto | SafeRoute (aplicación móvil) |
 | Documento | Software Design Document |
-| Versión | 0.18 |
+| Versión | 0.20 |
 | Estado | Borrador para revisión |
-| Fecha | 2026-11-24 |
+| Fecha | 2026-12-21 |
 | Responsable | Darvy |
 | Documento de origen | [PRD-SafeRoute.md](../prd/PRD-SafeRoute.md) v0.5 |
-| Documentos relacionados | [ETS-SafeRoute.md](ETS-SafeRoute.md) v1.3: requisitos detallados, contratos OpenAPI, protocolo WebSocket, DDL y plan de QA · [TRAZABILIDAD.md](../analysis/TRAZABILIDAD.md) v1.2 |
+| Documentos relacionados | [ETS-SafeRoute.md](ETS-SafeRoute.md) v1.14: requisitos detallados, contratos OpenAPI, protocolo WebSocket, DDL y plan de QA · [TRAZABILIDAD.md](../analysis/TRAZABILIDAD.md) v1.2 |
 
 ### Historial de cambios
 
@@ -26,6 +26,8 @@
 | 0.16 | 2026-11-23 | Preparación para producción ([reporte técnico](../analysis/REPORTE-TECNICO-PRODUCCION.md)). Implementados RF-017, RF-018 (modo menor, §5) y RF-044 (§9.6). API: `POST /device/token/refresh`, `POST /device/locations` y `PUT /device/push-token/{token}` (§7.8). Endurecimiento: límite de intentos en autenticación (`429 AUT-005`), circuit breaker frente a FCM, caché del aviso de privacidad, timeouts de PostgreSQL y Hikari, clave JWT obligatoria fuera de `dev`, puerto de gestión separado en producción, orden de candados por menor, migración `V8` y tarea `partition-maintenance`. |
 | 0.17 | 2026-11-24 | App Android completa: Navigation Component con un grafo y deep links (§5.3), pantallas Eventos (bandeja de avisos) y enlaces del correo, inicio de sesión con Google, renombrar el grupo y aceptar invitaciones (§5.4), y geocercas con cola offline en el modo menor (§5.5). Todos los endpoints del API tienen cliente en la app. OpenAPI: nombres de esquema únicos para los registros anidados (`InboxEntry`, `HistoryItem`, `PreferenceItem`, …). |
 | 0.18 | 2026-11-24 | Release 1.0.0 de la app (§16.9): versionado, firma fuera del repositorio, reglas de R8 para los DTO de Moshi, URL por ambiente con verificación, AAB y APK firmados, y matriz de Android 14 a 17. El tutor pide `POST_NOTIFICATIONS` al entrar a Inicio. |
+| 0.19 | 2026-12-21 | Diagrama entidad-relación único: el de la §6.2 se retira en favor del de la ETS v1.14 §4.6, porque divergía del DDL (D-01 a D-07). La §6.1 agrega `V8__partition_maintenance`. El contrato publicado responde `201` en el registro y `application/json` en las respuestas, y tiene ejemplos (ETS §3.8). Quedan pendientes `Idempotency-Key` y `X-App-Version` de la §7.1, que no están implementados (C-12). |
+| 0.20 | 2026-12-21 | §15.4: simulador `simulate_geofence.py` de eventos de geocerca con cola sin conexión, reintentos y validación de ventana e histéresis. §5.5: el párrafo «Recepción» y el árbol de paquetes dejan el `ExitConfirmationWorker` del diseño anterior; se documenta la brecha de la confirmación de 3 min en el servidor (TRAZABILIDAD O-10). |
 | 0.14.1 | 2026-11-11 | Primera compilación real de la app Android (Gradle 9.9 y el SDK de Android Studio): `compileSdk` 37, porque okhttp-android 5.5, ACRA 5.14 y AboutLibraries 15.3 lo exigen; `targetSdk` sigue en 36 (§5.1). |
 | 0.14 | 2026-11-11 | `HistoryService` y `DashboardService` (RF-043, RF-051, RF-052 y RF-055 del PRD v0.5): historial del grupo y del menor con filtros, orden y paginación por cursor sobre `(occurred_at, safety_event_id)`; panel de la pantalla Inicio con el estado de cada menor y de su dispositivo y los eventos de hoy en la zona del tutor; estadísticas por día, semana o mes limitadas a la retención de 30 días (§7.7). App Android: `DashboardFragment` e `HistoryFragment` en `MainActivity` con navegación inferior, view models, repositorios con Retrofit y caché en Room (§5.2, §5.4). `NameDirectory` usa la caché de Room. |
 | 0.13 | 2026-11-11 | `NotificationService` (RF-038 a RF-042): notificaciones por tutor según preferencias, despacho a FCM con reintentos exponenciales, bandeja y tokens (§7.3, §10.3 a §10.6); alertas de permiso revocado, batería baja, sin conexión y reconexión (§10.7); canales Android CRITICAL, WARNING e INFO en lugar de los cuatro anteriores (§10.2); sin topics para eventos, solo el topic `announcements` (§10.5); tareas `dispatch-notification` y `device-silence-check` (§4.7); código `NTF-002` (§4.9). El código Android se escribió sin compilar: no hay Android SDK en el entorno. |
@@ -666,7 +668,7 @@ android/
         │   │   ├── network/        ApiClient, AuthInterceptor, TokenAuthenticator, ProblemParser
         │   │   ├── auth/           SessionManager, SecureTokenStore (Tink)
         │   │   ├── location/       GeofenceManager, GeofenceBroadcastReceiver, BootReceiver,
-        │   │   │                   ExitConfirmationWorker, LocationRequestWorker,
+        │   │   │                   LocationRequestWorker,
         │   │   │                   EventUploadWorker, HeartbeatWorker, GeofenceSyncWorker,
         │   │   │                   GeoMath (Haversine y clasificación, ETS §1.4.5)
         │   │   ├── realtime/       RealtimeClient (WebSocket de OkHttp, solo modo Tutor)
@@ -791,7 +793,7 @@ La caché no guarda más que el servidor: los eventos de más de 30 días se bor
 
 Con 10 destinos por menor son 20 geocercas, dentro del límite de 100 por app. `setInitialTrigger(INITIAL_TRIGGER_DWELL)` detecta si el menor ya está dentro al registrar.
 
-**Recepción.** Las transiciones llegan a `GeofenceBroadcastReceiver` mediante un `PendingIntent` mutable. El receptor no hace trabajo largo: escribe el evento en la cola Room y encola un `EventUploadWorker` *expedited*. Para el `EXIT` encola además `ExitConfirmationWorker` con retraso de 3 minutos: si una nueva lectura sigue fuera del radio con histéresis, emite `GEOFENCE_EXIT`; si el menor volvió, lo descarta. WorkManager puede diferir el retraso en Doze; la verificación del servidor (§9) cubre ese caso.
+**Recepción.** Las transiciones llegan a `GeofenceBroadcastReceiver` mediante un `PendingIntent` mutable. El receptor no hace trabajo largo: escribe el evento en la cola Room y encola un `EventUploadWorker` *expedited*. El `EXIT` se envía al cruzar radio + 50 m. La confirmación de 3 minutos (RF-032) corresponde al servidor (`departure-confirmation`, §9.6), como indica la tabla de implementación de esta sección; el teléfono no la hace. **Brecha (v0.20):** hoy el servidor registra la salida de inmediato al recibir un `GEOFENCE_EXIT` con lectura `OUTSIDE` (`SafetyEventService.applyExit`); solo las salidas detectadas por la verificación pasan por `departure-confirmation`. Ver TRAZABILIDAD O-10.
 
 **Reregistro obligatorio.** Android elimina las geocercas en varios casos, y la app debe volver a registrarlas:
 
@@ -859,40 +861,13 @@ PostgreSQL 18, base de datos nueva y en inglés. Se conservan los principios del
 | Coordenadas | `numeric(9,6)` (resolución ~0,1 m) |
 | Restricciones | Con nombre explícito: `pk_`, `fk_`, `uq_`, `ck_`, `ix_` |
 | Concurrencia | Columna `version bigint` con `@Version` de JPA en tablas con transiciones de estado |
-| Migraciones | Flyway en `saferoute-infrastructure/src/main/resources/db/migration/`: `V0_1` (db-scheduler), `V1__initial_schema`, `V2__indexes`, `V3__constraints`, `V4__audit`, `V5__refresh_token_authenticated_at`, `V6__pairing_code_active_hash`, `V7__geofence_config_version` y `R__cat_event_type` (repetible). `db/dev/R__dev_privacy_notice` publica un aviso de privacidad de prueba y solo se incluye en dev (`spring.flyway.locations`). Toda migración nueva es un archivo versionado nuevo, revisado en el PR; nunca se edita una ya aplicada |
+| Migraciones | Flyway en `saferoute-infrastructure/src/main/resources/db/migration/`: `V0_1` (db-scheduler), `V1__initial_schema`, `V2__indexes`, `V3__constraints`, `V4__audit`, `V5__refresh_token_authenticated_at`, `V6__pairing_code_active_hash`, `V7__geofence_config_version`, `V8__partition_maintenance` y `R__cat_event_type` (repetible). `db/dev/R__dev_privacy_notice` publica un aviso de privacidad de prueba y solo se incluye en dev (`spring.flyway.locations`). Toda migración nueva es un archivo versionado nuevo, revisado en el PR; nunca se edita una ya aplicada |
 
 ### 6.2 Diagrama entidad-relación
 
-```mermaid
-erDiagram
-    guardian ||--o{ family_membership : "pertenece"
-    family_group ||--o{ family_membership : "tiene"
-    family_group ||--o{ invitation : "emite"
-    family_group ||--o{ child : "agrupa"
-    family_group ||--o{ destination : "define"
-    guardian ||--o{ external_login : "se autentica con"
-    guardian ||--o{ account_token : "recibe por correo"
-    guardian ||--o{ guardian_push_token : "registra"
-    guardian ||--o{ consent : "otorga"
-    privacy_notice ||--o{ consent : "versión aceptada"
-    guardian ||--o{ notification_preference : "configura"
-    child ||--o| device : "usa"
-    child ||--o{ pairing_code : "genera"
-    destination ||--o{ destination_child : "aplica a"
-    child ||--o{ destination_child : "asignado"
-    destination ||--o{ destination_schedule : "tiene"
-    destination_schedule ||--o{ watch_session : "materializa"
-    child ||--o{ watch_session : "vigilado en"
-    watch_session ||--o{ safety_event : "produce"
-    cat_event_type ||--o{ safety_event : "clasifica"
-    cat_event_type ||--o{ safety_event_daily_stat : "agrega"
-    device ||--o{ device_event : "reporta"
-    device ||--o{ location_sample : "captura"
-    location_request ||--o| location_sample : "responde"
-    child ||--o{ location_request : "sobre"
-    safety_event ||--o{ notification : "notifica"
-    guardian ||--o{ notification : "recibe"
-```
+El diagrama entidad-relación es único y está en la [ETS §4.6](ETS-SafeRoute.md#46-diagrama-entidad-relación). Incluye las 29 tablas de las migraciones `V0_1` a `V8`, con PK, FK, restricciones únicas, cardinalidades y las referencias lógicas sin clave foránea, como la cola `scheduled_tasks`.
+
+Hasta la v0.18 esta sección tenía su propio diagrama. Lo retiró la v0.19 porque divergía del DDL: mostraba un solo dispositivo por menor, omitía 5 tablas y 14 claves foráneas, y no mostraba la cola. La auditoría completa está en la ETS §4.6.1.
 
 ### 6.3 Diccionario de datos
 
@@ -1105,9 +1080,9 @@ Para 50 000 familias (RNF-ESC-01), 1,5 menores por familia y 2 sesiones diarias 
 | Autenticación | `Authorization: Bearer <jwt>` |
 | Errores | `application/problem+json` con `code` y `correlationId`. `detail` solo se llena en errores de validación (`VAL-*`), junto con `errors[]` por campo; en el resto la descripción del catálogo es interna. Sin token, con un token inválido o vencido, o con el token de otro principal (un dispositivo en una ruta de tutor) se responde `401` con `AUT-001` |
 | Paginación | Por cursor: `?limit=50&cursor=<opaco>` → `{ "items": [...], "nextCursor": "..." }` |
-| Idempotencia | `Idempotency-Key` en los `POST` de creación; los eventos del dispositivo usan su `eventId` |
+| Idempotencia | `Idempotency-Key` en los `POST` de creación (**no implementado**, ETS §3.8 C-12); los eventos del dispositivo usan su `eventId` |
 | Correlación | `X-Correlation-Id` aceptado y devuelto |
-| Versión mínima de app | `X-App-Version`; si es inferior a la mínima, `426` con `VAL-002` |
+| Versión mínima de app | `X-App-Version`; si es inferior a la mínima, `426` con `VAL-002` (**no implementado**, ETS §3.8 C-12) |
 | Documentación | OpenAPI 3.1 con springdoc-openapi; Swagger UI solo en `dev` y `qa`. La copia versionada está en [`docs/api/openapi.yaml`](../api/openapi.yaml): la prueba `OpenApiDocumentTest` la compara con la que genera el código y falla si el contrato cambió sin regenerarla (`-Dopenapi.update=true`). Cada operación tiene `operationId`, los códigos del catálogo en su descripción y la respuesta `default` con el esquema `Problem` |
 
 ### 7.2 Autenticación
@@ -2063,6 +2038,8 @@ Los escenarios usan ubicación simulada del emulador (`adb emu geo fix <lon> <la
 | Sin conexión | Tras la llegada, activar el modo avión del emulador. | `DEVICE_OFFLINE` a los 30 min (o al intervalo reducido en `dev`). |
 | Permiso revocado | Cambiar el permiso de ubicación a "Solo mientras se usa la app". | `PERMISSION_REVOKED`. |
 | Evento diferido | Activar modo avión, entrar al destino, esperar, desactivar modo avión. | `ARRIVAL` con la hora real de entrada. |
+
+**Simulador sin emulador (v0.20).** [`infrastructure/local/scenarios/simulate_geofence.py`](../../infrastructure/local/scenarios/simulate_geofence.py) se comporta como el modo Menor contra el API local: `GEOFENCE_DWELL` tras 60 s, `GEOFENCE_EXIT` al cruzar radio + 50 m, cola persistente con reintento exponencial y deduplicación, y validación local de la ventana y de la clasificación con histéresis (ETS §1.4.3). Cubre los escenarios Llegada, Salida y Evento diferido, además de la histéresis en el borde, un evento fuera de la ventana y una salida breve. Al final compara el historial del tutor con el PRD. Uso y escenarios en su [README](../../infrastructure/local/scenarios/README.md).
 
 Los intervalos (verificación, tolerancia mínima, sin conexión) son configurables solo en el perfil `dev`, para que las pruebas locales no tarden 20 o 30 minutos; en los demás perfiles se fijan los valores del PRD.
 

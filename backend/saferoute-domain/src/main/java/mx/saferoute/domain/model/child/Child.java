@@ -10,6 +10,7 @@ import mx.saferoute.domain.common.DisplayName;
 import mx.saferoute.domain.common.Result;
 import mx.saferoute.domain.error.Errors;
 import mx.saferoute.domain.model.family.FamilyGroupId;
+import mx.saferoute.domain.model.guardian.GuardianId;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -72,10 +73,13 @@ public final class Child extends AggregateRoot<ChildId> {
     photoUrl = newPhotoUrl;
   }
 
-  /** Emite un código nuevo e invalida el anterior no usado: solo hay un código vigente. */
-  public PairingCode issuePairingCode(String codeHash, Instant now) {
+  /**
+   * Emite un código nuevo e invalida el anterior no usado: solo hay un código vigente. Registra el
+   * tutor que lo generó.
+   */
+  public PairingCode issuePairingCode(String codeHash, GuardianId issuedBy, Instant now) {
     pairingCodes.forEach(PairingCode::invalidate);
-    PairingCode code = PairingCode.issue(codeHash, now);
+    PairingCode code = PairingCode.issue(codeHash, issuedBy, now);
     pairingCodes.add(code);
     raise(new PairingCodeIssued(id, code.expiresAt(), now));
     return code;

@@ -17,8 +17,11 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
 import java.util.List;
 import org.springdoc.core.customizers.OpenApiCustomizer;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 /**
  * Documento OpenAPI 3.1 del API (SDD §7.1, ETS §3.1), generado por springdoc a partir de los
@@ -30,7 +33,7 @@ public class OpenApiConfiguration {
 
   static final String BEARER_AUTH = "bearerAuth";
   static final String PROBLEM = "Problem";
-  private static final String PROBLEM_JSON = "application/problem+json";
+  private static final String PROBLEM_JSON = OpenApiExamples.PROBLEM_JSON;
 
   @Bean
   OpenAPI safeRouteOpenApi() {
@@ -65,10 +68,13 @@ public class OpenApiConfiguration {
   /**
    * Toda operación documenta la respuesta de error común además de sus respuestas de éxito. El
    * esquema Problem se registra aquí: springdoc descarta los esquemas que ningún controlador
-   * referencia.
+   * referencia. Después se agregan los ejemplos de {@link OpenApiExamples}, que necesitan la
+   * respuesta de error ya creada, y los campos obligatorios de las respuestas ({@link
+   * ResponseSchemaRequirements}); por eso van en el mismo customizer y no dependen del orden.
    */
   @Bean
-  OpenApiCustomizer problemResponses() {
+  OpenApiCustomizer problemResponsesAndExamples(
+      @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping handlerMapping) {
     return openApi -> {
       openApi.getComponents().addSchemas(PROBLEM, problemSchema());
       openApi
@@ -93,6 +99,12 @@ public class OpenApiConfiguration {
                                                           .$ref(
                                                               "#/components/schemas/"
                                                                   + PROBLEM)))))));
+      OpenApiExamples.apply(openApi);
+      ResponseSchemaRequirements.apply(
+          openApi,
+          handlerMapping.getHandlerMethods().values().stream()
+              .map(HandlerMethod::getMethod)
+              .toList());
     };
   }
 
